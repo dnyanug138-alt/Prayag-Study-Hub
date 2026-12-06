@@ -38,10 +38,45 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
+  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
 </nav>
 
 <main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
+
+<div class="card" id="websiteSettings">
+  <div class="section-head"><div><h2>⚙️ Website Settings / संपूर्ण वेबसाइट नियंत्रण</h2><p class="small">येथील सेटिंग्स Firebase मधील siteSettings/global मध्ये सेव्ह होतील. वेबसाइटच्या सर्व पेजेसना हा कॉन्फिग वापरता येईल.</p></div><span class="section-tag">GLOBAL CONTROL</span></div>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div><label>Website Name</label><input id="siteSettingName" placeholder="Prayag Study Hub"></div>
+    <div><label>Tagline</label><input id="siteSettingTagline" placeholder="महाराष्ट्रातील विद्यार्थ्यांसाठी अभ्यास व्यासपीठ"></div>
+    <div><label>Logo / Emoji</label><input id="siteSettingLogo" placeholder="📚"></div>
+    <div><label>Homepage Announcement Title</label><input id="siteSettingAnnouncementTitle" placeholder="महत्त्वाची सूचना"></div>
+  </div>
+  <label>Homepage Announcement / सूचना</label><textarea id="siteSettingAnnouncement" placeholder="विद्यार्थ्यांसाठी सूचना किंवा अपडेट लिहा..."></textarea>
+  <label>Homepage Hero Title</label><input id="siteSettingHeroTitle" placeholder="तुमच्या परीक्षेची तयारी आता अधिक सोपी">
+  <label>Homepage Hero Description</label><textarea id="siteSettingHeroDescription" placeholder="वेबसाइटच्या मुख्य भागात दिसणारा मजकूर"></textarea>
+  <label>मुख्य बटणाचा मजकूर</label><input id="siteSettingButtonText" placeholder="अभ्यास सुरू करा">
+  <label>मुख्य बटणाची लिंक</label><input id="siteSettingButtonLink" placeholder="test-series.html?exam=railway">
+  <hr>
+  <h3>वेबसाइटवरील विभाग दाखवा / लपवा</h3>
+  <p class="small">हे पर्याय सर्व पेजेसमध्ये लागू करण्यासाठी पुढील टप्प्यात प्रत्येक HTML पेजला global settings शी जोडले जाईल.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+    <label><input type="checkbox" id="siteShowRailway" checked style="width:auto"> Railway विभाग</label>
+    <label><input type="checkbox" id="siteShowPolice" checked style="width:auto"> Police Bharti विभाग</label>
+    <label><input type="checkbox" id="siteShowSSC" checked style="width:auto"> SSC विभाग</label>
+    <label><input type="checkbox" id="siteShowTalathi" checked style="width:auto"> Talathi विभाग</label>
+    <label><input type="checkbox" id="siteShowSaralseva" checked style="width:auto"> Saralseva विभाग</label>
+    <label><input type="checkbox" id="siteShowHealth" checked style="width:auto"> Aarogya Sevak विभाग</label>
+    <label><input type="checkbox" id="siteShowCurrentAffairs" checked style="width:auto"> Daily Current Affairs</label>
+    <label><input type="checkbox" id="siteShowStudyMaterial" checked style="width:auto"> Study Material</label>
+    <label><input type="checkbox" id="siteShowBharti" checked style="width:auto"> नवीन भरती</label>
+    <label><input type="checkbox" id="siteShowHomepageAds" checked style="width:auto"> Homepage Ads</label>
+  </div>
+  <div class="action-row" style="margin-top:14px">
+    <button type="button" onclick="saveWebsiteSettings()">💾 Website Settings Save करा</button>
+    <button type="button" onclick="loadWebsiteSettings()">🔄 Settings पुन्हा लोड करा</button>
+  </div>
+  <div id="websiteSettingsMessage" class="message"></div>
+</div>
 
 <div class="summary">
   <div class="stat"><div class="stat-label">👨‍🎓 एकूण विद्यार्थी</div><h2 id="totalStudents">0</h2></div>
@@ -1498,6 +1533,39 @@ async function loadHomepageAdsAdmin(){
 }
 window.homepageAdEditId=null;
 
+// GLOBAL WEBSITE SETTINGS — stored centrally in Firestore.
+const WEBSITE_SETTINGS_DOC = "global";
+function websiteSettingsPayload(){
+  const val=id=>document.getElementById(id)?.value?.trim()||"";
+  const checked=id=>!!document.getElementById(id)?.checked;
+  return {
+    siteName:val("siteSettingName"), tagline:val("siteSettingTagline"), logo:val("siteSettingLogo"),
+    announcementTitle:val("siteSettingAnnouncementTitle"), announcement:val("siteSettingAnnouncement"),
+    heroTitle:val("siteSettingHeroTitle"), heroDescription:val("siteSettingHeroDescription"),
+    buttonText:val("siteSettingButtonText"), buttonLink:val("siteSettingButtonLink"),
+    visibility:{railway:checked("siteShowRailway"),police:checked("siteShowPolice"),ssc:checked("siteShowSSC"),talathi:checked("siteShowTalathi"),saralseva:checked("siteShowSaralseva"),health:checked("siteShowHealth"),currentAffairs:checked("siteShowCurrentAffairs"),studyMaterial:checked("siteShowStudyMaterial"),bharti:checked("siteShowBharti"),homepageAds:checked("siteShowHomepageAds")},
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+}
+async function saveWebsiteSettings(){
+  const msg=document.getElementById("websiteSettingsMessage");
+  try{await db.collection("siteSettings").doc(WEBSITE_SETTINGS_DOC).set(websiteSettingsPayload(),{merge:true});msg.textContent="Website Settings सेव्ह झाल्या. पुढील टप्प्यात सर्व पेजेस या सेटिंग्सशी जोडली जातील.";}
+  catch(e){msg.textContent="Save Error: "+e.message;}
+}
+async function loadWebsiteSettings(){
+  const msg=document.getElementById("websiteSettingsMessage");
+  try{
+    const snap=await db.collection("siteSettings").doc(WEBSITE_SETTINGS_DOC).get();
+    if(!snap.exists){msg.textContent="अजून Website Settings सेव्ह नाहीत. प्रथम माहिती भरून Save करा.";return;}
+    const d=snap.data()||{},v=d.visibility||{};
+    const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined&&value!==null)el.value=value;};
+    const check=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined)el.checked=!!value;};
+    set("siteSettingName",d.siteName);set("siteSettingTagline",d.tagline);set("siteSettingLogo",d.logo);set("siteSettingAnnouncementTitle",d.announcementTitle);set("siteSettingAnnouncement",d.announcement);set("siteSettingHeroTitle",d.heroTitle);set("siteSettingHeroDescription",d.heroDescription);set("siteSettingButtonText",d.buttonText);set("siteSettingButtonLink",d.buttonLink);
+    check("siteShowRailway",v.railway);check("siteShowPolice",v.police);check("siteShowSSC",v.ssc);check("siteShowTalathi",v.talathi);check("siteShowSaralseva",v.saralseva);check("siteShowHealth",v.health);check("siteShowCurrentAffairs",v.currentAffairs);check("siteShowStudyMaterial",v.studyMaterial);check("siteShowBharti",v.bharti);check("siteShowHomepageAds",v.homepageAds);
+    msg.textContent="Website Settings लोड झाल्या.";
+  }catch(e){msg.textContent="Load Error: "+e.message;}
+}
+
 // ADMIN ACCESS CHECK: only a signed-in account listed in the Admins collection can open this page.
 document.body.style.display = "none";
 auth.onAuthStateChanged(async function(user){
@@ -1524,6 +1592,7 @@ auth.onAuthStateChanged(async function(user){
     loadStudyMaterials();
     loadExamStudyCenterPlansAdmin();
     loadHomepageAdsAdmin();
+    loadWebsiteSettings();
   }catch(error){
     alert("Admin access तपासता आला नाही: " + error.message);
     window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
