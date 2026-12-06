@@ -455,12 +455,12 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
 
 
 <div class="card" id="homepageDailyQuiz">
-  <div class="section-head"><div><h2>📚 Homepage Free Daily Quiz – प्रश्न व्यवस्थापन</h2><p class="small">Homepage वर सर्व विद्यार्थ्यांसाठी रोज 5 मोफत प्रश्न प्रकाशित करा. प्रत्येक तारखेची Quiz स्वतंत्रपणे जतन होईल.</p></div><span class="section-tag">FREE HOMEPAGE CONTENT</span></div>
-  <div class="admin-note">प्रश्नांचे प्रमाण: GK – 2, मराठी – 1, गणित – 1, बुद्धिमत्ता – 1. प्रत्येक प्रश्नासाठी 4 पर्याय, योग्य उत्तर आणि स्पष्टीकरण भरा.</div>
+  <div class="section-head"><div><h2>📚 Homepage Free Daily Quiz – प्रश्न व्यवस्थापन</h2><p class="small">Homepage वर सर्व विद्यार्थ्यांसाठी रोज 10 मोफत प्रश्न प्रकाशित करा: GK – 2, Current Affairs – 5, गणित – 2 आणि बुद्धिमत्ता – 1. प्रत्येक तारखेची Quiz स्वतंत्रपणे जतन होईल.</p></div><span class="section-tag">FREE HOMEPAGE CONTENT</span></div>
+  <div class="admin-note">प्रश्नांचे प्रमाण: GK – 2, Current Affairs – 5, गणित – 2, बुद्धिमत्ता – 1 (एकूण 10). प्रत्येक प्रश्नासाठी 4 पर्याय, योग्य उत्तर आणि स्पष्टीकरण भरा.</div>
   <label for="hdqDate">Quiz तारीख</label><input type="date" id="hdqDate">
   <div id="hdqEditor"></div>
   <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="hdqPublish" style="width:auto;"> ही Quiz Homepage वर Publish करा</label>
-  <div class="action-row"><button type="button" onclick="saveHomepageDailyQuizAdmin()">💾 5 प्रश्न Save / Publish करा</button><button type="button" class="home-btn" onclick="loadHomepageDailyQuizAdmin()">🔄 निवडलेल्या तारखेची Quiz Load करा</button><button type="button" class="home-btn" onclick="clearHomepageDailyQuizForm()">नवीन / रिकामा फॉर्म</button></div>
+  <div class="action-row"><button type="button" onclick="saveHomepageDailyQuizAdmin()">💾 10 प्रश्न Save / Publish करा</button><button type="button" class="home-btn" onclick="loadHomepageDailyQuizAdmin()">🔄 निवडलेल्या तारखेची Quiz Load करा</button><button type="button" class="home-btn" onclick="clearHomepageDailyQuizForm()">नवीन / रिकामा फॉर्म</button></div>
   <div id="hdqMessage" class="message"></div>
   <hr><h3>📅 आधीच्या Daily Quiz</h3><button type="button" onclick="loadHomepageDailyQuizAdminList()">Quiz यादी Refresh करा</button><div id="hdqAdminList">Quiz यादी लोड होत आहे...</div>
 </div>
@@ -1523,9 +1523,9 @@ async function saveDailyCurrentAffairs(publish){
 function hdqToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function renderHomepageDailyQuizEditor(){
   const box=document.getElementById('hdqEditor');if(!box)return;
-  const subjects=['सामान्य ज्ञान','सामान्य ज्ञान','मराठी','गणित','बुद्धिमत्ता'];
+  const subjects=['सामान्य ज्ञान','सामान्य ज्ञान','चालू घडामोडी','चालू घडामोडी','चालू घडामोडी','चालू घडामोडी','चालू घडामोडी','गणित','गणित','बुद्धिमत्ता'];
   box.innerHTML='';
-  for(let i=1;i<=5;i++){
+  for(let i=1;i<=10;i++){
     const card=document.createElement('div');card.className='item';
     const h=document.createElement('h3');h.textContent='प्रश्न '+i+' • '+subjects[i-1];card.appendChild(h);
     const q=document.createElement('textarea');q.id='hdqQ'+i;q.rows=2;q.placeholder='प्रश्न '+i+' लिहा';card.appendChild(q);
@@ -1539,15 +1539,15 @@ function renderHomepageDailyQuizEditor(){
 }
 function clearHomepageDailyQuizForm(){
   document.getElementById('hdqDate').value=hdqToday();document.getElementById('hdqPublish').checked=false;
-  for(let i=1;i<=5;i++){['hdqQ'+i,'hdqA'+i,'hdqB'+i,'hdqC'+i,'hdqD'+i,'hdqExp'+i].forEach(id=>document.getElementById(id).value='');document.getElementById('hdqAns'+i).value='';}
-  document.getElementById('hdqMessage').textContent='नवीन 5 प्रश्न भरण्यासाठी फॉर्म तयार आहे.';
+  for(let i=1;i<=10;i++){['hdqQ'+i,'hdqA'+i,'hdqB'+i,'hdqC'+i,'hdqD'+i,'hdqExp'+i].forEach(id=>document.getElementById(id).value='');document.getElementById('hdqAns'+i).value='';}
+  document.getElementById('hdqMessage').textContent='नवीन 10 प्रश्न भरण्यासाठी फॉर्म तयार आहे.';
 }
 async function loadHomepageDailyQuizAdmin(){
   const date=document.getElementById('hdqDate').value||hdqToday();const msg=document.getElementById('hdqMessage');msg.textContent='Quiz लोड होत आहे...';
   try{const snap=await db.collection('homepageDailyQuiz').doc(date).get();clearHomepageDailyQuizForm();document.getElementById('hdqDate').value=date;
     if(!snap.exists){msg.textContent='या तारखेसाठी Quiz नाही. नवीन प्रश्न भरू शकता.';return;}
     const d=snap.data()||{};const qs=Array.isArray(d.questions)?d.questions:[];
-    qs.forEach((q,index)=>{const i=index+1;if(i>5)return;document.getElementById('hdqQ'+i).value=q.question||'';['A','B','C','D'].forEach(k=>document.getElementById('hdq'+k+i).value=(q.options||{})[k]||'');document.getElementById('hdqAns'+i).value=q.answer||'';document.getElementById('hdqExp'+i).value=q.explanation||'';});
+    qs.forEach((q,index)=>{const i=index+1;if(i>10)return;document.getElementById('hdqQ'+i).value=q.question||'';['A','B','C','D'].forEach(k=>document.getElementById('hdq'+k+i).value=(q.options||{})[k]||'');document.getElementById('hdqAns'+i).value=q.answer||'';document.getElementById('hdqExp'+i).value=q.explanation||'';});
     document.getElementById('hdqPublish').checked=d.published===true;msg.textContent='या तारखेची Quiz फॉर्ममध्ये लोड झाली. बदल करून Save / Publish करा.';
   }catch(e){msg.textContent='Load Error: '+e.message;}
 }
@@ -1556,14 +1556,14 @@ async function saveHomepageDailyQuizAdmin(){
   try{
     const date=document.getElementById('hdqDate').value;if(!date)throw new Error('Quiz तारीख निवडा.');
     const questions=[];
-    for(let i=1;i<=5;i++){
+    for(let i=1;i<=10;i++){
       const question=document.getElementById('hdqQ'+i).value.trim();const options={};['A','B','C','D'].forEach(k=>options[k]=document.getElementById('hdq'+k+i).value.trim());const answer=document.getElementById('hdqAns'+i).value;const explanation=document.getElementById('hdqExp'+i).value.trim();
       if(!question||Object.values(options).some(v=>!v)||!answer)throw new Error('प्रश्न '+i+': प्रश्न, चारही पर्याय आणि योग्य उत्तर भरणे आवश्यक आहे.');
-      questions.push({question,options,answer,explanation,subject:['GK','GK','Marathi','Math','Reasoning'][i-1],questionNumber:i});
+      questions.push({question,options,answer,explanation,subject:['GK','GK','Current Affairs','Current Affairs','Current Affairs','Current Affairs','Current Affairs','Math','Math','Reasoning'][i-1],questionNumber:i});
     }
     const published=document.getElementById('hdqPublish').checked;
     await db.collection('homepageDailyQuiz').doc(date).set({date,questions,published,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser?auth.currentUser.uid:null},{merge:true});
-    msg.textContent=published?'यशस्वी! 5 प्रश्न Save होऊन Homepage वर Publish झाले.':'5 प्रश्न Draft म्हणून Save झाले. Homepage वर दाखवण्यासाठी Publish निवडा.';
+    msg.textContent=published?'यशस्वी! 10 प्रश्न Save होऊन Homepage वर Publish झाले.':'10 प्रश्न Draft म्हणून Save झाले. Homepage वर दाखवण्यासाठी Publish निवडा.';
     loadHomepageDailyQuizAdminList();
   }catch(e){msg.textContent='Save Error: '+e.message;}
 }
