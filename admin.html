@@ -38,7 +38,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
+  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#dailyCurrentAffairs">📰 Daily Current Affairs</a><a href="#news">News</a>
 </nav>
 
 <main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
@@ -426,6 +426,37 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <h3>📋 पोस्ट केलेले निकाल</h3>
   <button type="button" onclick="loadResults()">निकाल यादी Refresh करा</button>
   <div id="adminResultsList">निकाल यादी येथे दिसेल.</div>
+</div>
+
+
+<div class="card" id="dailyCurrentAffairs">
+  <div class="section-head"><div><h2>📰 Daily Current Affairs – प्रश्न व्यवस्थापन</h2><p class="small">दररोजचे 10 प्रश्न येथे तयार करा. Draft म्हणून Save करा किंवा विद्यार्थ्यांसाठी Publish करा. प्रत्येक प्रश्न स्वतंत्रपणे Edit / Delete करता येईल.</p></div><span class="section-tag">PAID PLAN CONTENT</span></div>
+  <div class="summary" style="margin:12px 0"><div class="stat"><div class="stat-label">आजचे प्रश्न</div><h2 id="dcaTodayCount">0</h2></div><div class="stat"><div class="stat-label">एकूण प्रश्न</div><h2 id="dcaTotalCount">0</h2></div><div class="stat"><div class="stat-label">Published</div><h2 id="dcaPublishedCount">0</h2></div></div>
+  <input type="hidden" id="dcaEditId" value="">
+  <div class="form-grid">
+    <div><label for="dcaDate">प्रश्नांची तारीख</label><input type="date" id="dcaDate"></div>
+    <div><label for="dcaExam">परीक्षा / सर्व परीक्षा</label><select id="dcaExam"><option value="all">सर्व परीक्षा</option><option value="पोलीस भरती">पोलीस भरती</option><option value="रेल्वे भरती">रेल्वे भरती</option><option value="तलाठी भरती">तलाठी भरती</option><option value="सरळसेवा">सरळसेवा</option><option value="आरोग्य सेवक">आरोग्य सेवक</option><option value="SSC">SSC</option><option value="MPSC">MPSC</option><option value="बँकिंग">बँकिंग</option></select></div>
+    <div><label for="dcaQuestionNumber">प्रश्न क्रमांक</label><input type="number" id="dcaQuestionNumber" min="1" max="10" value="1"></div>
+  </div>
+  <label for="dcaQuestion">प्रश्न</label><textarea id="dcaQuestion" rows="3" placeholder="प्रश्न लिहा..."></textarea>
+  <div class="form-grid">
+    <div><label for="dcaOptionA">पर्याय A</label><input id="dcaOptionA" placeholder="पर्याय A"></div>
+    <div><label for="dcaOptionB">पर्याय B</label><input id="dcaOptionB" placeholder="पर्याय B"></div>
+    <div><label for="dcaOptionC">पर्याय C</label><input id="dcaOptionC" placeholder="पर्याय C"></div>
+    <div><label for="dcaOptionD">पर्याय D</label><input id="dcaOptionD" placeholder="पर्याय D"></div>
+  </div>
+  <div class="form-grid">
+    <div><label for="dcaAnswer">योग्य उत्तर</label><select id="dcaAnswer"><option value="">उत्तर निवडा</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+    <div><label for="dcaExplanation">उत्तराचे विश्लेषण / स्पष्टीकरण</label><textarea id="dcaExplanation" rows="3" placeholder="योग्य उत्तराचे स्पष्टीकरण लिहा..."></textarea></div>
+  </div>
+  <button type="button" onclick="saveDailyCurrentAffairs(false)">💾 Draft Save करा</button>
+  <button type="button" onclick="saveDailyCurrentAffairs(true)">🚀 Publish करा</button>
+  <button type="button" onclick="previewDailyCurrentAffairsForm()">👁️ Preview</button>
+  <button type="button" onclick="clearDailyCurrentAffairsForm()">↺ नवीन प्रश्न</button>
+  <p id="dcaAdminMessage" class="message"></p>
+  <hr><h3>📋 Daily Current Affairs प्रश्नांची यादी</h3>
+  <button type="button" onclick="loadDailyCurrentAffairsAdmin()">🔄 यादी Refresh करा</button>
+  <div id="dailyCurrentAffairsAdminList">प्रश्न लोड होत आहेत...</div>
 </div>
 
 <div class="card" id="news">
@@ -1377,6 +1408,59 @@ async function loadResults(){
   }
 }
 
+
+// DAILY CURRENT AFFAIRS ADMIN MANAGEMENT
+function dcaAdminToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dcaAdminEscape(v){return String(v==null?"":v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[m]));}
+function clearDailyCurrentAffairsForm(){
+  ["dcaEditId","dcaQuestion","dcaOptionA","dcaOptionB","dcaOptionC","dcaOptionD","dcaExplanation"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
+  document.getElementById("dcaDate").value=dcaAdminToday();document.getElementById("dcaExam").value="all";document.getElementById("dcaQuestionNumber").value="1";document.getElementById("dcaAnswer").value="";
+  const msg=document.getElementById("dcaAdminMessage");if(msg)msg.textContent="नवीन प्रश्न तयार करण्यासाठी फॉर्म रिकामा केला आहे.";
+}
+function dcaAdminFormData(published){
+  const val=id=>(document.getElementById(id)?.value||"").trim();
+  return {date:val("dcaDate"),exam:val("dcaExam")||"all",questionNumber:Number(val("dcaQuestionNumber")),question:val("dcaQuestion"),options:{A:val("dcaOptionA"),B:val("dcaOptionB"),C:val("dcaOptionC"),D:val("dcaOptionD")},answer:val("dcaAnswer"),explanation:val("dcaExplanation"),published:!!published,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+}
+function previewDailyCurrentAffairsForm(){
+  const d=dcaAdminFormData(false);if(!d.question||!d.options.A||!d.options.B||!d.options.C||!d.options.D||!d.answer){alert("Preview साठी प्रश्न, चारही पर्याय आणि योग्य उत्तर भरा.");return;}
+  alert("प्रश्न "+d.questionNumber+"\n\n"+d.question+"\n\nA) "+d.options.A+"\nB) "+d.options.B+"\nC) "+d.options.C+"\nD) "+d.options.D+"\n\nयोग्य उत्तर: "+d.answer+"\n\nविश्लेषण: "+(d.explanation||"नाही"));
+}
+async function saveDailyCurrentAffairs(publish){
+  const msg=document.getElementById("dcaAdminMessage");
+  try{
+    const d=dcaAdminFormData(publish);const editId=document.getElementById("dcaEditId").value;
+    if(!d.date||!d.question||!d.options.A||!d.options.B||!d.options.C||!d.options.D||!d.answer||!d.explanation){msg.textContent="तारीख, प्रश्न, चारही पर्याय, योग्य उत्तर आणि विश्लेषण भरणे आवश्यक आहे.";return;}
+    if(!Number.isInteger(d.questionNumber)||d.questionNumber<1){msg.textContent="प्रश्न क्रमांक योग्य भरा.";return;}
+    if(!["A","B","C","D"].includes(d.answer)){msg.textContent="योग्य उत्तर A/B/C/D मधून निवडा.";return;}
+    if(editId){await db.collection("dailyCurrentAffairs").doc(editId).set(d,{merge:true});}
+    else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("dailyCurrentAffairs").add(d);}
+    msg.textContent=publish?"प्रश्न Publish झाला.":"प्रश्न Draft म्हणून Save झाला.";clearDailyCurrentAffairsForm();await loadDailyCurrentAffairsAdmin();
+  }catch(e){msg.textContent="Save Error: "+e.message;}
+}
+async function loadDailyCurrentAffairsAdmin(){
+  const box=document.getElementById("dailyCurrentAffairsAdminList");if(!box)return;box.textContent="Daily Current Affairs लोड होत आहेत...";
+  try{
+    const snap=await db.collection("dailyCurrentAffairs").get();const docs=[];snap.forEach(doc=>docs.push({id:doc.id,d:doc.data()||{}}));
+    docs.sort((a,b)=>(String(b.d.date||"").localeCompare(String(a.d.date||"")))||(Number(a.d.questionNumber)||0)-(Number(b.d.questionNumber)||0));
+    const today=docs.filter(x=>x.d.date===dcaAdminToday());document.getElementById("dcaTodayCount").textContent=today.length;document.getElementById("dcaTotalCount").textContent=docs.length;document.getElementById("dcaPublishedCount").textContent=docs.filter(x=>x.d.published===true).length;
+    box.innerHTML="";if(!docs.length){box.textContent="अजून Daily Current Affairs प्रश्न जोडलेले नाहीत.";return;}
+    docs.forEach(({id,d})=>{
+      const item=document.createElement("div");item.className="item";
+      const title=document.createElement("h3");title.textContent=(d.date||"तारीख नाही")+" • प्रश्न "+(d.questionNumber||"-")+" • "+(d.exam||"all");
+      const question=document.createElement("p");question.textContent=d.question||"";
+      const status=document.createElement("p");status.textContent=d.published===true?"स्थिती: Published":"स्थिती: Draft";
+      const preview=document.createElement("button");preview.type="button";preview.textContent="👁️ Preview";preview.onclick=()=>alert((d.question||"")+"\n\nA) "+(d.options?.A||"")+"\nB) "+(d.options?.B||"")+"\nC) "+(d.options?.C||"")+"\nD) "+(d.options?.D||"")+"\n\nयोग्य उत्तर: "+(d.answer||"")+"\n\nविश्लेषण: "+(d.explanation||""));
+      const edit=document.createElement("button");edit.type="button";edit.textContent="✏️ Edit";edit.onclick=()=>{
+        document.getElementById("dcaEditId").value=id;document.getElementById("dcaDate").value=d.date||dcaAdminToday();document.getElementById("dcaExam").value=d.exam||"all";document.getElementById("dcaQuestionNumber").value=d.questionNumber||1;document.getElementById("dcaQuestion").value=d.question||"";
+        ["A","B","C","D"].forEach(k=>document.getElementById("dcaOption"+k).value=(d.options||{})[k]||"");document.getElementById("dcaAnswer").value=d.answer||"";document.getElementById("dcaExplanation").value=d.explanation||"";document.getElementById("dcaAdminMessage").textContent="प्रश्न Edit करण्यासाठी फॉर्ममध्ये लोड केला आहे.";document.getElementById("dailyCurrentAffairs").scrollIntoView({behavior:"smooth",block:"start"});
+      };
+      const toggle=document.createElement("button");toggle.type="button";toggle.textContent=d.published===true?"⏸️ Unpublish":"🚀 Publish";toggle.onclick=async()=>{try{await db.collection("dailyCurrentAffairs").doc(id).update({published:d.published!==true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadDailyCurrentAffairsAdmin();}catch(e){alert("Status बदलता आला नाही: "+e.message);}};
+      const del=document.createElement("button");del.type="button";del.className="delete-btn";del.textContent="🗑️ Delete";del.onclick=async()=>{if(!confirm("हा Current Affairs प्रश्न कायमचा Delete करायचा आहे का?"))return;try{await db.collection("dailyCurrentAffairs").doc(id).delete();loadDailyCurrentAffairsAdmin();}catch(e){alert("Delete Error: "+e.message);}};
+      item.append(title,question,status,preview,edit,toggle,del);box.appendChild(item);
+    });
+  }catch(e){box.textContent="Daily Current Affairs Load Error: "+e.message;}
+}
+
 // ADD NEWS
 function addNews(){
   const category = document.getElementById("newsCategory").value;
@@ -1593,6 +1677,8 @@ auth.onAuthStateChanged(async function(user){
     loadExamStudyCenterPlansAdmin();
     loadHomepageAdsAdmin();
     loadWebsiteSettings();
+    document.getElementById("dcaDate").value=dcaAdminToday();
+    loadDailyCurrentAffairsAdmin();
   }catch(error){
     alert("Admin access तपासता आला नाही: " + error.message);
     window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
