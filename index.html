@@ -787,29 +787,14 @@ window.openExamHubDirect = function (examKey, examTitle) {
   <div id="homepageBhartiList">भरती अपडेट्स Loading...</div>
 </section>
 
-<!-- LATEST NEWS SECTION -->
-<section id="latestNewsSection" style="
-  max-width:1100px;
-  margin:25px auto;
-  padding:20px;
-  background:white;
-  border-radius:12px;
-  text-align:left;
-  box-shadow:0 4px 15px rgba(0,0,0,0.08);
-">
-
-  <h2 style="color:#123b68;text-align:center;">
-    📰 ताज्या बातम्या
-  </h2>
-
-  <p style="text-align:center;color:green;">
-    🔴 Automatic News Updates
-  </p>
-
-  <div id="latestNewsList">
-    बातम्या Loading...
+<!-- HOMEPAGE FREE DAILY QUIZ -->
+<section id="homepageDailyQuizSection" style="max-width:1100px;margin:25px auto;padding:22px;background:#fff;border:1px solid #dbeafe;border-radius:16px;text-align:left;box-shadow:0 5px 18px rgba(15,39,71,.07);">
+  <div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:800;letter-spacing:.5px;color:#1769aa;">PRAYAG STUDY HUB • FREE DAILY PRACTICE</div>
+    <h2 style="color:#123b68;margin:7px 0;">📚 आजचे 5 सराव प्रश्न</h2>
+    <p style="color:#64748b;margin:0;">दररोज नवीन प्रश्न • सर्व विद्यार्थ्यांसाठी मोफत</p>
   </div>
-
+  <div id="homepageDailyQuizContent" aria-live="polite" style="max-width:850px;margin:auto;">आजची Quiz Loading...</div>
 </section>
   
 <div class="home-small-tabs">
@@ -1545,6 +1530,55 @@ if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
 
 const auth = firebase.auth();
 const db = firebase.firestore();
+
+// FREE HOMEPAGE DAILY QUIZ — public read, admin-managed Firestore document per date.
+function homepageQuizToday(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+let homepageQuizData = null;
+async function loadHomepageDailyQuiz(){
+  const box=document.getElementById('homepageDailyQuizContent'); if(!box)return;
+  const date=homepageQuizToday();
+  try{
+    const snap=await db.collection('homepageDailyQuiz').doc(date).get();
+    if(!snap.exists || snap.data().published!==true){
+      box.innerHTML='<div style="padding:18px;text-align:center;background:#f8fafc;border-radius:12px;color:#52657d;">आजची Quiz लवकरच उपलब्ध होईल. कृपया पुन्हा भेट द्या!</div>';return;
+    }
+    const data=snap.data()||{}; const questions=Array.isArray(data.questions)?data.questions:[];
+    if(questions.length!==5){box.textContent='आजची Quiz सध्या उपलब्ध नाही.';return;}
+    homepageQuizData=questions; window.homepageQuizAnswers={};
+    box.innerHTML='';
+    questions.forEach((q,i)=>{
+      const card=document.createElement('div');card.style.cssText='padding:15px;margin:12px 0;border:1px solid #e2e8f0;border-radius:12px;background:#fbfdff;';
+      const title=document.createElement('h3');title.textContent='प्रश्न '+(i+1)+'. '+(q.question||'');title.style.cssText='font-size:16px;color:#17324d;margin:0 0 10px;';card.appendChild(title);
+      ['A','B','C','D'].forEach(letter=>{
+        const label=document.createElement('label');label.style.cssText='display:flex;gap:9px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1px solid #e2e8f0;border-radius:9px;background:#fff;cursor:pointer;font-weight:500;';
+        const radio=document.createElement('input');radio.type='radio';radio.name='homepageQuizQ'+i;radio.value=letter;radio.style.cssText='width:auto;margin:3px 0 0;';
+        radio.addEventListener('change',()=>{window.homepageQuizAnswers[i]=letter;});
+        const text=document.createElement('span');text.textContent=letter+') '+((q.options||{})[letter]||'');label.append(radio,text);card.appendChild(label);
+      });
+      box.appendChild(card);
+    });
+    const submit=document.createElement('button');submit.type='button';submit.textContent='उत्तर तपासा आणि गुण पाहा';submit.style.cssText='display:block;width:100%;padding:13px;margin:16px 0 8px;background:#1769aa;color:white;border:0;border-radius:10px;font-weight:800;cursor:pointer;';submit.onclick=submitHomepageDailyQuiz;box.appendChild(submit);
+    const result=document.createElement('div');result.id='homepageDailyQuizResult';result.style.marginTop='14px';box.appendChild(result);
+  }catch(error){console.warn('Homepage Daily Quiz load failed:',error);box.textContent='आजची Quiz लोड झाली नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';}
+}
+function submitHomepageDailyQuiz(){
+  const box=document.getElementById('homepageDailyQuizResult');if(!box||!homepageQuizData)return;
+  const answers=window.homepageQuizAnswers||{};let score=0;
+  homepageQuizData.forEach((q,i)=>{if(answers[i]===q.answer)score++;});
+  box.innerHTML='';
+  const heading=document.createElement('h3');heading.textContent='🎯 तुमचा निकाल: '+score+'/5 गुण';heading.style.cssText='color:#1769aa;text-align:center;';box.appendChild(heading);
+  homepageQuizData.forEach((q,i)=>{
+    const row=document.createElement('div');row.style.cssText='padding:11px;margin:8px 0;background:#f8fafc;border-radius:9px;';
+    const p=document.createElement('p');p.style.margin='0 0 5px';p.textContent=(i+1)+'. '+(answers[i]===q.answer?'✅ योग्य उत्तर':'❌ चुकीचे / उत्तर दिले नाही');
+    const a=document.createElement('p');a.style.cssText='margin:0;font-weight:700;color:#16803c;';a.textContent='योग्य उत्तर: '+q.answer+') '+((q.options||{})[q.answer]||'');
+    const e=document.createElement('p');e.style.cssText='margin:5px 0 0;color:#52657d;';e.textContent=q.explanation||'';row.append(p,a,e);box.appendChild(row);
+  });
+  const button=document.createElement('button');button.type='button';button.textContent='निकाल पुन्हा पहा';button.onclick=()=>submitHomepageDailyQuiz();button.style.cssText='padding:10px 14px;border:0;border-radius:8px;background:#eaf2fb;color:#174f87;font-weight:700;';box.appendChild(button);
+}
+loadHomepageDailyQuiz();
+
 // Keep explicit references available to inline button handlers.
 window.auth = auth;
 window.db = db;
