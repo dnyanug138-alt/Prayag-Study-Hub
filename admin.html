@@ -272,6 +272,10 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <button type="button" onclick="saveTestSeriesConfig()">💾 Test Series Save / Update</button>
   <button type="button" onclick="clearTestSeriesForm()">Clear</button>
   <p id="seriesMessage" class="message"></p>
+  <label for="seriesListExamFilter">📚 कोणत्या परीक्षेच्या Test Series पाहायच्या?</label>
+  <select id="seriesListExamFilter" onchange="loadTestSeriesAdmin()">
+    <option value="">सर्व परीक्षा</option>
+  </select>
   <button type="button" onclick="loadTestSeriesAdmin()">🔄 Test Series Refresh</button>
   <div id="testSeriesAdminList"></div>
 </div>
@@ -768,20 +772,35 @@ async function saveTestSeriesConfig(){
 }
 
 async function loadTestSeriesAdmin(){
-  const list=document.getElementById("testSeriesAdminList"); if(!list)return; list.innerHTML="Loading...";
+  const list=document.getElementById("testSeriesAdminList");
+  if(!list)return;
+  list.innerHTML="Loading...";
   try{
     const snap=await db.collection("testSeries").get();
-    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
-    rows.sort((a,b)=>String(a.exam).localeCompare(String(b.exam))||String(a.testType).localeCompare(String(b.testType))||(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-    if(!rows.length){list.innerHTML='<div class="item">अजून Test Series configuration नाही.</div>';return;}
+    const rows=[];
+    snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    const filter=document.getElementById("seriesListExamFilter");
+    const previous=filter ? filter.value : "";
+    const exams=[...new Set(rows.map(x=>String(x.exam||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    if(filter){
+      filter.innerHTML='<option value="">सर्व परीक्षा</option>';
+      exams.forEach(exam=>{const option=document.createElement("option");option.value=exam;option.textContent=exam;filter.appendChild(option);});
+      const preferred=previous || (document.getElementById("seriesExam")?.value||"");
+      filter.value=exams.includes(preferred)?preferred:"";
+    }
+    const selectedExam=filter ? filter.value : "";
+    const visibleRows=selectedExam ? rows.filter(x=>String(x.exam||"").trim()===selectedExam) : rows;
+    visibleRows.sort((a,b)=>String(a.exam).localeCompare(String(b.exam))||String(a.testMode||"").localeCompare(String(b.testMode||""))||String(a.testType).localeCompare(String(b.testType))||(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+    if(!visibleRows.length){list.innerHTML='<div class="item">या परीक्षेसाठी अजून Test Series तयार केलेली नाही.</div>';return;}
     list.innerHTML="";
-    rows.forEach(d=>{
+    visibleRows.forEach(d=>{
       const item=document.createElement("div");item.className="item";
       item.innerHTML=`<b>${d.exam||''} • ${String(d.testType||'free').toUpperCase()} • ${d.testMode==='sectional'?'SECTIONAL / '+String(d.subject||'').toUpperCase():'FULL MOCK'}${d.planId?" • Plan: "+d.planId:""} • Test ${d.testNumber||''}</b><p>${d.title||''}</p><p class="small">${d.questionCount||0} प्रश्न • ${d.duration||0} मिनिटे • ${d.marks||0} गुण • ${d.active===false?'🔴 Hidden':'🟢 Published'}</p>`;
       const edit=document.createElement("button");edit.textContent="✏️ Edit";edit.onclick=()=>editTestSeriesConfig(d.id,d);
       const toggle=document.createElement("button");toggle.textContent=d.active===false?"🟢 Publish":"🔴 Hide";toggle.onclick=()=>toggleTestSeries(d.id,d.active!==false);
       const del=document.createElement("button");del.textContent="🗑️ Delete";del.className="delete-btn";del.onclick=()=>deleteTestSeries(d.id);
-      const preview=document.createElement("button");preview.textContent="🧪 Preview";preview.type="button";preview.onclick=()=>openAdminTestPreview(d);item.append(edit,toggle,del,preview);list.appendChild(item);
+      const preview=document.createElement("button");preview.textContent="🧪 Preview";preview.type="button";preview.onclick=()=>openAdminTestPreview(d);
+      item.append(edit,toggle,del,preview);list.appendChild(item);
     });
   }catch(e){list.innerHTML="Load Error: "+e.message;}
 }
