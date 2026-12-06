@@ -213,12 +213,16 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <p class="small">Current Affairs साठी News Management मध्ये “चालू घडामोडी” निवडून बातमी Publish करा.</p>
   <label>परीक्षा निवडा</label>
   <select id="materialExam">
-    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC">SSC</option><option value="SSC - MTS">SSC MTS</option><option value="SSC - GD">SSC GD</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC - Selection Post">SSC Selection Post</option><option value="SSC CGL">SSC CGL</option><option value="Railway">Railway</option><option value="Combined Group C">Combined Group C</option><option value="MPSC">MPSC</option><option value="Banking">Banking</option>
+    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC">SSC</option><option value="SSC - MTS">SSC MTS</option><option value="SSC - GD">SSC GD</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC - Selection Post">SSC Selection Post</option><option value="SSC CGL">SSC CGL</option><option value="Railway">Railway</option><option value="Railway - RRB NTPC UG" selected>RRB NTPC UG</option><option value="Combined Group C">Combined Group C</option><option value="MPSC">MPSC</option><option value="Banking">Banking</option>
   </select>
   <label>साहित्य प्रकार</label>
   <select id="materialType"><option value="notes">PDF Notes</option><option value="study">Study Material</option><option value="papers">Old Question Paper</option></select>
-  <input id="materialTitle" placeholder="PDF / साहित्य / प्रश्नपत्रिकेचे नाव">
-  <input id="materialUrl" type="url" placeholder="PDF / Drive ची सार्वजनिक लिंक">
+  <label>साहित्याचे नाव</label>
+  <input id="materialTitle" value="NTPC UG" placeholder="PDF / साहित्य / प्रश्नपत्रिकेचे नाव">
+  <label>Google Drive PDF Link</label>
+  <input id="materialUrl" type="url" value="https://drive.google.com/file/d/1O5z5pj_FCcR2FSc4-7c95H5zb-a5fmVW/view?usp=drive_link" placeholder="PDF / Drive ची सार्वजनिक लिंक">
+  <label>विद्यार्थ्यांसाठी प्रवेश</label>
+  <select id="materialAccess"><option value="free" selected>सर्व विद्यार्थ्यांसाठी मोफत</option><option value="paid">फक्त Paid Plan विद्यार्थ्यांसाठी</option></select>
   <button type="button" onclick="addStudyMaterial()">साहित्य Save करा</button>
   <p id="materialMessage" class="message"></p>
   <button type="button" onclick="loadStudyMaterials()">साहित्य यादी Refresh करा</button>
@@ -608,15 +612,23 @@ async function addStudyMaterial(){
   const type=document.getElementById("materialType").value;
   const title=document.getElementById("materialTitle").value.trim();
   const url=document.getElementById("materialUrl").value.trim();
+  const access=document.getElementById("materialAccess").value;
   const msg=document.getElementById("materialMessage");
   if(!title||!url){msg.textContent="साहित्याचे नाव आणि लिंक भरा.";return;}
-  try{new URL(url);await db.collection("studyMaterials").add({exam,type,title,url,createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent="Premium साहित्य Save झाले.";document.getElementById("materialTitle").value="";document.getElementById("materialUrl").value="";loadStudyMaterials();}
-  catch(error){msg.textContent="Save Error: "+error.message;}
+  try{
+    const parsed=new URL(url);
+    if(!["http:","https:"].includes(parsed.protocol)){throw new Error("फक्त सुरक्षित http/https लिंक वापरा.");}
+    await db.collection("studyMaterials").add({exam,type,title,url,access,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    msg.textContent=access==="free"?"सर्व विद्यार्थ्यांसाठी मोफत साहित्य Save झाले.":"Paid Plan साहित्य Save झाले.";
+    document.getElementById("materialTitle").value="";
+    document.getElementById("materialUrl").value="";
+    loadStudyMaterials();
+  }catch(error){msg.textContent="Save Error: "+error.message;}
 }
 
 async function loadStudyMaterials(){
   const box=document.getElementById("studyMaterialAdminList");if(!box)return;box.textContent="साहित्य लोड होत आहे...";
-  try{const snap=await db.collection("studyMaterials").orderBy("createdAt","desc").get();box.innerHTML="";if(snap.empty){box.textContent="अजून साहित्य जोडलेले नाही.";return;}snap.forEach(doc=>{const d=doc.data();const item=document.createElement("div");item.className="item";const typeLabel={notes:"PDF Notes",study:"Study Material",papers:"Old Question Paper"}[d.type]||d.type||"Material";const label=document.createElement("p");label.textContent=(d.exam||"")+" • "+typeLabel+" • "+(d.title||"");const del=document.createElement("button");del.textContent="Delete";del.className="delete-btn";del.onclick=async()=>{if(confirm("हे साहित्य Delete करायचे?")){await db.collection("studyMaterials").doc(doc.id).delete();loadStudyMaterials();}};item.append(label,del);box.append(item);});}
+  try{const snap=await db.collection("studyMaterials").orderBy("createdAt","desc").get();box.innerHTML="";if(snap.empty){box.textContent="अजून साहित्य जोडलेले नाही.";return;}snap.forEach(doc=>{const d=doc.data();const item=document.createElement("div");item.className="item";const typeLabel={notes:"PDF Notes",study:"Study Material",papers:"Old Question Paper"}[d.type]||d.type||"Material";const label=document.createElement("p");label.textContent=(d.exam||"")+" • "+typeLabel+" • "+(d.title||"")+" • "+(d.access==="paid"?"Paid Plan":"सर्वांसाठी मोफत");const open=document.createElement("a");open.href=d.url||"#";open.target="_blank";open.rel="noopener noreferrer";open.textContent="PDF उघडा";open.style.display="inline-block";open.style.marginRight="12px";const del=document.createElement("button");del.textContent="Delete";del.className="delete-btn";del.onclick=async()=>{if(confirm("हे साहित्य Delete करायचे?")){await db.collection("studyMaterials").doc(doc.id).delete();loadStudyMaterials();}};item.append(label,open,del);box.append(item);});}
   catch(error){box.textContent="Load Error: "+error.message;}
 }
 
