@@ -23,13 +23,14 @@ const firebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const exam=new URLSearchParams(location.search).get('exam')||'railway';
-const examNames={railway:'Railway भरती',railway_group_d:'Railway',railway_ntpc_ug:'Railway',railway_ntpc_graduate:'Railway',railway_rpf:'Railway',railway_alp:'Railway',railway_technician:'Railway',police:'पोलीस भरती'};
+const examNames={railway:'Railway',railway_group_d:'Railway - RRB Group D',railway_ntpc_ug:'Railway - RRB NTPC UG',railway_ntpc_graduate:'Railway - RRB NTPC Graduate',railway_rpf:'Railway - RPF',railway_alp:'Railway - RRB ALP',railway_technician:'Railway - RRB Technician',police:'Police Bharti'};
 const examLabels={railway:'Railway भरती',railway_group_d:'RRB Group D',railway_ntpc_ug:'RRB NTPC UG',railway_ntpc_graduate:'RRB NTPC Graduate',railway_rpf:'RPF',railway_alp:'RRB ALP',railway_technician:'RRB Technician',police:'पोलीस भरती'};
 const examName=examNames[exam]||'Railway भरती';
 const examLabel=examLabels[exam]||examName;
 document.getElementById('pageTitle').textContent=examLabel+' – Test Series';
 document.getElementById('backLink').href=exam==='police'?'police-bharti.html':'railway.html';
 function fail(msg){document.getElementById('status').textContent=msg;document.getElementById('seriesGrid').innerHTML='';}
+function membershipIsCurrent(m){if(!m||m.active!==true)return false;const exp=m.expiresAt;if(!exp)return true;const ms=typeof exp.toMillis==='function'?exp.toMillis():(typeof exp.seconds==='number'?exp.seconds*1000:new Date(exp).getTime());return !Number.isFinite(ms)||ms>Date.now();}
 async function load(){
  const user=auth.currentUser;if(!user){location.replace('index.html#studentAuthPanel');return;}
  try{
@@ -37,15 +38,16 @@ async function load(){
   const d=student.exists?(student.data()||{}):{};
   let accessType='',planId='';
   if(exam==='police'&&d.tryTestAccess&&d.tryTestAccess.police&&d.tryTestAccess.police.active===true){accessType='trial';}
-  else{const m=d.memberships&&d.memberships[exam];if(m&&m.active===true){accessType='paid';planId=m.planId||'';}}
+  else{const m=d.memberships&&d.memberships[exam];if(membershipIsCurrent(m)){accessType='paid';planId=m.planId||'';}}
   if(!accessType){fail('तुमचा Plan अजून Active झालेला नाही. Admin Approval झाल्यानंतरच Test Series उपलब्ध होतील.');return;}
   const snap=await db.collection('testSeries').where('exam','==',examName).get();
   const rows=[];snap.forEach(doc=>{const x=doc.data()||{};if(x.active===false)return;const type=String(x.testType||'').toLowerCase();if(accessType==='trial'&&type!=='trial')return;if(accessType==='paid'&&type!=='paid')return;if(accessType==='paid'&&x.planId&&planId&&x.planId!==planId)return;rows.push({id:doc.id,...x});});
-  rows.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  rows.sort((a,b)=>(a.testMode||'full_mock').localeCompare(b.testMode||'full_mock')||String(a.subject||'').localeCompare(String(b.subject||''))||(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
   if(!rows.length){fail('तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.');return;}
   document.getElementById('status').textContent=accessType==='trial'?'🟢 ₹1 Try Access Active':'🟢 Premium Plan Active • '+examLabel;
   const grid=document.getElementById('seriesGrid');grid.innerHTML='';
-  rows.forEach(t=>{const c=document.createElement('article');c.className='card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Online Test');const p=document.createElement('p');p.className='meta';p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण • Negative '+(t.negative||0);const b=document.createElement('button');b.className='btn';b.textContent='▶️ Test सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam='+encodeURIComponent(exam);c.append(h,p,b);grid.appendChild(c);});
+  const groups=[['full_mock','', '📝 Full Mock Tests'],['sectional','ga','📘 सामान्य ज्ञान – Sectional Tests'],['sectional','maths','➗ गणित – Sectional Tests'],['sectional','reasoning','🧠 बुद्धिमत्ता – Sectional Tests']];
+  groups.forEach(([mode,subject,label])=>{const subset=rows.filter(t=>(t.testMode||'full_mock')===mode&&(mode!=='sectional'||t.subject===subject));if(!subset.length)return;const heading=document.createElement('h2');heading.style.gridColumn='1/-1';heading.style.margin='12px 0 0';heading.textContent=label;grid.appendChild(heading);subset.forEach(t=>{const c=document.createElement('article');c.className='card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Online Test');const p=document.createElement('p');p.className='meta';p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण • Negative '+(t.negative||0);const b=document.createElement('button');b.className='btn';b.textContent='▶️ Test सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam='+encodeURIComponent(exam);c.append(h,p,b);grid.appendChild(c);});});
  }catch(e){fail('Test Series लोड करता आली नाही: '+(e.message||e));}
 }
 auth.onAuthStateChanged(user=>{if(user)load();else location.replace('index.html#studentAuthPanel');});
