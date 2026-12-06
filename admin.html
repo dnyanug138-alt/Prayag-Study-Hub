@@ -7,6 +7,1886 @@
 <title>Prayag Study Hub - Admin Panel</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prayag Study Hub - Admin Panel</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+:root{--navy:#0f2747;--blue:#1769aa;--blue2:#0b4f87;--bg:#f4f7fb;--card:#fff;--text:#17324d;--muted:#64748b;--border:#e2e8f0;--success:#16803c;--danger:#b42318;--warning:#a15c00}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.5;padding:0 0 50px}
+body:before{content:"";display:block;height:5px;background:linear-gradient(90deg,#0f2747,#1769aa,#3b82f6)}
+header{position:sticky;top:0;z-index:20;background:rgba(15,39,71,.97);color:#fff;padding:18px clamp(16px,4vw,42px);display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 8px 24px rgba(15,39,71,.18);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:46px;height:46px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:24px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#cbd5e1;font-size:12px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}header button{margin:0!important}
+.topnav{position:sticky;top:85px;z-index:15;background:#fff;border-bottom:1px solid var(--border);padding:10px clamp(16px,4vw,42px);display:flex;gap:8px;overflow:auto;white-space:nowrap;box-shadow:0 4px 15px rgba(15,39,71,.06)}.topnav a{color:#334e68;text-decoration:none;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px}.topnav a:hover{background:#eaf2fb;color:var(--blue2)}
+.container{width:min(1440px,94%);margin:22px auto}.welcome{background:linear-gradient(135deg,#0f2747,#1769aa);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:18px;box-shadow:0 14px 32px rgba(15,39,71,.16)}.welcome h2{color:#fff;margin:0 0 5px}.welcome p{margin:0;color:#dbeafe}.page-message{min-height:20px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 5px 18px rgba(15,39,71,.06);position:relative;overflow:hidden}.stat:after{content:"";position:absolute;right:-25px;top:-25px;width:80px;height:80px;border-radius:50%;background:#edf5ff}.stat-label{font-size:12px;color:var(--muted);font-weight:700}.stat h2{margin:6px 0 0;font-size:30px;color:var(--navy)}
+.card{background:var(--card);padding:22px;margin:16px 0;border:1px solid var(--border);border-radius:16px;box-shadow:0 5px 18px rgba(15,39,71,.055);scroll-margin-top:145px}.card h2{color:var(--navy);font-size:20px;margin:0 0 7px}.card h3{color:#284b69}.card>p.small{margin-top:0}.card hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+label{display:block;font-size:13px;font-weight:700;color:#334e68;margin-top:10px}input,textarea,select{width:100%;padding:12px 13px;margin:6px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;background:#fff;color:#17324d;outline:none}input:focus,textarea:focus,select:focus{border-color:#4c97d1;box-shadow:0 0 0 3px #e7f2fc}textarea{min-height:100px;resize:vertical}
+button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border:0;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 2px 5px rgba(23,105,170,.12)}button:hover{background:#0d568e;transform:translateY(-1px)}button:active{transform:translateY(0)}.home-btn{background:#e67e22}.home-btn:hover{background:#c9650f}.delete-btn{background:var(--danger)}.delete-btn:hover{background:#8f1c14}.message{font-weight:700;margin:10px 0;color:var(--blue2)}.small{font-size:13px;color:var(--muted)}.item{background:#f8fafc;border:1px solid var(--border);padding:14px;margin:10px 0;border-radius:11px;overflow-wrap:anywhere}.item h3{margin-top:0}.item button{margin-top:8px}.quick-series-buttons{background:#f8fbff;border:1px solid #dbeafe;border-radius:10px;padding:8px}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.section-tag{font-size:11px;font-weight:800;color:#1769aa;background:#eaf4ff;border:1px solid #cfe6fb;border-radius:999px;padding:5px 9px;white-space:nowrap}.action-row{display:flex;gap:6px;flex-wrap:wrap}.danger-zone{border:1px solid #fecaca;background:#fff7f7;border-radius:10px;padding:12px;margin-top:14px}.table-wrap{overflow:auto}.admin-note{padding:10px 12px;border-left:4px solid #1769aa;background:#f7fbff;border-radius:6px;margin:10px 0}
+.plan-preview-overlay{position:fixed;inset:0;background:rgba(9,25,45,.72);z-index:1000;display:none;align-items:center;justify-content:center;padding:14px}.plan-preview-modal{background:#fff;width:min(900px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.28)}.plan-preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-18px;background:#fff;padding:4px 0 12px;border-bottom:1px solid var(--border);z-index:2}.plan-preview-question{border:1px solid var(--border);background:#f8fafc;border-radius:10px;padding:12px;margin:10px 0}.plan-preview-question p{margin:5px 0}.plan-preview-answer{color:#16803c;font-weight:800}.plan-preview-close{background:#64748b}
+@media(max-width:900px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.topnav{top:80px}.container{width:96%}}
+@media(max-width:600px){header{position:relative;top:auto;align-items:flex-start;flex-direction:column}.topnav{position:relative;top:auto}.summary{grid-template-columns:1fr 1fr}.stat h2{font-size:24px}.card{padding:16px}.brand h1{font-size:18px}.header-actions{width:100%}.header-actions button{flex:1}.container{width:96%}}
+</style>
+<style id="responsive-layout-audit-fix">*,*::before,*::after{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}img,iframe{max-width:100%}.container{width:min(96%,1400px);max-width:1400px}input,select,textarea,button{max-width:100%;font:inherit}.table-wrap,.table-responsive,.users-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table{max-width:100%}@media(max-width:900px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.container{width:96%}}@media(max-width:600px){header{width:100%;padding:14px 12px}.container{width:calc(100% - 16px)}.card{min-width:0;max-width:100%}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.topnav{max-width:100%;overflow-x:auto;white-space:nowrap}.header-actions{display:flex;flex-wrap:wrap}.header-actions button{min-width:0}}@media(max-width:360px){.summary{grid-template-columns:minmax(0,1fr)}}</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand"><div class="brand-icon">📚</div><div><h1>Prayag Study Hub</h1><p>Professional Admin Control Center</p></div></div>
+  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
+</header>
+<nav class="topnav">
+  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#dailyCurrentAffairs">📰 Daily Current Affairs</a><a href="#news">News</a>
+</nav>
+
+<main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
+
+<div class="card" id="websiteSettings">
+  <div class="section-head"><div><h2>⚙️ Website Settings / संपूर्ण वेबसाइट नियंत्रण</h2><p class="small">येथील सेटिंग्स Firebase मधील siteSettings/global मध्ये सेव्ह होतील. वेबसाइटच्या सर्व पेजेसना हा कॉन्फिग वापरता येईल.</p></div><span class="section-tag">GLOBAL CONTROL</span></div>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div><label>Website Name</label><input id="siteSettingName" placeholder="Prayag Study Hub"></div>
+    <div><label>Tagline</label><input id="siteSettingTagline" placeholder="महाराष्ट्रातील विद्यार्थ्यांसाठी अभ्यास व्यासपीठ"></div>
+    <div><label>Logo / Emoji</label><input id="siteSettingLogo" placeholder="📚"></div>
+    <div><label>Homepage Announcement Title</label><input id="siteSettingAnnouncementTitle" placeholder="महत्त्वाची सूचना"></div>
+  </div>
+  <label>Homepage Announcement / सूचना</label><textarea id="siteSettingAnnouncement" placeholder="विद्यार्थ्यांसाठी सूचना किंवा अपडेट लिहा..."></textarea>
+  <label>Homepage Hero Title</label><input id="siteSettingHeroTitle" placeholder="तुमच्या परीक्षेची तयारी आता अधिक सोपी">
+  <label>Homepage Hero Description</label><textarea id="siteSettingHeroDescription" placeholder="वेबसाइटच्या मुख्य भागात दिसणारा मजकूर"></textarea>
+  <label>मुख्य बटणाचा मजकूर</label><input id="siteSettingButtonText" placeholder="अभ्यास सुरू करा">
+  <label>मुख्य बटणाची लिंक</label><input id="siteSettingButtonLink" placeholder="test-series.html?exam=railway">
+  <hr>
+  <h3>वेबसाइटवरील विभाग दाखवा / लपवा</h3>
+  <p class="small">हे पर्याय सर्व पेजेसमध्ये लागू करण्यासाठी पुढील टप्प्यात प्रत्येक HTML पेजला global settings शी जोडले जाईल.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+    <label><input type="checkbox" id="siteShowRailway" checked style="width:auto"> Railway विभाग</label>
+    <label><input type="checkbox" id="siteShowPolice" checked style="width:auto"> Police Bharti विभाग</label>
+    <label><input type="checkbox" id="siteShowSSC" checked style="width:auto"> SSC विभाग</label>
+    <label><input type="checkbox" id="siteShowTalathi" checked style="width:auto"> Talathi विभाग</label>
+    <label><input type="checkbox" id="siteShowSaralseva" checked style="width:auto"> Saralseva विभाग</label>
+    <label><input type="checkbox" id="siteShowHealth" checked style="width:auto"> Aarogya Sevak विभाग</label>
+    <label><input type="checkbox" id="siteShowCurrentAffairs" checked style="width:auto"> Daily Current Affairs</label>
+    <label><input type="checkbox" id="siteShowStudyMaterial" checked style="width:auto"> Study Material</label>
+    <label><input type="checkbox" id="siteShowBharti" checked style="width:auto"> नवीन भरती</label>
+    <label><input type="checkbox" id="siteShowHomepageAds" checked style="width:auto"> Homepage Ads</label>
+  </div>
+  <div class="action-row" style="margin-top:14px">
+    <button type="button" onclick="saveWebsiteSettings()">💾 Website Settings Save करा</button>
+    <button type="button" onclick="loadWebsiteSettings()">🔄 Settings पुन्हा लोड करा</button>
+  </div>
+  <div id="websiteSettingsMessage" class="message"></div>
+</div>
+
+<div class="summary">
+  <div class="stat"><div class="stat-label">👨‍🎓 एकूण विद्यार्थी</div><h2 id="totalStudents">0</h2></div>
+  <div class="stat"><div class="stat-label">📝 एकूण प्रश्न</div><h2 id="totalQuestions">0</h2></div>
+  <div class="stat"><div class="stat-label">📢 एकूण भरती</div><h2 id="totalBharti">0</h2></div>
+  <div class="stat"><div class="stat-label">📰 एकूण बातम्या</div><h2 id="totalNews">0</h2></div>
+  <div class="stat"><div class="stat-label">🏆 एकूण निकाल</div><h2 id="totalResults">0</h2></div>
+</div>
+
+<div class="card" id="students">
+  <div class="section-head"><div><h2>👨‍🎓 विद्यार्थी व्यवस्थापन</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <button onclick="loadStudents()">विद्यार्थ्यांची यादी पहा</button>
+  <div id="studentList">विद्यार्थी यादी येथे दिसेल.</div>
+</div>
+
+<div class="card" id="payments">
+  <div class="section-head"><div><h2>💳 Premium Payment Approval</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <p>विद्यार्थ्याने भरलेला Transaction ID तपासूनच संबंधित परीक्षेचा Premium Access सुरू करा.</p>
+  <button type="button" onclick="loadPaymentRequests()">Payment Requests Refresh करा</button>
+  <div id="paymentRequestsAdmin">Payment Requests लोड होत आहेत...</div>
+</div>
+
+<div class="card" id="examStudyCenterPlans">
+  <div class="section-head"><div><h2>🎓 Exam Study Center</h2></div><span class="section-tag">PLAN CONTROL</span></div>
+  <p class="small">येथून आधी <strong>Study Center</strong>, नंतर त्या केंद्रातील <strong>Exam</strong> निवडा आणि त्यासाठी Plan तयार करा. Plan Save केल्यानंतर तो संबंधित Study Center मध्ये Active असेल तर विद्यार्थ्यांना दाखवता येईल.</p>
+
+  <label>🏫 Study Center निवडा</label>
+  <select id="studyCenterKey" onchange="refreshStudyCenterExamOptions()">
+    <option value="police_center">👮 Police Study Center</option>
+    <option value="railway_center">🚆 Railway Study Center</option>
+    <option value="ssc_center">📘 SSC Study Center</option>
+    <option value="saralseva_center">📚 Saralseva Study Center</option>
+    <option value="talathi_center">🌾 Talathi Study Center</option>
+    <option value="mpsc_center">🏛️ MPSC Study Center</option>
+    <option value="groupc_center">📋 Combined Group C Study Center</option>
+    <option value="banking_center">🏦 Banking Study Center</option>
+    <option value="health_center">🏥 Health Study Center</option>
+    <option value="other_center">🎯 Other Study Center</option>
+  </select>
+
+  <label>📝 Exam निवडा</label>
+  <select id="studyCenterExam" onchange="syncStudyCenterExamName()"></select>
+
+  <div class="grid" style="margin-top:10px;">
+    <div>
+      <label>📌 Plan Name</label>
+      <input id="studyPlanName" type="text" placeholder="उदा. Railway ₹49 – 90 Days">
+    </div>
+    <div>
+      <label>💰 Plan Value / Price (₹)</label>
+      <input id="studyPlanPrice" type="number" min="1" placeholder="उदा. 49">
+    </div>
+    <div>
+      <label>⏳ Validity (दिवस)</label>
+      <input id="studyPlanDays" type="number" min="1" placeholder="उदा. 90">
+    </div>
+  </div>
+
+  <label>🔑 Plan ID</label>
+  <input id="studyPlanId" type="text" placeholder="उदा. railway49">
+  <textarea id="studyPlanFeatures" placeholder="Plan मध्ये मिळणाऱ्या सुविधा — प्रत्येक सुविधा वेगळ्या ओळीत"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <button type="button" onclick="saveExamStudyCenterPlan()">💾 Plan Save / Update करा</button>
+    <button type="button" onclick="clearExamStudyCenterPlan()">↺ नवीन Plan</button>
+  </div>
+  <p id="studyPlanMessage" class="message"></p>
+  <button type="button" onclick="loadExamStudyCenterPlansAdmin()">🔄 Plans Refresh करा</button>
+  <div id="examStudyCenterPlansAdminList">Study Center Plans येथे दिसतील.</div>
+</div>
+
+<div class="card" id="homepageAds">
+  <div class="section-head"><div><h2>📢 Homepage Advertisement</h2></div><span class="section-tag">ADVERTISEMENT CONTROL</span></div>
+  <p class="small">येथून Homepage वर दिसणारी जाहिरात तयार करा. एकावेळी एक Active जाहिरात Top Position वर दाखवली जाईल. पुढची जाहिरात हवी असल्यास जुनी Deactivate करून नवीन Active करा.</p>
+
+  <div class="grid" style="margin-top:10px;">
+    <div>
+      <label>📌 Advertisement Title</label>
+      <input id="adTitle" type="text" placeholder="उदा. RRB NTPC UG 2026">
+    </div>
+    <div>
+      <label>📝 Subtitle / Offer Line</label>
+      <input id="adSubtitle" type="text" placeholder="उदा. 20 टेस्ट फक्त ₹49">
+    </div>
+    <div>
+      <label>🎯 Exam</label>
+      <select id="adExam" onchange="syncHomepageAdLink()">
+        <option value="railway_ntpc_ug">🚆 Railway – NTPC UG</option>
+        <option value="railway">🚆 Railway</option>
+        <option value="police">👮 Police Bharti</option>
+        <option value="ssc">📘 SSC</option>
+        <option value="talathi">🌾 Talathi Bharti</option>
+        <option value="saralseva">📚 Saralseva</option>
+        <option value="mpsc">🏛️ MPSC</option>
+        <option value="banking">🏦 Banking</option>
+        <option value="other">🎯 Other</option>
+      </select>
+    </div>
+    <div>
+      <label>💰 Price (₹)</label>
+      <input id="adPrice" type="number" min="0" placeholder="49">
+    </div>
+    <div>
+      <label>⏳ Validity (दिवस)</label>
+      <input id="adDays" type="number" min="0" placeholder="90">
+    </div>
+    <div>
+      <label>📝 Tests</label>
+      <input id="adTests" type="number" min="0" placeholder="20">
+    </div>
+    <div>
+      <label>🌐 Medium</label>
+      <input id="adMedium" type="text" placeholder="मराठी">
+    </div>
+    <div>
+      <label>🔘 Button Text</label>
+      <input id="adButtonText" type="text" placeholder="🚀 Test Series सुरू करा">
+    </div>
+  </div>
+
+  <label>🔗 Button Link</label>
+  <input id="adLinkUrl" type="text" placeholder="railway.html">
+
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+    <label style="display:flex;align-items:center;gap:7px;margin:0;"><input id="adActive" type="checkbox" checked style="width:auto;"> Active</label>
+    <button type="button" onclick="saveHomepageAd()">💾 Advertisement Save / Update करा</button>
+    <button type="button" onclick="clearHomepageAdForm()">↺ नवीन Advertisement</button>
+  </div>
+  <p id="homepageAdMessage" class="message"></p>
+  <button type="button" onclick="loadHomepageAdsAdmin()">🔄 Advertisements Refresh करा</button>
+  <div id="homepageAdsAdminList">Advertisements येथे दिसतील.</div>
+</div>
+
+<div class="card" id="materials">
+  <div class="section-head"><div><h2>📚 Study Material / Old Question Papers</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <p class="small">Current Affairs साठी News Management मध्ये “चालू घडामोडी” निवडून बातमी Publish करा.</p>
+  <label>परीक्षा निवडा</label>
+  <select id="materialExam">
+    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC">SSC</option><option value="SSC - MTS">SSC MTS</option><option value="SSC - GD">SSC GD</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC - Selection Post">SSC Selection Post</option><option value="SSC CGL">SSC CGL</option><option value="Railway">Railway</option><option value="Combined Group C">Combined Group C</option><option value="MPSC">MPSC</option><option value="Banking">Banking</option>
+  </select>
+  <label>साहित्य प्रकार</label>
+  <select id="materialType"><option value="notes">PDF Notes</option><option value="study">Study Material</option><option value="papers">Old Question Paper</option></select>
+  <input id="materialTitle" placeholder="PDF / साहित्य / प्रश्नपत्रिकेचे नाव">
+  <input id="materialUrl" type="url" placeholder="PDF / Drive ची सार्वजनिक लिंक">
+  <button type="button" onclick="addStudyMaterial()">साहित्य Save करा</button>
+  <p id="materialMessage" class="message"></p>
+  <button type="button" onclick="loadStudyMaterials()">साहित्य यादी Refresh करा</button>
+  <div id="studyMaterialAdminList"></div>
+</div>
+
+<div class="card" id="series">
+  <div class="section-head"><div><h2>🎯 Test Series Management</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <p class="small">Free, Paid आणि ₹1 Try Test Series चे नाव, क्रमांक, प्रश्नसंख्या, वेळ, marks आणि publish status इथून control करा. Student ला दिसणारी माहिती Publish/Hide करून पूर्ण नियंत्रण ठेवा.</p>
+  <label>परीक्षा</label>
+  <select id="seriesExam" onchange="refreshSeriesPlanOptions()">
+    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC - MTS">SSC MTS</option><option value="SSC - GD">SSC GD</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC - Selection Post">SSC Selection Post</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती (General)</option><option value="Railway - RRB Group D">RRB Group D</option><option value="Railway - RRB NTPC UG">RRB NTPC UG</option><option value="Railway - RRB NTPC Graduate">RRB NTPC Graduate</option><option value="Railway - RPF">RPF</option><option value="Railway - RRB ALP">RRB ALP</option><option value="Railway - RRB Technician">RRB Technician</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
+  </select>
+  <label>Test प्रकार</label>
+  <select id="seriesType" onchange="refreshSeriesPlanOptions()"><option value="free">Free</option><option value="trial">₹1 Try Test (Police Bharti – Tests 1 ते 5)</option><option value="paid">Paid</option></select>
+  <label>Test Mode</label>
+  <select id="seriesTestMode" onchange="toggleSeriesModeFields()"><option value="full_mock">Full Mock Test</option><option value="sectional">Sectional Test</option></select>
+  <div id="seriesSubjectWrap" style="display:none">
+    <label>Sectional विषय</label>
+    <select id="seriesSubject"><option value="ga">सामान्य ज्ञान (GA)</option><option value="maths">गणित (Maths)</option><option value="reasoning">बुद्धिमत्ता (Reasoning)</option></select>
+    <p class="small">प्रत्येक विषयासाठी 10 Tests तयार करा. प्रत्येक Test मध्ये 40 प्रश्न ठेवा.</p>
+  </div>
+  <label>Paid असल्यास Active Plan निवडा</label>
+  <select id="seriesPlanId"><option value="">आधी परीक्षा निवडा / Plan लोड करा</option></select>
+  <label>Test Number</label>
+  <input id="seriesNumber" type="number" min="1" max="50" placeholder="Test Number उदा. 1">
+  <div class="quick-series-buttons" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=1">👮 Test 1</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=2">Test 2</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=3">Test 3</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=4">Test 4</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=5">Test 5</button>
+  </div>
+  <div class="quick-series-buttons" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+    <span class="small" style="width:100%">₹1 Try Series साठी Quick Select:</span>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=1">Try Test 1</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=2">Try Test 2</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=3">Try Test 3</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=4">Try Test 4</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=5">Try Test 5</button>
+  </div>
+  <input id="seriesTitle" placeholder="Test चे नाव — उदा. Police Bharti Mega Test 1">
+  <input id="seriesDescription" placeholder="Test ची छोटी माहिती">
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <input id="seriesQuestionCount" type="number" min="1" placeholder="प्रश्नसंख्या">
+    <input id="seriesDuration" type="number" min="1" placeholder="वेळ (मिनिटे)">
+    <input id="seriesMarks" type="number" min="0" placeholder="एकूण गुण">
+  </div>
+  <input id="seriesNegative" type="number" step="0.01" min="0" placeholder="Negative marking (उदा. 0.25)">
+  <label><input id="seriesActive" type="checkbox" checked style="width:auto;margin-right:6px"> Student ला Test दाखवा / Publish करा</label>
+  <button type="button" onclick="saveTestSeriesConfig()">💾 Test Series Save / Update</button>
+  <button type="button" onclick="clearTestSeriesForm()">Clear</button>
+  <p id="seriesMessage" class="message"></p>
+  <button type="button" onclick="loadTestSeriesAdmin()">🔄 Test Series Refresh</button>
+  <div id="testSeriesAdminList"></div>
+</div>
+
+<div class="card" id="bulkQuestions">
+  <div class="section-head"><div><h2>📦 Bulk Question Builder / Import</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <p class="small">एका Test साठी अनेक प्रश्न एकाच वेळी Preview, Recheck आणि Save करा. Free, ₹1 Try आणि Paid Test साठी हा builder वापरा.</p>
+  <label>परीक्षा</label>
+  <select id="bulkExam" onchange="refreshBulkPlanOptions()">
+    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC - MTS">SSC MTS</option><option value="SSC - GD">SSC GD</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC - Selection Post">SSC Selection Post</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती (General)</option><option value="Railway - RRB Group D">RRB Group D</option><option value="Railway - RRB NTPC UG">RRB NTPC UG</option><option value="Railway - RRB NTPC Graduate">RRB NTPC Graduate</option><option value="Railway - RPF">RPF</option><option value="Railway - RRB ALP">RRB ALP</option><option value="Railway - RRB Technician">RRB Technician</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
+  </select>
+  <select id="bulkType" onchange="refreshBulkPlanOptions()"><option value="free">Free Mock Test</option><option value="trial">₹1 Try Test Series (Police Bharti – Test 1 ते 5)</option><option value="paid">Paid Mock Test</option></select>
+  <label>Test Mode</label>
+  <select id="bulkTestMode" onchange="toggleBulkModeFields()"><option value="full_mock">Full Mock Test</option><option value="sectional">Sectional Test</option></select>
+  <div id="bulkSubjectWrap" style="display:none">
+    <label>Sectional विषय</label>
+    <select id="bulkSubject"><option value="ga">सामान्य ज्ञान (GA)</option><option value="maths">गणित (Maths)</option><option value="reasoning">बुद्धिमत्ता (Reasoning)</option></select>
+    <p class="small">Sectional Test साठी एका विषयाचे 40 प्रश्न एकाच batch मध्ये Import करा.</p>
+  </div>
+  <label>Paid असल्यास Active Plan निवडा</label><select id="bulkPlanId"><option value="">आधी परीक्षा निवडा / Plan लोड करा</option></select>
+  <input id="bulkTestNumber" type="number" min="1" max="50" placeholder="Test Number उदा. 1">
+  <p class="small">Simple Text format: प्रत्येक प्रश्न रिकाम्या ओळीने वेगळा करा. Q1. प्रश्न, A) पर्याय, B) पर्याय, C) पर्याय, D) पर्याय, उत्तर: B, स्पष्टीकरण: कारण. JSON format देखील चालेल.</p>
+  <textarea id="bulkQuestionsInput" style="min-height:260px" placeholder='उदा. Q1. भारताची राजधानी कोणती?\nA) मुंबई\nB) नवी दिल्ली\nC) पुणे\nD) नागपूर\nउत्तर: B\nस्पष्टीकरण: नवी दिल्ली ही भारताची राजधानी आहे.\n\nQ2. ... किंवा JSON: [
+{"question":"भारताची राजधानी कोणती?","A":"नवी दिल्ली","B":"मुंबई","C":"पुणे","D":"नागपूर","answer":"A","explanation":"नवी दिल्ली ही भारताची राजधानी आहे."},
+{"question":"...","A":"...","B":"...","C":"...","D":"...","answer":"B","explanation":"..."}
+]'></textarea>
+  <button type="button" onclick="previewBulkQuestions()">👁️ Preview / Recheck</button>
+  <button type="button" onclick="saveBulkQuestions()">🚀 एकदाच सर्व प्रश्न Save करा</button>
+  <button type="button" onclick="clearBulkQuestions()">Clear</button>
+  <p id="bulkMessage" class="message"></p>
+  <div id="bulkPreview"></div>
+</div>
+
+<div class="card" id="questions">
+  <div class="section-head"><div><h2>📝 MCQ Question Management</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+
+  <h3>नवीन प्रश्न तयार करा</h3>
+
+  <label>परीक्षा निवडा</label>
+  <select id="mcqExam" onchange="refreshMCQPlanOptions()">
+    <option value="Police Bharti">पोलीस भरती</option>
+    <option value="Talathi Bharti">तलाठी भरती</option>
+    <option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option>
+    <option value="Health Worker">आरोग्य सेवक</option>
+    <option value="SSC - MTS">SSC MTS</option>
+    <option value="SSC - GD">SSC GD</option>
+    <option value="SSC CHSL">SSC CHSL</option>
+    <option value="SSC - Selection Post">SSC Selection Post</option>
+    <option value="SSC CGL">SSC CGL</option>
+    <option value="Combined Group C">Combined Group C</option>
+    <option value="Railway">रेल्वे भरती (General)</option><option value="Railway - RRB Group D">RRB Group D</option><option value="Railway - RRB NTPC UG">RRB NTPC UG</option><option value="Railway - RRB NTPC Graduate">RRB NTPC Graduate</option><option value="Railway - RPF">RPF</option><option value="Railway - RRB ALP">RRB ALP</option><option value="Railway - RRB Technician">RRB Technician</option>
+    <option value="MPSC">MPSC</option>
+    <option value="Banking">बँकिंग</option>
+    <option value="SSC">SSC</option>
+  </select>
+
+  <label>Test प्रकार</label>
+  <select id="mcqTestType" onchange="refreshMCQPlanOptions()">
+    <option value="free">Free Mock Test</option>
+    <option value="trial">₹1 Try Test Series (Police Bharti)</option>
+    <option value="paid">Paid Mock Test</option>
+  </select>
+  <label>Paid असल्यास Active Plan निवडा</label>
+  <select id="mcqPlanId"><option value="">आधी परीक्षा निवडा / Plan लोड करा</option></select>
+
+  <label>Test Number (1 ते 50)</label>
+  <select id="mcqTestNumber">
+    <option value="">Test निवडा</option>
+    <script>
+    for(let i=1;i<=50;i++){
+      document.write('<option value="'+i+'">Test '+i+'</option>');
+    }
+    </script>
+  </select>
+  <p class="small">प्रत्येक टेस्टमधील प्रश्न क्रमांक आपोआप 1, 2, 3... असा दिला जाईल.</p>
+
+  <textarea id="mcqQuestion" placeholder="प्रश्न लिहा"></textarea>
+  <textarea id="mcqExplanation" placeholder="उत्तराचे स्पष्टीकरण (Premium विद्यार्थ्यांसाठी)"></textarea>
+  <input id="optionA" placeholder="पर्याय A">
+  <input id="optionB" placeholder="पर्याय B">
+  <input id="optionC" placeholder="पर्याय C">
+  <input id="optionD" placeholder="पर्याय D">
+
+  <label>योग्य उत्तर</label>
+  <select id="correctAnswer">
+    <option value="A">उत्तर A</option>
+    <option value="B">उत्तर B</option>
+    <option value="C">उत्तर C</option>
+    <option value="D">उत्तर D</option>
+  </select>
+
+  <button onclick="addMCQ()">💾 प्रश्न Save करा</button>
+  <button onclick="cancelEdit()">Cancel Edit</button>
+  <div id="mcqMessage" class="message"></div>
+
+  <hr>
+  <h3>📋 प्रश्न व्यवस्थापन — निवडलेल्या टेस्टचेच प्रश्न</h3>
+  <label>परीक्षा निवडा</label>
+  <select id="mcqFilterExam"><option value="">परीक्षा निवडा</option></select>
+  <label>Test प्रकार</label>
+  <select id="mcqFilterType" onchange="refreshMCQFilterPlanOptions()">
+    <option value="">Test प्रकार निवडा</option><option value="free">Free Mock Test</option><option value="trial">₹1 Try Test Series</option><option value="paid">Paid Mock Test</option>
+  </select>
+  <label>Test Mode</label>
+  <select id="mcqFilterMode"><option value="full_mock">Full Mock Test</option><option value="sectional">Sectional Test</option></select>
+  <label>Sectional विषय (Sectional निवडल्यास)</label>
+  <select id="mcqFilterSubject"><option value="">सर्व विषय</option><option value="ga">सामान्य ज्ञान (GA)</option><option value="maths">गणित (Maths)</option><option value="reasoning">बुद्धिमत्ता (Reasoning)</option></select>
+  <label>Paid असल्यास Plan निवडा</label>
+  <select id="mcqFilterPlan" disabled><option value="">आधी Test प्रकार निवडा</option></select>
+  <label>Test Number</label>
+  <select id="mcqFilterTest"><option value="">Test Number निवडा</option></select>
+  <button type="button" onclick="loadMCQQuestions()">🔎 निवडलेल्या टेस्टचे प्रश्न दाखवा</button>
+  <div id="mcqQuestionList"></div>
+</div>
+
+<div class="card" id="bharti">
+  <div class="section-head"><div><h2>📢 वर्तमान भरती व्यवस्थापन</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+
+  <input id="bhartiTitle" placeholder="भरतीचे नाव">
+  <input id="bhartiPosts" placeholder="एकूण पदे">
+  <label for="bhartiStartDate">अर्ज सुरू होण्याची तारीख</label>
+  <input id="bhartiStartDate" type="date">
+  <label for="bhartiLastDate">अर्जाची शेवटची तारीख</label>
+  <input id="bhartiLastDate" type="date">
+  <input id="bhartiQualification" placeholder="शैक्षणिक पात्रता (उदा. 10वी / 12वी / पदवी)">
+  <input id="bhartiAgeLimit" placeholder="वयोमर्यादा (उदा. 18 ते 38 वर्षे)">
+  <input id="bhartiFee" placeholder="अर्ज शुल्क (उदा. खुला ₹500 / राखीव ₹350)">
+  <input id="bhartiSelection" placeholder="निवड प्रक्रिया (उदा. लेखी परीक्षा, शारीरिक चाचणी)">
+  <textarea id="bhartiDetails" placeholder="भरतीची संपूर्ण माहिती / पदनिहाय तपशील"></textarea>
+  <input id="bhartiPDF" type="url" placeholder="अधिकृत जाहिरात PDF लिंक">
+  <input id="bhartiApply" type="url" placeholder="ऑनलाइन अर्ज लिंक">
+  <input id="bhartiSource" type="url" placeholder="अधिकृत वेबसाईट / Source लिंक">
+
+  <button onclick="addBharti()">📢 भरती Publish करा</button>
+  <div id="bhartiMessage" class="message"></div>
+  <hr>
+  <h3>📋 पोस्ट केलेल्या भरती</h3>
+  <button type="button" onclick="loadBharti()">भरती यादी Refresh करा</button>
+  <div id="adminBhartiList">भरती यादी येथे दिसेल.</div>
+</div>
+
+
+<div class="card" id="results">
+  <div class="section-head"><div><h2>🏆 निकाल व्यवस्थापन</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <p class="small">महाराष्ट्र, पोलीस भरती, Railway आणि SSC चे निकाल येथे जोडा. शक्यतो अधिकृत PDF किंवा अधिकृत वेबसाईटची लिंकच द्या.</p>
+  <label for="resultCategory">परीक्षा / विभाग</label>
+  <select id="resultCategory">
+    <option value="महाराष्ट्र सरकारी भरती">महाराष्ट्र सरकारी भरती</option>
+    <option value="पोलीस भरती">पोलीस भरती</option>
+    <option value="Railway">Railway</option>
+    <option value="SSC">SSC</option>
+    <option value="MPSC">MPSC</option>
+    <option value="इतर निकाल">इतर निकाल</option>
+  </select>
+  <label for="resultTitle">निकालाचे शीर्षक</label>
+  <input id="resultTitle" placeholder="उदा. महाराष्ट्र पोलीस भरती लेखी परीक्षेचा निकाल 2026">
+  <label for="resultDate">निकालाची तारीख</label>
+  <input id="resultDate" type="date">
+  <label for="resultPdf">निकाल PDF लिंक</label>
+  <input id="resultPdf" type="url" placeholder="अधिकृत PDF लिंक (असल्यास)">
+  <label for="resultLink">अधिकृत वेबसाईट / निकाल लिंक</label>
+  <input id="resultLink" type="url" placeholder="अधिकृत निकाल पेजची लिंक">
+  <label for="resultDescription">थोडक्यात माहिती</label>
+  <textarea id="resultDescription" placeholder="निकालाबाबत थोडक्यात माहिती"></textarea>
+  <button type="button" onclick="saveResult()">🏆 निकाल Publish करा</button>
+  <button type="button" onclick="clearResultForm()">Clear</button>
+  <p id="resultMessage" class="message"></p>
+  <hr>
+  <h3>📋 पोस्ट केलेले निकाल</h3>
+  <button type="button" onclick="loadResults()">निकाल यादी Refresh करा</button>
+  <div id="adminResultsList">निकाल यादी येथे दिसेल.</div>
+</div>
+
+
+<div class="card" id="dailyCurrentAffairs">
+  <div class="section-head"><div><h2>📰 Daily Current Affairs – प्रश्न व्यवस्थापन</h2><p class="small">दररोजचे 10 प्रश्न येथे तयार करा. Draft म्हणून Save करा किंवा विद्यार्थ्यांसाठी Publish करा. प्रत्येक प्रश्न स्वतंत्रपणे Edit / Delete करता येईल.</p></div><span class="section-tag">PAID PLAN CONTENT</span></div>
+  <div class="summary" style="margin:12px 0"><div class="stat"><div class="stat-label">आजचे प्रश्न</div><h2 id="dcaTodayCount">0</h2></div><div class="stat"><div class="stat-label">एकूण प्रश्न</div><h2 id="dcaTotalCount">0</h2></div><div class="stat"><div class="stat-label">Published</div><h2 id="dcaPublishedCount">0</h2></div></div>
+  <input type="hidden" id="dcaEditId" value="">
+  <div class="form-grid">
+    <div><label for="dcaDate">प्रश्नांची तारीख</label><input type="date" id="dcaDate"></div>
+    <div><label for="dcaExam">परीक्षा / सर्व परीक्षा</label><select id="dcaExam"><option value="all">सर्व परीक्षा</option><option value="पोलीस भरती">पोलीस भरती</option><option value="रेल्वे भरती">रेल्वे भरती</option><option value="तलाठी भरती">तलाठी भरती</option><option value="सरळसेवा">सरळसेवा</option><option value="आरोग्य सेवक">आरोग्य सेवक</option><option value="SSC">SSC</option><option value="MPSC">MPSC</option><option value="बँकिंग">बँकिंग</option></select></div>
+    <div><label for="dcaQuestionNumber">प्रश्न क्रमांक</label><input type="number" id="dcaQuestionNumber" min="1" max="10" value="1"></div>
+  </div>
+  <label for="dcaQuestion">प्रश्न</label><textarea id="dcaQuestion" rows="3" placeholder="प्रश्न लिहा..."></textarea>
+  <div class="form-grid">
+    <div><label for="dcaOptionA">पर्याय A</label><input id="dcaOptionA" placeholder="पर्याय A"></div>
+    <div><label for="dcaOptionB">पर्याय B</label><input id="dcaOptionB" placeholder="पर्याय B"></div>
+    <div><label for="dcaOptionC">पर्याय C</label><input id="dcaOptionC" placeholder="पर्याय C"></div>
+    <div><label for="dcaOptionD">पर्याय D</label><input id="dcaOptionD" placeholder="पर्याय D"></div>
+  </div>
+  <div class="form-grid">
+    <div><label for="dcaAnswer">योग्य उत्तर</label><select id="dcaAnswer"><option value="">उत्तर निवडा</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+    <div><label for="dcaExplanation">उत्तराचे विश्लेषण / स्पष्टीकरण</label><textarea id="dcaExplanation" rows="3" placeholder="योग्य उत्तराचे स्पष्टीकरण लिहा..."></textarea></div>
+  </div>
+  <button type="button" onclick="saveDailyCurrentAffairs(false)">💾 Draft Save करा</button>
+  <button type="button" onclick="saveDailyCurrentAffairs(true)">🚀 Publish करा</button>
+  <button type="button" onclick="previewDailyCurrentAffairsForm()">👁️ Preview</button>
+  <button type="button" onclick="clearDailyCurrentAffairsForm()">↺ नवीन प्रश्न</button>
+  <p id="dcaAdminMessage" class="message"></p>
+  <hr><h3>📋 Daily Current Affairs प्रश्नांची यादी</h3>
+  <button type="button" onclick="loadDailyCurrentAffairsAdmin()">🔄 यादी Refresh करा</button>
+  <div id="dailyCurrentAffairsAdminList">प्रश्न लोड होत आहेत...</div>
+</div>
+
+<div class="card" id="news">
+  <div class="section-head"><div><h2>📰 News Management</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+
+  <h3>नवीन बातमी पोस्ट करा</h3>
+
+  <select id="newsCategory">
+    <option value="भरती अपडेट">सरकारी भरती अपडेट</option>
+    <option value="चालू घडामोडी">चालू घडामोडी</option>
+    <option value="महाराष्ट्र बातम्या">महाराष्ट्र बातम्या</option>
+  </select>
+
+  <input id="newsTitle" placeholder="बातमीचे शीर्षक">
+  <textarea id="newsDescription" placeholder="बातमीची संपूर्ण माहिती"></textarea>
+  <input id="newsLink" type="url" placeholder="अधिकृत बातमीची लिंक">
+
+  <button onclick="addNews()">📢 बातमी Publish करा</button>
+  <div id="newsMessage" class="message"></div>
+
+  <hr>
+  <h3>📋 पोस्ट केलेल्या बातम्या</h3>
+  <button onclick="loadNews()">बातम्यांची यादी दाखवा</button>
+  <div id="adminNewsList"></div>
+</div>
+
+</main>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",
+  authDomain: "danny-competative-academy.firebaseapp.com",
+  projectId: "danny-competative-academy"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+async function loadPaymentRequests(){
+  const box=document.getElementById("paymentRequestsAdmin");
+  if(!box) return;
+  box.textContent="Payment Requests लोड होत आहेत...";
+  try{
+    const snap=await db.collection("paymentRequests").orderBy("createdAt","desc").limit(100).get();
+    box.innerHTML="";
+    if(snap.empty){box.textContent="अद्याप Payment Request नाही.";return;}
+    snap.forEach(doc=>{
+      const d=doc.data();const item=document.createElement("div");item.className="item";
+      const title=document.createElement("h3");title.textContent=(d.requestType==="police_try_test"?"🔥 ₹1 Try Test Series (5 Tests)":(d.examName||d.exam||"Exam"))+" – ₹"+(d.amount||"-");
+      const details=document.createElement("p");details.textContent="Email: "+(d.email||"-")+" | UTR: "+(d.utr||"-")+" | Status: "+(d.status||"pending")+(d.requestType==="police_try_test"?" | Type: 5 Police Bharti CBT Tests":"");
+      item.append(title,details);
+      if(d.paymentScreenshot){
+        const shot=document.createElement("img");
+        shot.src=d.paymentScreenshot;
+        shot.alt="Payment Screenshot";
+        shot.style.cssText="display:block;max-width:320px;max-height:420px;width:auto;height:auto;margin:10px 0;border:1px solid #ddd;border-radius:10px;object-fit:contain;background:#fff;";
+        item.appendChild(shot);
+      }
+      if(d.status==="pending"){
+        const approve=document.createElement("button");approve.textContent="Approve & Activate";approve.onclick=()=>approvePremiumPayment(doc.id);
+        const reject=document.createElement("button");reject.textContent="Reject";reject.className="delete-btn";reject.onclick=()=>rejectPremiumPayment(doc.id);
+        item.append(approve,reject);
+      }else if(d.status==="approved"){
+        const deactivate=document.createElement("button");deactivate.textContent=d.requestType==="police_try_test"?"Try Test Access बंद करा":"Premium Access बंद करा";deactivate.className="delete-btn";deactivate.onclick=()=>deactivatePremiumAccess(doc.id);
+        item.appendChild(deactivate);
+      }
+      box.appendChild(item);
+    });
+  }catch(error){box.textContent="Payment list Error: "+error.message;}
+}
+
+async function approvePremiumPayment(requestId){
+  if(!confirm("Payment प्रत्यक्ष तपासले आहे का? तपासले असल्यासच Approve करा.")) return;
+  try{
+    const ref=db.collection("paymentRequests").doc(requestId);const snap=await ref.get();
+    if(!snap.exists) throw new Error("Payment request सापडली नाही.");
+    const d=snap.data();if(d.status!=="pending") throw new Error("ही request आधीच process झाली आहे.");
+    if(d.requestType==="police_try_test"){
+      const studentRef=db.collection("students").doc(d.uid);
+      await studentRef.set({uid:d.uid,email:d.email||""},{merge:true});
+      await studentRef.update({"tryTestAccess.police":{active:true,testCount:5,examKey:"police",examName:"पोलीस भरती",amount:1,grantedAt:firebase.firestore.FieldValue.serverTimestamp(),paymentRequestId:requestId}});
+      await ref.update({status:"approved",approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:auth.currentUser?auth.currentUser.uid:"admin"});
+      alert("₹1 Try Test Access सुरू झाली. विद्यार्थ्याला 5 Police Bharti CBT Tests उपलब्ध झाल्या.");
+      loadPaymentRequests();
+      return;
+    }
+    const expiry=new Date();
+    if(Number(d.durationDays)>0) expiry.setTime(expiry.getTime()+Number(d.durationDays)*24*60*60*1000);
+    else expiry.setMonth(expiry.getMonth()+Number(d.durationMonths||3));
+    const membership={active:true,examKey:d.examKey,examName:d.examName||d.exam,planId:d.planId||"legacy",planName:d.planName||"Premium",amount:Number(d.amount||0),startedAt:firebase.firestore.FieldValue.serverTimestamp(),expiresAt:firebase.firestore.Timestamp.fromDate(expiry),paymentRequestId:requestId};
+    const studentRef=db.collection("students").doc(d.uid);
+    await studentRef.set({uid:d.uid,email:d.email||""},{merge:true});
+    await studentRef.update({["memberships."+d.examKey]:membership});
+    await ref.update({status:"approved",approvedAt:firebase.firestore.FieldValue.serverTimestamp(),expiresAt:firebase.firestore.Timestamp.fromDate(expiry)});
+    alert("Premium Access सुरू झाले.");loadPaymentRequests();
+  }catch(error){alert("Approve Error: "+error.message);}
+}
+
+async function deactivatePremiumAccess(requestId){
+  if(!confirm("या विद्यार्थ्याचा या परीक्षेचा Premium Access बंद करायचा आहे का?")) return;
+  try{
+    const snap=await db.collection("paymentRequests").doc(requestId).get();
+    if(!snap.exists) throw new Error("Payment request सापडली नाही.");
+    const d=snap.data();
+    if(d.requestType==="police_try_test"){
+      await db.collection("students").doc(d.uid).update({"tryTestAccess.police.active":false});
+      await db.collection("paymentRequests").doc(requestId).update({accessRevokedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      alert("Police Bharti Try Test Access बंद केला.");loadPaymentRequests();return;
+    }
+    await db.collection("students").doc(d.uid).update({["memberships."+d.examKey+".active"]:false});
+    await db.collection("paymentRequests").doc(requestId).update({accessRevokedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    alert("Premium Access बंद केला.");loadPaymentRequests();
+  }catch(error){alert("Access बंद करता आला नाही: "+error.message);}
+}
+
+async function rejectPremiumPayment(requestId){
+  if(!confirm("ही Payment Request Reject करायची आहे का?")) return;
+  try{await db.collection("paymentRequests").doc(requestId).update({status:"rejected",reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});loadPaymentRequests();}
+  catch(error){alert("Reject Error: "+error.message);}
+}
+
+async function addStudyMaterial(){
+  const exam=document.getElementById("materialExam").value;
+  const type=document.getElementById("materialType").value;
+  const title=document.getElementById("materialTitle").value.trim();
+  const url=document.getElementById("materialUrl").value.trim();
+  const msg=document.getElementById("materialMessage");
+  if(!title||!url){msg.textContent="साहित्याचे नाव आणि लिंक भरा.";return;}
+  try{new URL(url);await db.collection("studyMaterials").add({exam,type,title,url,createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent="Premium साहित्य Save झाले.";document.getElementById("materialTitle").value="";document.getElementById("materialUrl").value="";loadStudyMaterials();}
+  catch(error){msg.textContent="Save Error: "+error.message;}
+}
+
+async function loadStudyMaterials(){
+  const box=document.getElementById("studyMaterialAdminList");if(!box)return;box.textContent="साहित्य लोड होत आहे...";
+  try{const snap=await db.collection("studyMaterials").orderBy("createdAt","desc").get();box.innerHTML="";if(snap.empty){box.textContent="अजून साहित्य जोडलेले नाही.";return;}snap.forEach(doc=>{const d=doc.data();const item=document.createElement("div");item.className="item";const typeLabel={notes:"PDF Notes",study:"Study Material",papers:"Old Question Paper"}[d.type]||d.type||"Material";const label=document.createElement("p");label.textContent=(d.exam||"")+" • "+typeLabel+" • "+(d.title||"");const del=document.createElement("button");del.textContent="Delete";del.className="delete-btn";del.onclick=async()=>{if(confirm("हे साहित्य Delete करायचे?")){await db.collection("studyMaterials").doc(doc.id).delete();loadStudyMaterials();}};item.append(label,del);box.append(item);});}
+  catch(error){box.textContent="Load Error: "+error.message;}
+}
+
+let editingMCQId = null;
+let editingBhartiId = null;
+
+async function loadAdminStats(){
+  const collections = [["students","totalStudents"],["mcqQuestions","totalQuestions"],["bharti","totalBharti"],["news","totalNews"],["results","totalResults"]];
+  for (const [collectionId, elementId] of collections) {
+    try {
+      const snap = await db.collection(collectionId).get();
+      const el = document.getElementById(elementId);
+      if (el) el.textContent = snap.size;
+    } catch(error) { console.warn("Stats load failed:", collectionId, error); }
+  }
+}
+
+function goHome(){
+  window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
+}
+
+async function changeAdminPassword(){
+  const user = auth.currentUser;
+  if(!user || !user.email){ alert("Admin Login पुन्हा करा."); return; }
+  const currentPassword = prompt("सध्याचा Admin Password टाका:");
+  if(currentPassword === null) return;
+  const newPassword = prompt("नवीन Password टाका (किमान 6 अक्षरे):");
+  if(newPassword === null) return;
+  if(newPassword.length < 6){ alert("नवीन Password किमान 6 अक्षरांचा असावा."); return; }
+  try{
+    const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(newPassword);
+    alert("Admin Password यशस्वीपणे बदलला.");
+  }catch(error){
+    const msg = error.code === "auth/wrong-password" || error.code === "auth/invalid-credential" ? "सध्याचा Password चुकीचा आहे." : error.message;
+    alert("Password बदलता आला नाही: " + msg);
+  }
+}
+
+async function adminLogout(){
+  try {
+    await auth.signOut();
+    window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
+  } catch(error) {
+    alert("Logout करताना त्रुटी: " + error.message);
+  }
+}
+
+// STUDENTS
+function loadStudents(){
+  const list = document.getElementById("studentList");
+  list.innerHTML = "विद्यार्थी लोड होत आहेत...";
+
+  db.collection("students").get()
+  .then(snapshot => {
+    document.getElementById("totalStudents").innerText = snapshot.size;
+    list.innerHTML = "";
+
+    if(snapshot.empty){
+      list.innerText = "अजून विद्यार्थी उपलब्ध नाहीत.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const name = document.createElement("h3");
+      name.textContent = data.name || "नाव उपलब्ध नाही";
+
+      const email = document.createElement("p");
+      email.textContent = "Email: " + (data.email || "-");
+
+      const uid = document.createElement("p");
+      uid.className = "small";
+      uid.textContent = "UID: " + doc.id;
+
+      item.append(name,email,uid);
+      list.appendChild(item);
+    });
+  })
+  .catch(error => {
+    list.innerText = "Error: " + error.message;
+  });
+}
+
+// MCQ QUESTION MANAGEMENT — Free/Paid, all exams, per-test auto numbering
+let editingSeriesId = null;
+let bulkPreviewData = [];
+
+function toggleSeriesModeFields(){
+  const sectional=document.getElementById("seriesTestMode").value==="sectional";
+  document.getElementById("seriesSubjectWrap").style.display=sectional?"block":"none";
+  if(sectional){document.getElementById("seriesQuestionCount").value=40;if(!document.getElementById("seriesDuration").value)document.getElementById("seriesDuration").value=40;if(!document.getElementById("seriesMarks").value)document.getElementById("seriesMarks").value=40;}
+}
+function toggleBulkModeFields(){
+  const sectional=document.getElementById("bulkTestMode").value==="sectional";
+  document.getElementById("bulkSubjectWrap").style.display=sectional?"block":"none";
+}
+
+function clearTestSeriesForm(){
+  editingSeriesId=null;
+  ["seriesNumber","seriesTitle","seriesDescription","seriesQuestionCount","seriesDuration","seriesMarks","seriesNegative"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("seriesExam").value="Police Bharti";
+  document.getElementById("seriesType").value="free";
+  document.getElementById("seriesTestMode").value="full_mock";
+  document.getElementById("seriesSubject").value="ga";
+  toggleSeriesModeFields();
+  document.getElementById("seriesPlanId").innerHTML='<option value="">Plan लागू नाही</option>';
+  document.getElementById("seriesActive").checked=true;
+  document.getElementById("seriesMessage").innerText="";
+}
+
+async function refreshSeriesPlanOptions(selected="") {
+  const type=document.getElementById("seriesType").value;
+  const exam=document.getElementById("seriesExam").value;
+  const sel=document.getElementById("seriesPlanId");
+  if(type!=="paid"){sel.innerHTML='<option value="">Plan लागू नाही</option>';sel.disabled=true;return;}
+  sel.disabled=false;
+  await fillAdminPlanSelect("seriesPlanId",exam,selected);
+}
+
+async function saveTestSeriesConfig(){
+  const exam=document.getElementById("seriesExam").value;
+  const type=document.getElementById("seriesType").value;
+  const testMode=document.getElementById("seriesTestMode").value;
+  const subject=testMode==="sectional"?document.getElementById("seriesSubject").value:"";
+  const planId=type==="paid"?document.getElementById("seriesPlanId").value:"";
+  const number=Number(document.getElementById("seriesNumber").value);
+  const title=document.getElementById("seriesTitle").value.trim();
+  const description=document.getElementById("seriesDescription").value.trim();
+  const questionCount=Number(document.getElementById("seriesQuestionCount").value||0);
+  const duration=Number(document.getElementById("seriesDuration").value||0);
+  const marks=Number(document.getElementById("seriesMarks").value||0);
+  const negative=Number(document.getElementById("seriesNegative").value||0);
+  const active=document.getElementById("seriesActive").checked;
+  const msg=document.getElementById("seriesMessage");
+  if(!number || number<1 || number>50 || !title){msg.innerText="Test Number आणि Test चे नाव भरा.";return;}
+  if(type==='trial' && (exam!=="Police Bharti" || number>5)){msg.innerText="₹1 Try Test फक्त Police Bharti साठी Test 1 ते 5 मध्ये तयार करा.";return;}
+  if(type==='paid' && !planId){msg.innerText="Paid Test साठी Active Plan निवडा.";return;}
+  if(testMode==="sectional" && (!subject || questionCount!==40 || number>10)){msg.innerText="Sectional Test साठी विषय निवडा, Test Number 1 ते 10 आणि प्रश्नसंख्या 40 ठेवा.";return;}
+  if(testMode==="sectional" && type!=="paid"){msg.innerText="Sectional Test सध्या Paid Plan साठीच तयार करा.";return;}
+  const data={exam,testType:type,testMode,subject:subject||null,planId:planId||null,testNumber,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    const base=editingSeriesId || `${exam.replace(/\W/g,'_')}_${type}_${planId||'none'}_${number}${testMode==='sectional'?'_sectional_'+subject:''}`;
+    await db.collection("testSeries").doc(base).set(data,{merge:true});
+    msg.innerText="Test Series यशस्वीपणे Save झाली.";
+    clearTestSeriesForm();
+    await loadTestSeriesAdmin();
+  }catch(e){msg.innerText="Save Error: "+e.message;}
+}
+
+async function loadTestSeriesAdmin(){
+  const list=document.getElementById("testSeriesAdminList"); if(!list)return; list.innerHTML="Loading...";
+  try{
+    const snap=await db.collection("testSeries").get();
+    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    rows.sort((a,b)=>String(a.exam).localeCompare(String(b.exam))||String(a.testType).localeCompare(String(b.testType))||(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+    if(!rows.length){list.innerHTML='<div class="item">अजून Test Series configuration नाही.</div>';return;}
+    list.innerHTML="";
+    rows.forEach(d=>{
+      const item=document.createElement("div");item.className="item";
+      item.innerHTML=`<b>${d.exam||''} • ${String(d.testType||'free').toUpperCase()} • ${d.testMode==='sectional'?'SECTIONAL / '+String(d.subject||'').toUpperCase():'FULL MOCK'}${d.planId?" • Plan: "+d.planId:""} • Test ${d.testNumber||''}</b><p>${d.title||''}</p><p class="small">${d.questionCount||0} प्रश्न • ${d.duration||0} मिनिटे • ${d.marks||0} गुण • ${d.active===false?'🔴 Hidden':'🟢 Published'}</p>`;
+      const edit=document.createElement("button");edit.textContent="✏️ Edit";edit.onclick=()=>editTestSeriesConfig(d.id,d);
+      const toggle=document.createElement("button");toggle.textContent=d.active===false?"🟢 Publish":"🔴 Hide";toggle.onclick=()=>toggleTestSeries(d.id,d.active!==false);
+      const del=document.createElement("button");del.textContent="🗑️ Delete";del.className="delete-btn";del.onclick=()=>deleteTestSeries(d.id);
+      const preview=document.createElement("button");preview.textContent="🧪 Preview";preview.type="button";preview.onclick=()=>openAdminTestPreview(d);item.append(edit,toggle,del,preview);list.appendChild(item);
+    });
+  }catch(e){list.innerHTML="Load Error: "+e.message;}
+}
+async function editTestSeriesConfig(id,d){
+  editingSeriesId=id;
+  document.getElementById("seriesExam").value=d.exam||"Police Bharti";document.getElementById("seriesType").value=d.testType||"free";
+  document.getElementById("seriesTestMode").value=d.testMode||"full_mock";document.getElementById("seriesSubject").value=d.subject||"ga";toggleSeriesModeFields();
+  await refreshSeriesPlanOptions(d.planId||"");
+  document.getElementById("seriesNumber").value=d.testNumber||"";document.getElementById("seriesTitle").value=d.title||"";document.getElementById("seriesDescription").value=d.description||"";
+  document.getElementById("seriesQuestionCount").value=d.questionCount||"";document.getElementById("seriesDuration").value=d.duration||"";document.getElementById("seriesMarks").value=d.marks||"";document.getElementById("seriesNegative").value=d.negative||"";document.getElementById("seriesActive").checked=d.active!==false;
+  document.getElementById("seriesMessage").innerText="Edit mode सुरू आहे.";document.getElementById("seriesTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function toggleTestSeries(id,current){await db.collection("testSeries").doc(id).update({active:!current,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadTestSeriesAdmin();}
+async function deleteTestSeries(id){if(!confirm("ही Test Series configuration delete करायची आहे?"))return;await db.collection("testSeries").doc(id).delete();await loadTestSeriesAdmin();}
+
+const adminPlanCache={};
+function adminDefaultPlans(){return [
+  {id:"basic",name:"Basic",price:79,days:30,active:true},
+  {id:"silver",name:"Silver",price:149,days:90,active:true},
+  {id:"gold",name:"Gold",price:249,days:180,active:true},
+  {id:"premium",name:"Premium",price:399,days:365,active:true}
+];}
+async function getAdminActivePlans(exam){
+  if(adminPlanCache[exam]) return adminPlanCache[exam];
+  const key=({"Police Bharti":"police","Delhi Police":"delhipolice","Talathi Bharti":"talathi","Saralseva":"saralseva","Saralseva - Gramsevak":"saral_gramsevak","Saralseva - Health Worker":"saral_health_worker","Saralseva - Health Sevika":"saral_health_sevika","Saralseva - Health Supervisor":"saral_health_supervisor","Saralseva - Junior Assistant":"saral_junior_assistant","Saralseva - Junior Accounts":"saral_junior_accounts","Saralseva - Extension Agriculture":"saral_extension_agri","Saralseva - Extension Education":"saral_extension_education","Saralseva - Livestock Supervisor":"saral_livestock","Saralseva - Forest Guard":"saral_forest_guard","Saralseva - Land Surveyor":"saral_land_surveyor","Saralseva - Junior Engineer":"saral_junior_engineer","Health Worker":"health","SSC":"ssc","SSC - MTS":"ssc_mts","SSC - GD":"ssc_gd","SSC CHSL":"sscchsl","SSC - Selection Post":"ssc_selection_post","SSC CGL":"ssccgl","Railway":"railway","Railway - RRB Group D":"railway_group_d","Railway - RRB NTPC UG":"railway_ntpc_ug","Railway - RRB NTPC Graduate":"railway_ntpc_graduate","Railway - RPF":"railway_rpf","Railway - RRB ALP":"railway_alp","Railway - RRB Technician":"railway_technician","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
+  let plans=[];
+  try{
+    const snap=await db.collection("examStudyCenterPlans").where("examKey","==",key).get();
+    snap.forEach(doc=>{const d=doc.data();if(d.planId && d.active!==false)plans.push({id:d.planId,name:d.name||d.planId,price:Number(d.price)||0,days:Number(d.days)||0});});
+  }catch(e){console.warn("Active plan load failed",e);}
+  if(!plans.length) plans=adminDefaultPlans();
+  plans.sort((x,y)=>x.price-y.price);
+  adminPlanCache[exam]=plans;
+  return plans;
+}
+async function fillAdminPlanSelect(selectId,exam,selected=""){
+  const select=document.getElementById(selectId);if(!select)return;
+  select.innerHTML='<option value="">Plan निवडा</option>';
+  const plans=await getAdminActivePlans(exam);
+  plans.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=`${p.name} • ₹${p.price} • ${p.days} दिवस`;select.appendChild(o);});
+  if(selected && plans.some(p=>p.id===selected))select.value=selected;
+}
+async function refreshBulkPlanOptions(){
+  const type=document.getElementById("bulkType").value,exam=document.getElementById("bulkExam").value;
+  const sel=document.getElementById("bulkPlanId");
+  if(type!=="paid"){sel.innerHTML='<option value="">Plan लागू नाही</option>';sel.disabled=true;return;}
+  sel.disabled=false;await fillAdminPlanSelect("bulkPlanId",exam);
+}
+async function refreshMCQPlanOptions(selected=""){
+  const type=document.getElementById("mcqTestType").value,exam=document.getElementById("mcqExam").value;
+  const sel=document.getElementById("mcqPlanId");
+  if(type!=="paid"){sel.innerHTML='<option value="">Plan लागू नाही</option>';sel.disabled=true;return;}
+  sel.disabled=false;await fillAdminPlanSelect("mcqPlanId",exam,selected);
+}
+async function refreshAllQuestionPlanSelectors(){await refreshBulkPlanOptions();await refreshMCQPlanOptions();}
+
+function clearBulkQuestions(){document.getElementById("bulkQuestionsInput").value="";document.getElementById("bulkPreview").innerHTML="";document.getElementById("bulkMessage").innerText="";bulkPreviewData=[];}
+function parseBulkQuestions(){
+  const raw=document.getElementById("bulkQuestionsInput").value.trim();
+  if(!raw)throw new Error("Questions data भरा.");
+  let data;
+  if(raw.startsWith("[") || raw.startsWith("{")){
+    try{data=JSON.parse(raw);if(!Array.isArray(data))data=[data];}
+    catch(e){throw new Error("JSON format चुकीचा आहे. किंवा Simple Text format वापरा.");}
+    return data.map((q,i)=>({question:String(q.question||q.q||'').trim(),A:String(q.A||q.options?.A||'').trim(),B:String(q.B||q.options?.B||'').trim(),C:String(q.C||q.options?.C||'').trim(),D:String(q.D||q.options?.D||'').trim(),answer:String(q.answer||'').trim().toUpperCase().replace(/^उत्तर[:：]?\s*/,''),explanation:String(q.explanation||'').trim(),questionNumber:i+1}));
+  }
+  const blocks=raw.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+  data=blocks.map((block,i)=>{
+    const lines=block.split(/\n/).map(x=>x.trim()).filter(Boolean);
+    const pick=(re)=>{const line=lines.find(x=>re.test(x));return line?line.replace(re,'').trim():'';};
+    const question=pick(/^(?:Q\s*\d+\.?\s*|प्रश्न\s*\d*\.?\s*)/i) || lines[0] || '';
+    return {question,A:pick(/^A\s*[).:-]\s*/i),B:pick(/^B\s*[).:-]\s*/i),C:pick(/^C\s*[).:-]\s*/i),D:pick(/^D\s*[).:-]\s*/i),answer:pick(/^(?:उत्तर|Answer)\s*[:：-]?\s*/i).toUpperCase(),explanation:pick(/^(?:स्पष्टीकरण|Explanation)\s*[:：-]?\s*/i),questionNumber:i+1};
+  });
+  if(!data.length)throw new Error("Simple Text मध्ये प्रश्न सापडले नाहीत.");
+  return data;
+}
+function previewBulkQuestions(){
+  const msg=document.getElementById("bulkMessage"),box=document.getElementById("bulkPreview");
+  try{
+    bulkPreviewData=parseBulkQuestions();
+    renumberBulkQuestions();
+    renderBulkPreview();
+  }catch(e){
+    msg.innerText="❌ "+e.message;
+    box.innerHTML="";
+    bulkPreviewData=[];
+  }
+}
+
+function renumberBulkQuestions(){
+  bulkPreviewData.forEach((q,i)=>q.questionNumber=i+1);
+}
+
+function renderBulkPreview(){
+  const msg=document.getElementById("bulkMessage"),box=document.getElementById("bulkPreview");
+  const bad=bulkPreviewData.filter(q=>!q.question||!q.A||!q.B||!q.C||!q.D||!["A","B","C","D"].includes(q.answer));
+  msg.innerText=bad.length?`⚠️ ${bulkPreviewData.length} पैकी ${bad.length} प्रश्न तपासा.`:`✅ ${bulkPreviewData.length} प्रश्न Recheck साठी तयार.`;
+  let html=`<div class="item"><b>Preview: ${bulkPreviewData.length} प्रश्न</b><br><span class="small">Save करण्यापूर्वी प्रत्येक प्रश्न Edit किंवा Delete करू शकता.</span></div>`;
+  bulkPreviewData.forEach((q,index)=>{
+    html+=`<div class="item" id="bulkQuestionItem_${index}">
+      <b>${q.questionNumber}. ${escapeHtmlAdmin(q.question)}</b><br>
+      A) ${escapeHtmlAdmin(q.A)}<br>
+      B) ${escapeHtmlAdmin(q.B)}<br>
+      C) ${escapeHtmlAdmin(q.C)}<br>
+      D) ${escapeHtmlAdmin(q.D)}<br>
+      <span class="small">Correct: ${escapeHtmlAdmin(q.answer)} ${q.explanation?"• "+escapeHtmlAdmin(q.explanation):""}</span><br>
+      <button type="button" onclick="editBulkQuestion(${index})">✏️ Edit</button>
+      <button type="button" class="delete-btn" onclick="deleteBulkQuestion(${index})">🗑️ Delete</button>
+    </div>`;
+  });
+  box.innerHTML=html;
+}
+
+function editBulkQuestion(index){
+  const q=bulkPreviewData[index];
+  if(!q)return;
+  const question=prompt("प्रश्न Edit करा:",q.question);
+  if(question===null)return;
+  const A=prompt("पर्याय A:",q.A); if(A===null)return;
+  const B=prompt("पर्याय B:",q.B); if(B===null)return;
+  const C=prompt("पर्याय C:",q.C); if(C===null)return;
+  const D=prompt("पर्याय D:",q.D); if(D===null)return;
+  const answer=prompt("योग्य उत्तर फक्त A / B / C / D:",q.answer); if(answer===null)return;
+  const explanation=prompt("स्पष्टीकरण:",q.explanation||""); if(explanation===null)return;
+  const normalizedAnswer=answer.trim().toUpperCase();
+  if(!["A","B","C","D"].includes(normalizedAnswer)){alert("योग्य उत्तर A, B, C किंवा D असावे.");return;}
+  bulkPreviewData[index]={...q,question:question.trim(),A:A.trim(),B:B.trim(),C:C.trim(),D:D.trim(),answer:normalizedAnswer,explanation:explanation.trim()};
+  renderBulkPreview();
+}
+
+function deleteBulkQuestion(index){
+  const q=bulkPreviewData[index];
+  if(!q)return;
+  if(!confirm(`प्रश्न ${q.questionNumber} Delete करायचा आहे का?\n\n${q.question}`))return;
+  bulkPreviewData.splice(index,1);
+  renumberBulkQuestions();
+  renderBulkPreview();
+}
+
+function escapeHtmlAdmin(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+
+async function saveBulkQuestions(){
+  const msg=document.getElementById("bulkMessage");
+  try{
+    if(!bulkPreviewData.length)bulkPreviewData=parseBulkQuestions();
+    const exam=document.getElementById("bulkExam").value,type=document.getElementById("bulkType").value,testNumber=Number(document.getElementById("bulkTestNumber").value);
+    const planId=type==="paid"?document.getElementById("bulkPlanId").value:"";
+    const testMode=document.getElementById("bulkTestMode").value;
+    const subject=testMode==="sectional"?document.getElementById("bulkSubject").value:"";
+    if(testMode==="sectional" && (type!=="paid" || !subject))throw new Error("Sectional Test साठी Paid प्रकार आणि विषय निवडा.");
+    if(testMode==="sectional" && (testNumber>10 || bulkPreviewData.length!==40))throw new Error("Sectional Test साठी Test Number 1 ते 10 आणि नेमके 40 प्रश्न Import करा.");
+    if(!testNumber||testNumber<1||testNumber>50)throw new Error("Test Number 1 ते 50 भरा.");
+    if(type==='free'&&testNumber>5)throw new Error("Free Test 1 ते 5.");
+    if(type==='trial'&&(exam!=="Police Bharti"||testNumber>5))throw new Error("₹1 Try Test फक्त Police Bharti Test 1 ते 5 साठी आहे.");
+    if(type==='paid'&&testNumber<1)throw new Error("Paid Test 1 ते 50.");
+    if(type==='paid'&&!planId)throw new Error("Paid Test साठी Active Plan निवडा.");
+    const oldSnap=await db.collection("mcqQuestions").where("exam","==",exam).where("testType","==",type).where("testNumber","==",testNumber).get();
+    const oldDocs=[]; oldSnap.forEach(d=>{const x=d.data();const savedMode=x.testMode||"full_mock";if((x.planId||"")===(planId||"") && savedMode===testMode && (testMode!=="sectional" || (x.subject||"")===subject))oldDocs.push(d);});
+    if(!confirm(`${bulkPreviewData.length} प्रश्न ${exam} • ${type} • ${testMode==='sectional'?'Sectional / '+subject:'Full Mock'}${planId?" • "+planId:""} • Test ${testNumber} मध्ये Save करायचे? याच Test Mode + Subject मधील जुने प्रश्न Replace होतील.`))return;
+    const batch=db.batch();
+    oldDocs.forEach(d=>batch.delete(d.ref));
+    bulkPreviewData.forEach((q,index)=>{const ref=db.collection("mcqQuestions").doc();batch.set(ref,{exam,testType:type,category:type,testMode,subject:subject||null,planId:planId||null,testNumber,questionNumber:index+1,question:q.question,explanation:q.explanation,options:{A:q.A,B:q.B,C:q.C,D:q.D},answer:q.answer,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
+    await batch.commit();msg.innerText=`🎉 ${bulkPreviewData.length} प्रश्न ${exam} ${type} ${testMode==='sectional'?'Sectional / '+subject:'Full Mock'}${planId?" / "+planId:""} Test ${testNumber} मध्ये Save झाले. याच गटातील जुने प्रश्न Replace झाले.`;bulkPreviewData=[];await loadMCQQuestions();
+  }catch(e){msg.innerText="❌ Bulk Save Error: "+e.message;}
+}
+async function addMCQ(){
+  const exam = document.getElementById("mcqExam").value;
+  const testType = document.getElementById("mcqTestType").value;
+  const planId = testType === "paid" ? document.getElementById("mcqPlanId").value : "";
+  const testNumber = Number(document.getElementById("mcqTestNumber").value);
+  const question = document.getElementById("mcqQuestion").value.trim();
+  const explanation = document.getElementById("mcqExplanation").value.trim();
+  const A = document.getElementById("optionA").value.trim();
+  const B = document.getElementById("optionB").value.trim();
+  const C = document.getElementById("optionC").value.trim();
+  const D = document.getElementById("optionD").value.trim();
+  const answer = document.getElementById("correctAnswer").value;
+  const msg = document.getElementById("mcqMessage");
+
+  if(!question || !A || !B || !C || !D){ msg.innerText = "कृपया प्रश्न आणि चारही पर्याय भरा."; return; }
+  if(!Number.isInteger(testNumber) || testNumber < 1 || testNumber > 50){ msg.innerText = "Test Number 1 ते 50 निवडा."; return; }
+  if(testType === "free" && testNumber > 5){msg.innerText="Free Test फक्त 1 ते 5 आहेत. Test 6 पासून Paid निवडा.";return;}
+  if(testType === "trial" && (exam!=="Police Bharti" || testNumber>5)){msg.innerText="₹1 Try Test फक्त Police Bharti Test 1 ते 5 साठी आहे.";return;}
+  if(testType === "paid" && (testNumber < 1 || testNumber > 50)){msg.innerText="Paid Test साठी Test Number 1 ते 50 निवडा.";return;}
+  if(testType === "paid" && !planId){msg.innerText="Paid Test साठी Active Plan निवडा.";return;}
+
+  msg.innerText = "प्रश्न Save होत आहे...";
+  try {
+    const snapshot = await db.collection("mcqQuestions").get();
+    const sameTest = [];
+    snapshot.forEach(doc => {
+      const d = doc.data();
+      const savedType = String(d.testType || d.category || "free").toLowerCase();
+      if(d.exam === exam && Number(d.testNumber) === testNumber && savedType === testType && (d.planId||"")===(planId||"") && doc.id !== editingMCQId){
+        sameTest.push(d);
+      }
+    });
+    const currentDoc = editingMCQId ? await db.collection("mcqQuestions").doc(editingMCQId).get() : null;
+    const oldData = currentDoc && currentDoc.exists ? currentDoc.data() : null;
+    const oldType = oldData ? String(oldData.testType || oldData.category || "free").toLowerCase() : "";
+    const isSameGroup = oldData && oldData.exam === exam && Number(oldData.testNumber) === testNumber && oldType === testType && (oldData.planId||"")===(planId||"");
+    const maxNumber = sameTest.reduce((max,d)=>Math.max(max,Number(d.questionNumber)||0),0);
+    const questionNumber = isSameGroup && Number(oldData.questionNumber)
+      ? Number(oldData.questionNumber)
+      : Math.max(maxNumber, sameTest.length)+1;
+
+    const data = {
+      exam, testType, category:testType, planId:planId||null, testNumber, questionNumber,
+      question, explanation, options:{A,B,C,D}, answer,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    let operation;
+    if(editingMCQId){ operation = db.collection("mcqQuestions").doc(editingMCQId).update(data); }
+    else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); operation = db.collection("mcqQuestions").add(data); }
+    await operation;
+    msg.innerText = `प्रश्न ${questionNumber} यशस्वीपणे ${editingMCQId ? "Update" : "Save"} झाला!`;
+    cancelEdit(false);
+    await loadMCQQuestions();
+  } catch(error) {
+    msg.innerText = "Save Error: " + error.message;
+    console.error(error);
+  }
+}
+
+function initMCQQuestionFilters(){
+  const source=document.getElementById("mcqExam"), examSel=document.getElementById("mcqFilterExam"), testSel=document.getElementById("mcqFilterTest");
+  if(source && examSel && examSel.options.length<=1){
+    Array.from(source.options).forEach(o=>{const n=document.createElement("option");n.value=o.value;n.textContent=o.textContent;examSel.appendChild(n);});
+  }
+  if(testSel && testSel.options.length<=1){for(let i=1;i<=50;i++){const o=document.createElement("option");o.value=String(i);o.textContent="Test "+i;testSel.appendChild(o);}}
+}
+async function refreshMCQFilterPlanOptions(){
+  const type=document.getElementById("mcqFilterType").value, exam=document.getElementById("mcqFilterExam").value, sel=document.getElementById("mcqFilterPlan");
+  sel.innerHTML='<option value="">Plan निवडा</option>';
+  if(type!=="paid"){sel.innerHTML='<option value="">Plan लागू नाही</option>';sel.disabled=true;return;}
+  if(!exam){sel.innerHTML='<option value="">आधी परीक्षा निवडा</option>';sel.disabled=true;return;}
+  sel.disabled=false;await fillAdminPlanSelect("mcqFilterPlan",exam);
+}
+async function loadMCQQuestions(){
+  const list = document.getElementById("mcqQuestionList");
+  initMCQQuestionFilters();
+  const exam=document.getElementById("mcqFilterExam").value;
+  const type=document.getElementById("mcqFilterType").value;
+  const planId=document.getElementById("mcqFilterPlan").value;
+  const testNumber=Number(document.getElementById("mcqFilterTest").value);
+  const testMode=document.getElementById("mcqFilterMode").value||"full_mock";
+  const subject=document.getElementById("mcqFilterSubject").value;
+  if(!exam || !type || !testNumber){list.innerText="कृपया परीक्षा, Test प्रकार आणि Test Number निवडा.";return;}
+  if(type==="paid" && !planId){list.innerText="Paid Test साठी Plan निवडा.";return;}
+  list.innerText = "निवडलेल्या टेस्टचे प्रश्न लोड होत आहेत...";
+  try {
+    const snapshot = await db.collection("mcqQuestions").get();
+    const questions = [];
+    snapshot.forEach(doc=>{
+      const d=doc.data();
+      const savedType=String(d.testType || d.category || "free").toLowerCase();
+      const savedMode=d.testMode||"full_mock";
+      if(d.exam===exam && savedType===type && savedMode===testMode && (testMode!=="sectional" || !subject || (d.subject||"")===subject) && Number(d.testNumber)===testNumber && (type!=="paid" || (d.planId||"")===planId)) questions.push({id:doc.id,...d});
+    });
+    questions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    list.innerHTML = "";
+    if(!questions.length){list.innerText="या निवडलेल्या Exam + Plan + Test Type + Test Number साठी प्रश्न उपलब्ध नाहीत.";return;}
+    const heading=document.createElement("p");heading.textContent=`${exam} • ${type.toUpperCase()} • ${testMode==='sectional'?'SECTIONAL / '+(subject||'सर्व विषय'):'FULL MOCK'}${type==="paid"?" • Plan: "+planId:""} • Test ${testNumber} • एकूण ${questions.length} प्रश्न`;list.appendChild(heading);
+    questions.forEach(data=>{
+      const item = document.createElement("div"); item.className = "item";
+      const title = document.createElement("h4");
+      title.textContent = `प्रश्न ${data.questionNumber || "क्रमांक नाही"}`;
+      const question = document.createElement("p"); question.textContent = data.question || "";
+      const edit = document.createElement("button"); edit.textContent = "✏️ Edit"; edit.onclick = ()=>editMCQ(data.id);
+      const del = document.createElement("button"); del.textContent = "🗑️ Delete"; del.className="delete-btn"; del.onclick = ()=>deleteMCQ(data.id);
+      item.append(title,question,edit,del); list.appendChild(item);
+    });
+  } catch(error) { list.innerText = "प्रश्न लोड झाले नाहीत: " + error.message; console.error(error); }
+}
+async function editMCQ(id){
+  const msg = document.getElementById("mcqMessage");
+  try {
+    const doc = await db.collection("mcqQuestions").doc(id).get();
+    if(!doc.exists){ alert("प्रश्न सापडला नाही."); return; }
+    const data = doc.data(); const options = data.options || {};
+    editingMCQId = id;
+    document.getElementById("mcqExam").value = data.exam || "Police Bharti";
+    document.getElementById("mcqTestType").value = String(data.testType || data.category || "free").toLowerCase();
+    await refreshMCQPlanOptions(data.planId||"");
+    document.getElementById("mcqTestNumber").value = data.testNumber || "";
+    document.getElementById("mcqQuestion").value = data.question || "";
+    document.getElementById("mcqExplanation").value = data.explanation || "";
+    document.getElementById("optionA").value = options.A || "";
+    document.getElementById("optionB").value = options.B || "";
+    document.getElementById("optionC").value = options.C || "";
+    document.getElementById("optionD").value = options.D || "";
+    document.getElementById("correctAnswer").value = data.answer || "A";
+    msg.innerText = `प्रश्न ${data.questionNumber || ""} Edit करण्यासाठी तयार आहे. बदल करून Save / Update करा.`;
+    const saveButton = document.querySelector('button[onclick="addMCQ()"]');
+    if(saveButton) saveButton.textContent = "✏️ प्रश्न Update करा";
+    document.getElementById("mcqQuestion").scrollIntoView({behavior:"smooth",block:"center"});
+    document.getElementById("mcqQuestion").focus();
+  } catch(error) { alert("Edit Error: " + error.message); console.error(error); }
+}
+
+function cancelEdit(clearMessage=true){
+  editingMCQId = null;
+  ["mcqQuestion","mcqExplanation","optionA","optionB","optionC","optionD"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("mcqExam").value = "Police Bharti";
+  document.getElementById("mcqTestType").value = "free";
+  document.getElementById("mcqPlanId").innerHTML='<option value="">Plan लागू नाही</option>';
+  document.getElementById("mcqTestNumber").value = "";
+  document.getElementById("correctAnswer").value = "A";
+  const saveButton = document.querySelector('button[onclick="addMCQ()"]');
+  if(saveButton) saveButton.textContent = "💾 प्रश्न Save करा";
+  if(clearMessage) document.getElementById("mcqMessage").innerText = "Edit रद्द केले.";
+}
+
+async function deleteMCQ(id){
+  if(!confirm("हा प्रश्न कायमचा Delete करायचा आहे का?")) return;
+  try {
+    await db.collection("mcqQuestions").doc(id).delete();
+    if(editingMCQId === id) cancelEdit();
+    alert("प्रश्न यशस्वीपणे Delete झाला!");
+    await loadMCQQuestions();
+  } catch(error) { alert("Delete Error: " + error.message); console.error(error); }
+}
+
+// PREMIUM OFFER MANAGEMENT
+const studyCenterExamMap={
+  police_center:[
+    ["police","पोलीस भरती"],["delhipolice","दिल्ली पोलिस"]
+  ],
+  railway_center:[
+    ["railway","Railway (General)"],["railway_group_d","RRB Group D"],["railway_ntpc_ug","RRB NTPC UG"],["railway_ntpc_graduate","RRB NTPC Graduate"],["railway_rpf","RPF"],["railway_alp","RRB ALP"],["railway_technician","RRB Technician"]
+  ],
+  ssc_center:[
+    ["ssc","SSC (General)"],["ssc_mts","SSC MTS"],["ssc_gd","SSC GD"],["sscchsl","SSC CHSL"],["ssc_selection_post","SSC Selection Post"],["ssccgl","SSC CGL"]
+  ],
+  saralseva_center:[
+    ["saralseva","सरळसेवा"],["saral_gramsevak","ग्रामसेवक"],["saral_health_worker","आरोग्य सेवक"],["saral_health_sevika","आरोग्य सेविका"],["saral_health_supervisor","आरोग्य पर्यवेक्षक"],["saral_junior_assistant","कनिष्ठ सहाय्यक / लिपिक"],["saral_junior_accounts","कनिष्ठ लेखाधिकारी"],["saral_extension_agri","विस्तार अधिकारी (कृषी)"],["saral_extension_education","विस्तार अधिकारी (शिक्षण)"],["saral_livestock","पशुधन पर्यवेक्षक"],["saral_forest_guard","वनरक्षक"],["saral_land_surveyor","भूकरमापक"],["saral_junior_engineer","कनिष्ठ अभियंता / तांत्रिक पदे"]
+  ],
+  talathi_center:[["talathi","तलाठी भरती"]],
+  mpsc_center:[["mpsc","MPSC"]],
+  groupc_center:[["groupc","Combined Group C"]],
+  banking_center:[["banking","Banking"]],
+  health_center:[["health","आरोग्य सेवक"]],
+  other_center:[]
+};
+const studyCenterLabels={police_center:"Police Study Center",railway_center:"Railway Study Center",ssc_center:"SSC Study Center",saralseva_center:"Saralseva Study Center",talathi_center:"Talathi Study Center",mpsc_center:"MPSC Study Center",groupc_center:"Combined Group C Study Center",banking_center:"Banking Study Center",health_center:"Health Study Center",other_center:"Other Study Center"};
+const studyExamLabels={};
+Object.values(studyCenterExamMap).flat().forEach(x=>studyExamLabels[x[0]]=x[1]);
+const examToStudyCenter={};
+Object.entries(studyCenterExamMap).forEach(([center,items])=>items.forEach(([key])=>examToStudyCenter[key]=center));
+
+function refreshStudyCenterExamOptions(selectedExam=""){
+  const center=document.getElementById("studyCenterKey");const exam=document.getElementById("studyCenterExam");if(!center||!exam)return;
+  exam.innerHTML="";
+  const items=studyCenterExamMap[center.value]||[];
+  if(!items.length){exam.innerHTML='<option value="">Exam निवडा / नंतर जोडा</option>';return;}
+  items.forEach(([key,label])=>{const o=document.createElement("option");o.value=key;o.textContent=label;exam.appendChild(o);});
+  if(selectedExam && items.some(x=>x[0]===selectedExam))exam.value=selectedExam;
+}
+function syncStudyCenterExamName(){}
+function normalizeStudyPlanId(value){return String(value||"").trim().toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"");}
+function clearExamStudyCenterPlan(){
+  document.getElementById("studyPlanName").value="";document.getElementById("studyPlanPrice").value="";document.getElementById("studyPlanDays").value="";document.getElementById("studyPlanId").value="";document.getElementById("studyPlanFeatures").value="";document.getElementById("studyPlanMessage").textContent="";
+}
+async function saveExamStudyCenterPlan(){
+  const centerKey=document.getElementById("studyCenterKey").value;
+  const examKey=document.getElementById("studyCenterExam").value;
+  const name=document.getElementById("studyPlanName").value.trim();
+  const planId=normalizeStudyPlanId(document.getElementById("studyPlanId").value);
+  const price=Number(document.getElementById("studyPlanPrice").value);
+  const days=Number(document.getElementById("studyPlanDays").value);
+  const features=document.getElementById("studyPlanFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const msg=document.getElementById("studyPlanMessage");
+  if(!centerKey||!examKey){msg.textContent="Study Center आणि Exam निवडा.";return;}
+  if(!name){msg.textContent="Plan Name भरा.";return;}
+  if(!planId){msg.textContent="Plan ID भरा.";return;}
+  if(!price||price<1||!days||days<1){msg.textContent="योग्य Plan Value आणि Validity भरा.";return;}
+  const data={studyCenterKey:centerKey,studyCenterName:studyCenterLabels[centerKey]||centerKey,examKey,examName:studyExamLabels[examKey]||examKey,planId,name,price,days,features,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  db.collection("examStudyCenterPlans").doc(examKey+"_"+planId).set(data,{merge:true})
+    .then(()=>{msg.textContent="Plan यशस्वीपणे Save / Update झाला.";loadExamStudyCenterPlansAdmin();refreshStudyCenterExamOptions();
+loadExamStudyCenterPlansAdmin();
+loadTestSeriesAdmin();})
+    .catch(error=>{msg.textContent="Save Error: "+error.message;});
+}
+async function loadExamStudyCenterPlansAdmin(){
+  const box=document.getElementById("examStudyCenterPlansAdminList");if(!box)return;box.textContent="Plans लोड होत आहेत...";
+  try{
+    const snap=await db.collection("examStudyCenterPlans").get();box.innerHTML="";
+    if(snap.empty){box.textContent="अजून कोणताही Study Center Plan तयार केलेला नाही.";return;}
+    const docs=[];snap.forEach(doc=>docs.push({id:doc.id,d:doc.data()||{}}));
+    docs.sort((a,b)=>String(a.d.studyCenterName||a.d.examName||a.d.examKey||"").localeCompare(String(b.d.studyCenterName||b.d.examName||b.d.examKey||"")));
+    docs.forEach(({id,d})=>{
+      const item=document.createElement("div");item.className="item";
+      const centerName=d.studyCenterName||studyCenterLabels[examToStudyCenter[d.examKey]]||"Study Center";
+      const examName=d.examName||studyExamLabels[d.examKey]||d.examKey||"Exam";
+      const title=document.createElement("strong");title.textContent=centerName+" → "+examName+" • "+(d.name||d.planId)+" • ₹"+(d.price||0)+" / "+(d.days||0)+" दिवस";
+      const features=document.createElement("p");features.textContent=(d.features||[]).join(" • ");
+      const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{
+        const center=examToStudyCenter[d.examKey]||d.studyCenterKey||"other_center";document.getElementById("studyCenterKey").value=center;refreshStudyCenterExamOptions(d.examKey);document.getElementById("studyCenterExam").value=d.examKey;document.getElementById("studyPlanName").value=d.name||d.planId||"";document.getElementById("studyPlanId").value=d.planId||"";document.getElementById("studyPlanPrice").value=d.price||"";document.getElementById("studyPlanDays").value=d.days||"";document.getElementById("studyPlanFeatures").value=(d.features||[]).join("\n");document.getElementById("examStudyCenterPlans").scrollIntoView({behavior:"smooth",block:"center"});
+      };
+      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("examStudyCenterPlans").doc(id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadExamStudyCenterPlansAdmin();};
+      item.append(title,features,edit,toggle);box.append(item);
+    });
+  }catch(error){box.textContent="Plans लोड Error: "+error.message;}
+}
+
+// ADMIN-ONLY PLAN PREVIEW: विद्यार्थी पेमेंट न करता हा विभाग पाहू शकत नाहीत.
+const adminPlanExamMap={police:"Police Bharti",delhipolice:"Delhi Police",talathi:"Talathi Bharti",saralseva:"Saralseva",health:"Health Worker",railway_ntpc_ug:"Railway",railway_ntpc_graduate:"Railway",railway_group_d:"Railway",railway_alp:"Railway",railway_rpf:"Railway",railway_technician:"Railway",railway:"Railway",ssc:"SSC (General)",ssc_mts:"SSC - MTS",ssc_gd:"SSC - GD",sscchsl:"SSC CHSL",ssc_selection_post:"SSC - Selection Post",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
+function closeAdminPlanPreview(){const modal=document.getElementById("adminPlanPreview");if(modal)modal.style.display="none";}
+async function openAdminPlanPreview(examKey,planId,planName,offerData={}){
+  const modal=document.getElementById("adminPlanPreview"),title=document.getElementById("adminPlanPreviewTitle"),meta=document.getElementById("adminPlanPreviewMeta"),content=document.getElementById("adminPlanPreviewContent");
+  if(!modal||!content)return;
+  modal.style.display="flex";title.textContent=(offerExamLabels[examKey]||examKey)+" • "+(planName||planId)+" Preview";
+  meta.textContent="₹"+(Number(offerData.price)||0)+" • "+(Number(offerData.days)||0)+" दिवस • फक्त Admin Preview";
+  content.textContent="या Plan मधील प्रश्नपत्रिका लोड होत आहेत...";
+  try{
+    const expectedExam=adminPlanExamMap[examKey]||examKey;
+    const snap=await db.collection("mcqQuestions").get();
+    const questions=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const type=String(d.testType||d.category||"free").toLowerCase();
+      const savedExam=String(d.exam||"").trim().toLowerCase();
+      const sameExam=savedExam===String(expectedExam).trim().toLowerCase() || (examKey.startsWith("railway_") && savedExam==="railway");
+      if(sameExam && type==="paid" && String(d.planId||"")===String(planId||""))questions.push({id:doc.id,...d});
+    });
+    questions.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0)||(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    content.innerHTML="";
+    const features=Array.isArray(offerData.features)?offerData.features:[];
+    const featureBlock=document.createElement("div");featureBlock.className="item";
+    const featureTitle=document.createElement("strong");featureTitle.textContent="या Plan मध्ये समाविष्ट सुविधा";featureBlock.appendChild(featureTitle);
+    const featureText=document.createElement("p");featureText.textContent=features.length?features.join(" • "):"Admin Panel मध्ये या Plan साठी सुविधा नमूद केलेल्या नाहीत.";featureBlock.appendChild(featureText);content.appendChild(featureBlock);
+    if(!questions.length){
+      const empty=document.createElement("div");empty.className="admin-note";empty.textContent="या Plan साठी अजून Paid प्रश्न जोडलेले नाहीत. Admin Panel → Bulk Questions / Questions मध्ये परीक्षा, Paid प्रकार आणि हाच Plan निवडून प्रश्न जोडा. प्रश्न जोडल्यावर येथे Preview दिसेल.";content.appendChild(empty);return;
+    }
+    const grouped={};questions.forEach(q=>{const n=Number(q.testNumber)||0;(grouped[n]||(grouped[n]=[])).push(q);});
+    const summary=document.createElement("div");summary.className="admin-note";summary.textContent=Object.keys(grouped).length+" टेस्ट • "+questions.length+" प्रश्न उपलब्ध";content.appendChild(summary);
+    Object.keys(grouped).sort((a,b)=>Number(a)-Number(b)).forEach(testNo=>{
+      const heading=document.createElement("h3");heading.textContent="Test "+testNo+" • "+grouped[testNo].length+" प्रश्न";content.appendChild(heading);
+      grouped[testNo].forEach((q,index)=>{
+        const card=document.createElement("div");card.className="plan-preview-question";
+        const question=document.createElement("strong");question.textContent=(q.questionNumber||index+1)+". "+(q.question||"प्रश्न उपलब्ध नाही");card.appendChild(question);
+        const opts=q.options||{};
+        ["A","B","C","D"].forEach(letter=>{const line=document.createElement("p");line.textContent=letter+") "+(opts[letter]||"");card.appendChild(line);});
+        const answer=document.createElement("p");answer.className="plan-preview-answer";answer.textContent="योग्य उत्तर: "+(q.answer||"नमूद नाही");card.appendChild(answer);
+        if(q.explanation){const exp=document.createElement("p");exp.className="small";exp.textContent="स्पष्टीकरण: "+q.explanation;card.appendChild(exp);}
+        const editBtn=document.createElement("button");editBtn.type="button";editBtn.textContent="✏️ प्रश्न Edit करा";editBtn.style.cssText="margin-top:8px;padding:8px 12px;border:0;border-radius:8px;background:#1769aa;color:#fff;cursor:pointer";editBtn.onclick=()=>editSavedPreviewQuestion(q);card.appendChild(editBtn);
+        content.appendChild(card);
+      });
+    });
+  }catch(error){content.textContent="Preview लोड करता आला नाही: "+(error.message||error);}
+}
+
+// CURRENT RECRUITMENT
+function addBharti(){
+  const title = document.getElementById("bhartiTitle").value.trim();
+  const posts = document.getElementById("bhartiPosts").value.trim();
+  const details = document.getElementById("bhartiDetails").value.trim();
+  const qualification = document.getElementById("bhartiQualification").value.trim();
+  const ageLimit = document.getElementById("bhartiAgeLimit").value.trim();
+  const fee = document.getElementById("bhartiFee").value.trim();
+  const selectionProcess = document.getElementById("bhartiSelection").value.trim();
+  const startDate = document.getElementById("bhartiStartDate").value;
+  const lastDate = document.getElementById("bhartiLastDate").value;
+  const pdf = document.getElementById("bhartiPDF").value.trim();
+  const apply = document.getElementById("bhartiApply").value.trim();
+  const source = document.getElementById("bhartiSource").value.trim();
+  const msg = document.getElementById("bhartiMessage");
+
+  if(!title || !details){
+    msg.innerText = "भरतीचे नाव आणि माहिती भरा.";
+    return;
+  }
+
+  const data = {title,posts,details,qualification,ageLimit,fee,selectionProcess,startDate,lastDate,pdf,apply,source,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const savePromise = editingBhartiId
+    ? db.collection("bharti").doc(editingBhartiId).update(data)
+    : db.collection("bharti").add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  savePromise.then(()=>{
+    msg.innerText = editingBhartiId ? "भरती Update झाली!" : "भरती Publish झाली! ती Homepage वरही दिसेल.";
+    editingBhartiId = null;
+    const saveButton = document.querySelector('button[onclick="addBharti()"]');
+    if (saveButton) saveButton.textContent = "📢 भरती Publish करा";
+    ["bhartiTitle","bhartiPosts","bhartiDetails","bhartiQualification","bhartiAgeLimit","bhartiFee","bhartiSelection","bhartiStartDate","bhartiLastDate","bhartiPDF","bhartiApply","bhartiSource"].forEach(id=>{
+      document.getElementById(id).value = "";
+    });
+    loadBharti(); loadAdminStats();
+  })
+  .catch(error=>{
+    msg.innerText = "Error: " + error.message;
+  });
+}
+
+// CURRENT RECRUITMENT LIST / DELETE
+async function loadBharti(){
+  const list = document.getElementById("adminBhartiList");
+  if (!list) return;
+  list.textContent = "भरती लोड होत आहेत...";
+  try {
+    const snap = await db.collection("bharti").orderBy("createdAt", "desc").get();
+    const total = document.getElementById("totalBharti"); if (total) total.textContent = snap.size;
+    list.innerHTML = "";
+    if (snap.empty) { list.textContent = "अजून भरती पोस्ट केलेली नाही."; return; }
+    snap.forEach(doc => {
+      const d = doc.data();
+      const item = document.createElement("div"); item.className = "item";
+      const title = document.createElement("h3"); title.textContent = d.title || "भरती";
+      const details = document.createElement("p"); details.textContent = d.details || "";
+      const dates = document.createElement("p"); dates.textContent = `अर्ज: ${d.startDate || "-"} ते ${d.lastDate || "-"}`;
+      const edit = document.createElement("button"); edit.textContent = "✏️ Edit";
+      edit.onclick = () => {
+        editingBhartiId = doc.id;
+        document.getElementById("bhartiTitle").value = d.title || "";
+        document.getElementById("bhartiPosts").value = d.posts || "";
+        document.getElementById("bhartiDetails").value = d.details || "";
+        document.getElementById("bhartiQualification").value = d.qualification || "";
+        document.getElementById("bhartiAgeLimit").value = d.ageLimit || "";
+        document.getElementById("bhartiFee").value = d.fee || "";
+        document.getElementById("bhartiSelection").value = d.selectionProcess || "";
+        document.getElementById("bhartiStartDate").value = d.startDate || "";
+        document.getElementById("bhartiLastDate").value = d.lastDate || "";
+        document.getElementById("bhartiPDF").value = d.pdf || "";
+        document.getElementById("bhartiApply").value = d.apply || "";
+        document.getElementById("bhartiSource").value = d.source || "";
+        const saveButton = document.querySelector('button[onclick="addBharti()"]');
+        if (saveButton) saveButton.textContent = "✏️ भरती Update करा";
+        document.getElementById("bhartiTitle").scrollIntoView({behavior:"smooth",block:"center"});
+      };
+      const del = document.createElement("button"); del.className = "delete-btn"; del.textContent = "🗑️ Delete";
+      del.onclick = async () => {
+        if (!confirm("ही भरती Delete करायची आहे का?")) return;
+        try { await db.collection("bharti").doc(doc.id).delete(); loadBharti(); loadAdminStats(); }
+        catch(error) { alert("Delete Error: " + error.message); }
+      };
+      item.append(title, details, dates, edit, del); list.append(item);
+    });
+  } catch(error) { list.textContent = "भरती लोड Error: " + error.message; }
+}
+
+
+// RESULTS MANAGEMENT
+let editingResultId = null;
+
+function clearResultForm(){
+  ["resultTitle","resultDate","resultPdf","resultLink","resultDescription"].forEach(id=>{
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("resultCategory").value = "महाराष्ट्र सरकारी भरती";
+  editingResultId = null;
+  const btn = document.querySelector('button[onclick="saveResult()"]');
+  if(btn) btn.textContent = "🏆 निकाल Publish करा";
+}
+
+async function saveResult(){
+  const category = document.getElementById("resultCategory").value;
+  const title = document.getElementById("resultTitle").value.trim();
+  const resultDate = document.getElementById("resultDate").value;
+  const pdf = document.getElementById("resultPdf").value.trim();
+  const link = document.getElementById("resultLink").value.trim();
+  const description = document.getElementById("resultDescription").value.trim();
+  const msg = document.getElementById("resultMessage");
+
+  if(!title){
+    msg.textContent = "कृपया निकालाचे शीर्षक भरा.";
+    return;
+  }
+  if(!pdf && !link){
+    msg.textContent = "PDF किंवा अधिकृत निकाल लिंक यापैकी किमान एक लिंक द्या.";
+    return;
+  }
+  try{
+    if(pdf) new URL(pdf);
+    if(link) new URL(link);
+    const data = {
+      category, title, resultDate, pdf, link, description,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if(editingResultId){
+      await db.collection("results").doc(editingResultId).update(data);
+      msg.textContent = "निकालाची माहिती Update झाली.";
+    }else{
+      await db.collection("results").add({
+        ...data,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      msg.textContent = "निकाल Publish झाला.";
+    }
+    clearResultForm();
+    loadResults();
+    loadAdminStats();
+  }catch(error){
+    msg.textContent = "Error: " + error.message;
+  }
+}
+
+async function loadResults(){
+  const list = document.getElementById("adminResultsList");
+  if(!list) return;
+  list.textContent = "निकाल लोड होत आहेत...";
+  try{
+    const snap = await db.collection("results").orderBy("createdAt","desc").get();
+    const total = document.getElementById("totalResults");
+    if(total) total.textContent = snap.size;
+    list.innerHTML = "";
+    if(snap.empty){
+      list.textContent = "अजून निकाल पोस्ट केलेले नाहीत.";
+      return;
+    }
+    snap.forEach(doc=>{
+      const d = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+      const heading = document.createElement("h3");
+      heading.textContent = d.title || "निकाल";
+      const meta = document.createElement("p");
+      meta.textContent = (d.category || "विभाग नाही") + " • निकाल तारीख: " + (d.resultDate || "नमूद नाही");
+      const desc = document.createElement("p");
+      desc.textContent = d.description || "";
+      item.append(heading, meta, desc);
+
+      if(d.pdf){
+        const a = document.createElement("a");
+        a.href = d.pdf; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = "निकाल PDF उघडा";
+        item.appendChild(a);
+      }
+      if(d.link){
+        const a = document.createElement("a");
+        a.href = d.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = "अधिकृत निकाल वेबसाईट";
+        a.style.marginLeft = "12px";
+        item.appendChild(a);
+      }
+
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.textContent = "✏️ Edit";
+      edit.onclick = ()=>{
+        editingResultId = doc.id;
+        document.getElementById("resultCategory").value = d.category || "महाराष्ट्र सरकारी भरती";
+        document.getElementById("resultTitle").value = d.title || "";
+        document.getElementById("resultDate").value = d.resultDate || "";
+        document.getElementById("resultPdf").value = d.pdf || "";
+        document.getElementById("resultLink").value = d.link || "";
+        document.getElementById("resultDescription").value = d.description || "";
+        const btn = document.querySelector('button[onclick="saveResult()"]');
+        if(btn) btn.textContent = "✏️ निकाल Update करा";
+        document.getElementById("results").scrollIntoView({behavior:"smooth",block:"start"});
+      };
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "delete-btn"; del.textContent = "🗑️ Delete";
+      del.onclick = async ()=>{
+        if(!confirm("हा निकाल Delete करायचा आहे का?")) return;
+        try{
+          await db.collection("results").doc(doc.id).delete();
+          await loadResults();
+          await loadAdminStats();
+        }catch(error){ alert("Delete Error: " + error.message); }
+      };
+      item.append(edit, del);
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.textContent = "निकाल लोड Error: " + error.message +
+      " (Firestore Rules मध्ये results collection ची admin परवानगी तपासा.)";
+  }
+}
+
+
+// DAILY CURRENT AFFAIRS ADMIN MANAGEMENT
+function dcaAdminToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dcaAdminEscape(v){return String(v==null?"":v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[m]));}
+function clearDailyCurrentAffairsForm(){
+  ["dcaEditId","dcaQuestion","dcaOptionA","dcaOptionB","dcaOptionC","dcaOptionD","dcaExplanation"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
+  document.getElementById("dcaDate").value=dcaAdminToday();document.getElementById("dcaExam").value="all";document.getElementById("dcaQuestionNumber").value="1";document.getElementById("dcaAnswer").value="";
+  const msg=document.getElementById("dcaAdminMessage");if(msg)msg.textContent="नवीन प्रश्न तयार करण्यासाठी फॉर्म रिकामा केला आहे.";
+}
+function dcaAdminFormData(published){
+  const val=id=>(document.getElementById(id)?.value||"").trim();
+  return {date:val("dcaDate"),exam:val("dcaExam")||"all",questionNumber:Number(val("dcaQuestionNumber")),question:val("dcaQuestion"),options:{A:val("dcaOptionA"),B:val("dcaOptionB"),C:val("dcaOptionC"),D:val("dcaOptionD")},answer:val("dcaAnswer"),explanation:val("dcaExplanation"),published:!!published,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+}
+function previewDailyCurrentAffairsForm(){
+  const d=dcaAdminFormData(false);if(!d.question||!d.options.A||!d.options.B||!d.options.C||!d.options.D||!d.answer){alert("Preview साठी प्रश्न, चारही पर्याय आणि योग्य उत्तर भरा.");return;}
+  alert("प्रश्न "+d.questionNumber+"\n\n"+d.question+"\n\nA) "+d.options.A+"\nB) "+d.options.B+"\nC) "+d.options.C+"\nD) "+d.options.D+"\n\nयोग्य उत्तर: "+d.answer+"\n\nविश्लेषण: "+(d.explanation||"नाही"));
+}
+async function saveDailyCurrentAffairs(publish){
+  const msg=document.getElementById("dcaAdminMessage");
+  try{
+    const d=dcaAdminFormData(publish);const editId=document.getElementById("dcaEditId").value;
+    if(!d.date||!d.question||!d.options.A||!d.options.B||!d.options.C||!d.options.D||!d.answer||!d.explanation){msg.textContent="तारीख, प्रश्न, चारही पर्याय, योग्य उत्तर आणि विश्लेषण भरणे आवश्यक आहे.";return;}
+    if(!Number.isInteger(d.questionNumber)||d.questionNumber<1){msg.textContent="प्रश्न क्रमांक योग्य भरा.";return;}
+    if(!["A","B","C","D"].includes(d.answer)){msg.textContent="योग्य उत्तर A/B/C/D मधून निवडा.";return;}
+    if(editId){await db.collection("dailyCurrentAffairs").doc(editId).set(d,{merge:true});}
+    else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("dailyCurrentAffairs").add(d);}
+    msg.textContent=publish?"प्रश्न Publish झाला.":"प्रश्न Draft म्हणून Save झाला.";clearDailyCurrentAffairsForm();await loadDailyCurrentAffairsAdmin();
+  }catch(e){msg.textContent="Save Error: "+e.message;}
+}
+async function loadDailyCurrentAffairsAdmin(){
+  const box=document.getElementById("dailyCurrentAffairsAdminList");if(!box)return;box.textContent="Daily Current Affairs लोड होत आहेत...";
+  try{
+    const snap=await db.collection("dailyCurrentAffairs").get();const docs=[];snap.forEach(doc=>docs.push({id:doc.id,d:doc.data()||{}}));
+    docs.sort((a,b)=>(String(b.d.date||"").localeCompare(String(a.d.date||"")))||(Number(a.d.questionNumber)||0)-(Number(b.d.questionNumber)||0));
+    const today=docs.filter(x=>x.d.date===dcaAdminToday());document.getElementById("dcaTodayCount").textContent=today.length;document.getElementById("dcaTotalCount").textContent=docs.length;document.getElementById("dcaPublishedCount").textContent=docs.filter(x=>x.d.published===true).length;
+    box.innerHTML="";if(!docs.length){box.textContent="अजून Daily Current Affairs प्रश्न जोडलेले नाहीत.";return;}
+    docs.forEach(({id,d})=>{
+      const item=document.createElement("div");item.className="item";
+      const title=document.createElement("h3");title.textContent=(d.date||"तारीख नाही")+" • प्रश्न "+(d.questionNumber||"-")+" • "+(d.exam||"all");
+      const question=document.createElement("p");question.textContent=d.question||"";
+      const status=document.createElement("p");status.textContent=d.published===true?"स्थिती: Published":"स्थिती: Draft";
+      const preview=document.createElement("button");preview.type="button";preview.textContent="👁️ Preview";preview.onclick=()=>alert((d.question||"")+"\n\nA) "+(d.options?.A||"")+"\nB) "+(d.options?.B||"")+"\nC) "+(d.options?.C||"")+"\nD) "+(d.options?.D||"")+"\n\nयोग्य उत्तर: "+(d.answer||"")+"\n\nविश्लेषण: "+(d.explanation||""));
+      const edit=document.createElement("button");edit.type="button";edit.textContent="✏️ Edit";edit.onclick=()=>{
+        document.getElementById("dcaEditId").value=id;document.getElementById("dcaDate").value=d.date||dcaAdminToday();document.getElementById("dcaExam").value=d.exam||"all";document.getElementById("dcaQuestionNumber").value=d.questionNumber||1;document.getElementById("dcaQuestion").value=d.question||"";
+        ["A","B","C","D"].forEach(k=>document.getElementById("dcaOption"+k).value=(d.options||{})[k]||"");document.getElementById("dcaAnswer").value=d.answer||"";document.getElementById("dcaExplanation").value=d.explanation||"";document.getElementById("dcaAdminMessage").textContent="प्रश्न Edit करण्यासाठी फॉर्ममध्ये लोड केला आहे.";document.getElementById("dailyCurrentAffairs").scrollIntoView({behavior:"smooth",block:"start"});
+      };
+      const toggle=document.createElement("button");toggle.type="button";toggle.textContent=d.published===true?"⏸️ Unpublish":"🚀 Publish";toggle.onclick=async()=>{try{await db.collection("dailyCurrentAffairs").doc(id).update({published:d.published!==true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadDailyCurrentAffairsAdmin();}catch(e){alert("Status बदलता आला नाही: "+e.message);}};
+      const del=document.createElement("button");del.type="button";del.className="delete-btn";del.textContent="🗑️ Delete";del.onclick=async()=>{if(!confirm("हा Current Affairs प्रश्न कायमचा Delete करायचा आहे का?"))return;try{await db.collection("dailyCurrentAffairs").doc(id).delete();loadDailyCurrentAffairsAdmin();}catch(e){alert("Delete Error: "+e.message);}};
+      item.append(title,question,status,preview,edit,toggle,del);box.appendChild(item);
+    });
+  }catch(e){box.textContent="Daily Current Affairs Load Error: "+e.message;}
+}
+
+// ADD NEWS
+function addNews(){
+  const category = document.getElementById("newsCategory").value;
+  const title = document.getElementById("newsTitle").value.trim();
+  const description = document.getElementById("newsDescription").value.trim();
+  const link = document.getElementById("newsLink").value.trim();
+  const msg = document.getElementById("newsMessage");
+
+  if(!title || !description){
+    msg.innerText = "कृपया शीर्षक आणि माहिती भरा.";
+    return;
+  }
+
+  db.collection("news").add({
+    category,title,description,link,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  })
+  .then(()=>{
+    msg.innerText = "बातमी यशस्वीपणे Publish झाली!";
+    ["newsTitle","newsDescription","newsLink"].forEach(id=>{
+      document.getElementById(id).value = "";
+    });
+    loadNews();
+  })
+  .catch(error=>{
+    msg.innerText = "Error: " + error.message;
+  });
+}
+
+// LOAD NEWS
+function loadNews(){
+  const list = document.getElementById("adminNewsList");
+  list.innerHTML = "बातम्या लोड होत आहेत...";
+
+  db.collection("news").get()
+  .then(snapshot=>{
+    document.getElementById("totalNews").innerText = snapshot.size;
+    list.innerHTML = "";
+
+    if(snapshot.empty){
+      list.innerText = "अजून बातम्या उपलब्ध नाहीत.";
+      return;
+    }
+
+    snapshot.forEach(doc=>{
+      const data = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const title = document.createElement("h3");
+      title.textContent = data.title || "शीर्षक नाही";
+
+      const category = document.createElement("p");
+      category.textContent = "विभाग: " + (data.category || "-");
+
+      const description = document.createElement("p");
+      description.textContent = data.description || "";
+
+      item.append(title,category,description);
+
+      if(data.link){
+        const link = document.createElement("a");
+        link.href = data.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "अधिक माहिती";
+        item.appendChild(link);
+      }
+
+      const del = document.createElement("button");
+      del.textContent = "🗑️ Delete";
+      del.className = "delete-btn";
+      del.onclick = ()=>{
+        if(confirm("ही बातमी Delete करायची आहे?")){
+          db.collection("news").doc(doc.id).delete()
+          .then(loadNews)
+          .catch(error=>alert(error.message));
+        }
+      };
+
+      item.appendChild(del);
+      list.appendChild(item);
+    });
+  })
+  .catch(error=>{
+    list.innerText = "Error: " + error.message;
+  });
+}
+
+function syncHomepageAdLink(){
+  const exam=document.getElementById("adExam");
+  const link=document.getElementById("adLinkUrl");
+  if(!exam||!link)return;
+  const map={railway_ntpc_ug:"railway.html",railway:"railway.html",police:"police-bharti.html",ssc:"ssc.html",talathi:"bharti.html",saralseva:"bharti.html",mpsc:"bharti.html",banking:"index.html",other:"index.html"};
+  if(!link.value.trim() || link.dataset.autoLink==="true"){
+    link.value=map[exam.value]||"index.html";
+    link.dataset.autoLink="true";
+  }
+  link.oninput=()=>{link.dataset.autoLink="false";};
+}
+function clearHomepageAdForm(){
+  ["adTitle","adSubtitle","adPrice","adDays","adTests","adMedium","adButtonText","adLinkUrl"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  const active=document.getElementById("adActive");if(active)active.checked=true;
+  const exam=document.getElementById("adExam");if(exam)exam.value="railway_ntpc_ug";
+  const link=document.getElementById("adLinkUrl");if(link){link.dataset.autoLink="true";}
+  syncHomepageAdLink();
+  const msg=document.getElementById("homepageAdMessage");if(msg)msg.textContent="";
+}
+async function saveHomepageAd(){
+  const title=document.getElementById("adTitle").value.trim();
+  const subtitle=document.getElementById("adSubtitle").value.trim();
+  const examKey=document.getElementById("adExam").value;
+  const price=Number(document.getElementById("adPrice").value||0);
+  const days=Number(document.getElementById("adDays").value||0);
+  const tests=Number(document.getElementById("adTests").value||0);
+  const medium=document.getElementById("adMedium").value.trim();
+  const buttonText=document.getElementById("adButtonText").value.trim()||"🚀 Test Series सुरू करा";
+  const linkUrl=document.getElementById("adLinkUrl").value.trim()||"index.html";
+  const active=document.getElementById("adActive").checked;
+  const msg=document.getElementById("homepageAdMessage");
+  if(!title){msg.textContent="Advertisement Title भरा.";return;}
+  if(!subtitle){msg.textContent="Subtitle / Offer Line भरा.";return;}
+  if(!linkUrl){msg.textContent="Button Link भरा.";return;}
+  try{
+    if(active){
+      const current=await db.collection("homepageAds").where("active","==",true).get();
+      const batch=db.batch();current.forEach(doc=>batch.update(doc.ref,{active:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));await batch.commit();
+    }
+    const editId=window.homepageAdEditId;
+    const data={title,subtitle,examKey,price,days,tests,medium,buttonText,linkUrl,active,position:"top",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(editId) await db.collection("homepageAds").doc(editId).set(data,{merge:true});
+    else data.createdAt=firebase.firestore.FieldValue.serverTimestamp(),await db.collection("homepageAds").add(data);
+    msg.textContent="Homepage Advertisement यशस्वीपणे Save / Update झाली.";
+    window.homepageAdEditId=null;clearHomepageAdForm();loadHomepageAdsAdmin();
+  }catch(error){msg.textContent="Save Error: "+error.message;}
+}
+async function loadHomepageAdsAdmin(){
+  const box=document.getElementById("homepageAdsAdminList");if(!box)return;box.textContent="Advertisements लोड होत आहेत...";
+  try{
+    const snap=await db.collection("homepageAds").orderBy("updatedAt","desc").get();box.innerHTML="";
+    if(snap.empty){box.textContent="अजून कोणतीही Homepage Advertisement तयार केलेली नाही.";return;}
+    snap.forEach(doc=>{
+      const d=doc.data()||{};const item=document.createElement("div");item.className="item";
+      const title=document.createElement("strong");title.textContent=(d.active===false?"⏸️ Inactive • ":"🟢 Active • ")+(d.title||"Advertisement");
+      const info=document.createElement("p");info.textContent=(d.subtitle||"")+" • ₹"+(d.price||0)+" • "+(d.tests||0)+" Tests • "+(d.days||0)+" दिवस • "+(d.medium||"");
+      const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{
+        document.getElementById("adTitle").value=d.title||"";document.getElementById("adSubtitle").value=d.subtitle||"";document.getElementById("adExam").value=d.examKey||"other";document.getElementById("adPrice").value=d.price||"";document.getElementById("adDays").value=d.days||"";document.getElementById("adTests").value=d.tests||"";document.getElementById("adMedium").value=d.medium||"";document.getElementById("adButtonText").value=d.buttonText||"🚀 Test Series सुरू करा";document.getElementById("adLinkUrl").value=d.linkUrl||"index.html";document.getElementById("adActive").checked=d.active!==false;window.homepageAdEditId=doc.id;document.getElementById("homepageAds").scrollIntoView({behavior:"smooth",block:"center"});
+      };
+      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("homepageAds").doc(doc.id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadHomepageAdsAdmin();};
+      const del=document.createElement("button");del.textContent="🗑️ Delete";del.className="delete-btn";del.onclick=async()=>{if(confirm("ही Advertisement Delete करायची आहे का?")){await db.collection("homepageAds").doc(doc.id).delete();loadHomepageAdsAdmin();}};
+      item.append(title,info,edit,toggle,del);box.appendChild(item);
+    });
+  }catch(error){box.textContent="Advertisement Load Error: "+error.message;}
+}
+window.homepageAdEditId=null;
+
+// GLOBAL WEBSITE SETTINGS — stored centrally in Firestore.
+const WEBSITE_SETTINGS_DOC = "global";
+function websiteSettingsPayload(){
+  const val=id=>document.getElementById(id)?.value?.trim()||"";
+  const checked=id=>!!document.getElementById(id)?.checked;
+  return {
+    siteName:val("siteSettingName"), tagline:val("siteSettingTagline"), logo:val("siteSettingLogo"),
+    announcementTitle:val("siteSettingAnnouncementTitle"), announcement:val("siteSettingAnnouncement"),
+    heroTitle:val("siteSettingHeroTitle"), heroDescription:val("siteSettingHeroDescription"),
+    buttonText:val("siteSettingButtonText"), buttonLink:val("siteSettingButtonLink"),
+    visibility:{railway:checked("siteShowRailway"),police:checked("siteShowPolice"),ssc:checked("siteShowSSC"),talathi:checked("siteShowTalathi"),saralseva:checked("siteShowSaralseva"),health:checked("siteShowHealth"),currentAffairs:checked("siteShowCurrentAffairs"),studyMaterial:checked("siteShowStudyMaterial"),bharti:checked("siteShowBharti"),homepageAds:checked("siteShowHomepageAds")},
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+}
+async function saveWebsiteSettings(){
+  const msg=document.getElementById("websiteSettingsMessage");
+  try{await db.collection("siteSettings").doc(WEBSITE_SETTINGS_DOC).set(websiteSettingsPayload(),{merge:true});msg.textContent="Website Settings सेव्ह झाल्या. पुढील टप्प्यात सर्व पेजेस या सेटिंग्सशी जोडली जातील.";}
+  catch(e){msg.textContent="Save Error: "+e.message;}
+}
+async function loadWebsiteSettings(){
+  const msg=document.getElementById("websiteSettingsMessage");
+  try{
+    const snap=await db.collection("siteSettings").doc(WEBSITE_SETTINGS_DOC).get();
+    if(!snap.exists){msg.textContent="अजून Website Settings सेव्ह नाहीत. प्रथम माहिती भरून Save करा.";return;}
+    const d=snap.data()||{},v=d.visibility||{};
+    const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined&&value!==null)el.value=value;};
+    const check=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined)el.checked=!!value;};
+    set("siteSettingName",d.siteName);set("siteSettingTagline",d.tagline);set("siteSettingLogo",d.logo);set("siteSettingAnnouncementTitle",d.announcementTitle);set("siteSettingAnnouncement",d.announcement);set("siteSettingHeroTitle",d.heroTitle);set("siteSettingHeroDescription",d.heroDescription);set("siteSettingButtonText",d.buttonText);set("siteSettingButtonLink",d.buttonLink);
+    check("siteShowRailway",v.railway);check("siteShowPolice",v.police);check("siteShowSSC",v.ssc);check("siteShowTalathi",v.talathi);check("siteShowSaralseva",v.saralseva);check("siteShowHealth",v.health);check("siteShowCurrentAffairs",v.currentAffairs);check("siteShowStudyMaterial",v.studyMaterial);check("siteShowBharti",v.bharti);check("siteShowHomepageAds",v.homepageAds);
+    msg.textContent="Website Settings लोड झाल्या.";
+  }catch(e){msg.textContent="Load Error: "+e.message;}
+}
+
+// ADMIN ACCESS CHECK: only a signed-in account listed in the Admins collection can open this page.
+document.body.style.display = "none";
+auth.onAuthStateChanged(async function(user){
+  if(!user){
+    window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
+    return;
+  }
+  try{
+    const adminDoc = await db.collection("Admins").doc(user.uid).get();
+    if(!adminDoc.exists || adminDoc.data().role !== "admin"){
+      await auth.signOut();
+      window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
+      return;
+    }
+    document.body.style.display = "";
+    loadStudents();
+    loadNews();
+    initMCQQuestionFilters();
+    document.getElementById("mcqQuestionList").innerText="प्रश्न पाहण्यासाठी खाली Exam, Plan, Test Type आणि Test Number निवडा.";
+    loadBharti();
+    loadResults();
+    loadAdminStats();
+    loadPaymentRequests();
+    loadStudyMaterials();
+    loadExamStudyCenterPlansAdmin();
+    loadHomepageAdsAdmin();
+    loadWebsiteSettings();
+    document.getElementById("dcaDate").value=dcaAdminToday();
+    loadDailyCurrentAffairsAdmin();
+  }catch(error){
+    alert("Admin access तपासता आला नाही: " + error.message);
+    window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
+  }
+});
+
+</script>
+<script>document.addEventListener("DOMContentLoaded",()=>{refreshAllQuestionPlanSelectors();toggleSeriesModeFields();toggleBulkModeFields();});</script>
+<!-- ADMIN TEST PREVIEW: payment/membership bypass is limited to this Admin Panel preview only. -->
+<div id="adminTestPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;padding:20px;overflow:auto">
+  <div style="max-width:900px;margin:20px auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #e5eaf0;padding-bottom:12px">
+      <div>
+        <h2 id="adminPreviewTitle" style="margin:0">🧪 Test Preview</h2>
+        <p id="adminPreviewMeta" style="margin:5px 0 0;color:#5d6b7a"></p>
+      </div>
+      <button type="button" onclick="closeAdminTestPreview()" style="padding:9px 14px;border:0;border-radius:9px;cursor:pointer">✕ बंद</button>
+    </div>
+    <div id="adminPreviewBody" style="margin-top:18px"></div>
+  </div>
+</div>
+<script>
+/* Admin-only Test Preview. Existing student/payment/membership JavaScript is untouched. */
+let adminPreviewQuestions=[];
+let adminPreviewIndex=0;
+let adminPreviewAnswers={};
+let adminPreviewSeries=null;
+
+async function openAdminTestPreview(series){
+  const modal=document.getElementById('adminTestPreviewModal');
+  const body=document.getElementById('adminPreviewBody');
+  const title=document.getElementById('adminPreviewTitle');
+  const meta=document.getElementById('adminPreviewMeta');
+  if(!modal||!body)return;
+  adminPreviewSeries=series||{};
+  adminPreviewQuestions=[]; adminPreviewIndex=0; adminPreviewAnswers={};
+  title.textContent='🧪 '+(series.title||'Test Preview');
+  meta.textContent=(series.exam||'')+' • '+String(series.testType||'free').toUpperCase()+' • '+(series.testMode==='sectional'?'SECTIONAL / '+String(series.subject||'').toUpperCase():'FULL MOCK')+' • Test '+(series.testNumber||'')+(series.planId?' • Plan: '+series.planId:'');
+  body.innerHTML='<div class="item" style="padding:24px;text-align:center">⏳ प्रश्न लोड होत आहेत...</div>';
+  modal.style.display='block';
+  document.body.style.overflow='hidden';
+  try{
+    // जुन्या/नवीन डेटामधील testNumber number किंवा string असू शकतो.
+    // exam, test type आणि plan यांची सुरक्षित client-side तुलना करा.
+    const normalize=value=>String(value??'').trim().replace(/\s+/g,' ').toLowerCase();
+    const wantedExam=normalize(series.exam);
+    const wantedNumber=Number(series.testNumber);
+    const wantedType=normalize(series.testType||'free');
+    const wantedPlan=normalize(series.planId||'');
+    const wantedMode=normalize(series.testMode||'full_mock');
+    const wantedSubject=normalize(series.subject||'');
+    const snap=await db.collection('mcqQuestions').get();
+    const examNumberMatches=[];
+    snap.forEach(doc=>{
+      const data=doc.data()||{};
+      const sameExam=normalize(data.exam)===wantedExam;
+      const sameNumber=Number(data.testNumber)===wantedNumber;
+      if(sameExam && sameNumber) examNumberMatches.push({id:doc.id,...data});
+      const savedType=normalize(data.testType||data.category||'free');
+      const savedPlan=normalize(data.planId||'');
+      const savedMode=normalize(data.testMode||'full_mock');
+      const savedSubject=normalize(data.subject||'');
+      if(sameExam && sameNumber && savedType===wantedType && savedPlan===wantedPlan && savedMode===wantedMode && (wantedMode!=='sectional'||savedSubject===wantedSubject)){
+        adminPreviewQuestions.push({id:doc.id,...data});
+      }
+    });
+    adminPreviewQuestions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    if(!adminPreviewQuestions.length){
+      const types=[...new Set(examNumberMatches.map(q=>String(q.testType||q.category||'free')))].join(', ')||'नाही';
+      const plans=[...new Set(examNumberMatches.map(q=>String(q.planId||'नाही')))].join(', ')||'नाही';
+      body.innerHTML='<div class="item" style="padding:24px"><h3>📭 या Test साठी प्रश्न सापडले नाहीत.</h3><p>निवड: '+escapeAdminPreviewHtml(series.exam||'')+' • '+escapeAdminPreviewHtml(series.testType||'free')+' • Test '+escapeAdminPreviewHtml(series.testNumber||'')+' • Plan '+escapeAdminPreviewHtml(series.planId||'नाही')+'</p><hr><p><b>याच परीक्षा आणि Test Number साठी सापडलेले प्रश्न:</b> '+examNumberMatches.length+'</p><p><b>डेटामधील Test Type:</b> '+escapeAdminPreviewHtml(types)+'</p><p><b>डेटामधील Plan ID:</b> '+escapeAdminPreviewHtml(plans)+'</p><small>प्रश्न Delete झालेले नाहीत. Exam / Test Type / Plan ID जुळत नसल्यास योग्य नोंद निवडा किंवा मला हा तपशील पाठवा.</small></div>';
+      return;
+    }
+    renderAdminPreviewQuestion();
+  }catch(e){
+    body.innerHTML='<div class="item" style="padding:24px;color:#b00020">Preview Load Error: '+escapeAdminPreviewHtml(e.message||e)+'</div>';
+  }
+}
+function escapeAdminPreviewHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function renderAdminPreviewQuestion(){
+  const body=document.getElementById('adminPreviewBody');
+  const q=adminPreviewQuestions[adminPreviewIndex];
+  if(!q)return;
+  // Firestore मध्ये Bulk Builder options A/B/C/D (uppercase) म्हणून सेव्ह करतो.
+  // जुन्या format मधील optionA किंवा lowercase keys देखील समर्थित ठेवा.
+  const optionData=q.options||{};
+  const opts=[
+    ['A',q.optionA??q.a??optionData.A??optionData.a??''],
+    ['B',q.optionB??q.b??optionData.B??optionData.b??''],
+    ['C',q.optionC??q.c??optionData.C??optionData.c??''],
+    ['D',q.optionD??q.d??optionData.D??optionData.d??'']
+  ];
+  const selected=String(adminPreviewAnswers[q.id]||'').toUpperCase();
+  const answered=Object.keys(adminPreviewAnswers).length;
+  body.innerHTML='';
+  const progress=document.createElement('div');progress.style.cssText='font-weight:700;margin-bottom:12px';progress.textContent='प्रश्न '+(adminPreviewIndex+1)+' / '+adminPreviewQuestions.length+' • Attempted: '+answered;
+  const question=document.createElement('div');question.style.cssText='font-size:18px;font-weight:700;line-height:1.6;margin:14px 0';question.textContent=q.question||q.questionText||q.text||'प्रश्नाचा मजकूर उपलब्ध नाही.';
+  const editBtn=document.createElement('button');editBtn.type='button';editBtn.textContent='✏️ हा प्रश्न Edit करा';editBtn.style.cssText='margin:0 0 14px;padding:9px 13px;border:0;border-radius:8px;background:#1769aa;color:#fff;cursor:pointer';editBtn.onclick=()=>editSavedPreviewQuestion(q);
+  body.append(progress,question,editBtn);
+  const optBox=document.createElement('div');optBox.style.cssText='display:grid;gap:10px';
+  opts.forEach(([key,val])=>{
+    const b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:14px;border:1px solid #dbe4ef;border-radius:10px;background:'+(selected===key?'#e7f3ff':'#fff')+';cursor:pointer;color:#17324d';b.textContent=key+'. '+String(val);b.onclick=()=>{adminPreviewAnswers[q.id]=key;renderAdminPreviewQuestion()};optBox.appendChild(b);
+  });
+  const nav=document.createElement('div');nav.style.cssText='display:flex;justify-content:space-between;gap:10px;margin-top:20px';
+  const prev=document.createElement('button');prev.type='button';prev.textContent='← मागील';prev.disabled=adminPreviewIndex===0;prev.onclick=()=>{adminPreviewIndex--;renderAdminPreviewQuestion()};
+  const next=document.createElement('button');next.type='button';next.textContent=adminPreviewIndex===adminPreviewQuestions.length-1?'निकाल पहा':'पुढील →';next.onclick=()=>{if(adminPreviewIndex<adminPreviewQuestions.length-1){adminPreviewIndex++;renderAdminPreviewQuestion()}else{showAdminPreviewResult()}};
+  nav.append(prev,next);body.append(optBox,nav);
+}
+async function editSavedPreviewQuestion(q){
+  if(!q||!q.id)return;
+  const optionData=q.options||{};
+  const currentA=q.optionA??q.a??optionData.A??optionData.a??"";
+  const currentB=q.optionB??q.b??optionData.B??optionData.b??"";
+  const currentC=q.optionC??q.c??optionData.C??optionData.c??"";
+  const currentD=q.optionD??q.d??optionData.D??optionData.d??"";
+  const question=prompt("प्रश्न क्रमांक "+(q.questionNumber||"-")+" — प्रश्नाचा मजकूर Edit करा:",q.question||q.questionText||q.text||"");
+  if(question===null)return;
+  const A=prompt("पर्याय A:",currentA);if(A===null)return;
+  const B=prompt("पर्याय B:",currentB);if(B===null)return;
+  const C=prompt("पर्याय C:",currentC);if(C===null)return;
+  const D=prompt("पर्याय D:",currentD);if(D===null)return;
+  const answer=prompt("योग्य उत्तर फक्त A / B / C / D:",String(q.answer??q.correctAnswer??q.rightAnswer??q.correct??"").toUpperCase());if(answer===null)return;
+  const explanation=prompt("स्पष्टीकरण:",q.explanation||"");if(explanation===null)return;
+  const normalizedAnswer=answer.trim().toUpperCase();
+  if(!question.trim()||![A,B,C,D].every(v=>v.trim())){alert("प्रश्न आणि चारही पर्याय रिकामे ठेवू नका.");return;}
+  if(!["A","B","C","D"].includes(normalizedAnswer)){alert("योग्य उत्तर A, B, C किंवा D असावे.");return;}
+  const updated={question:question.trim(),options:{A:A.trim(),B:B.trim(),C:C.trim(),D:D.trim()},answer:normalizedAnswer,explanation:explanation.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    await db.collection("mcqQuestions").doc(q.id).update(updated);
+    // questionNumber आणि document ID बदलत नाहीत; त्यामुळे हाच प्रश्न त्याच क्रमांकावर राहतो.
+    q.question=updated.question;q.options=updated.options;q.answer=updated.answer;q.explanation=updated.explanation;
+    delete q.questionText;delete q.text;delete q.optionA;delete q.optionB;delete q.optionC;delete q.optionD;delete q.a;delete q.b;delete q.c;delete q.d;
+    delete adminPreviewAnswers[q.id];
+    alert("✅ प्रश्न क्रमांक "+(q.questionNumber||"-")+" यशस्वीरित्या Edit झाला. क्रमांक बदललेला नाही.");
+    if(document.getElementById("adminPreviewBody"))renderAdminPreviewQuestion();
+  }catch(error){alert("❌ प्रश्न Update झाला नाही: "+(error.message||error));}
+}
+
+function showAdminPreviewResult(){
+  let correct=0;
+  adminPreviewQuestions.forEach(q=>{
+    const correctKey=String(q.correctAnswer??q.answer??q.rightAnswer??q.correct??'').trim().toUpperCase();
+    const chosen=String(adminPreviewAnswers[q.id]||'').trim().toUpperCase();
+    if(chosen && correctKey && chosen===correctKey)correct++;
+  });
+  const total=adminPreviewQuestions.length, attempted=Object.keys(adminPreviewAnswers).length;
+  const body=document.getElementById('adminPreviewBody');
+  body.innerHTML='<div style="text-align:center;padding:25px"><div style="font-size:42px">🏆</div><h2>Admin Preview Result</h2><p style="font-size:20px"><strong>'+correct+' / '+total+'</strong></p><p>Attempted: '+attempted+' • Wrong/Unattempted: '+(total-correct)+'</p><button type="button" onclick="adminPreviewIndex=0;adminPreviewAnswers={};renderAdminPreviewQuestion()">🔄 पुन्हा Test द्या</button></div>';
+}
+function closeAdminTestPreview(){
+  const modal=document.getElementById('adminTestPreviewModal');
+  if(modal)modal.style.display='none';
+  document.body.style.overflow='';
+  adminPreviewQuestions=[];adminPreviewAnswers={};adminPreviewSeries=null;
+}
+</script>
+</body>
+</html>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
