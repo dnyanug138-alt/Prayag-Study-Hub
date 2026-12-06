@@ -757,7 +757,7 @@ async function saveTestSeriesConfig(){
   if(type==='paid' && !planId){msg.innerText="Paid Test साठी Active Plan निवडा.";return;}
   if(testMode==="sectional" && (!subject || questionCount!==40 || number>10)){msg.innerText="Sectional Test साठी विषय निवडा, Test Number 1 ते 10 आणि प्रश्नसंख्या 40 ठेवा.";return;}
   if(testMode==="sectional" && type!=="paid"){msg.innerText="Sectional Test सध्या Paid Plan साठीच तयार करा.";return;}
-  const data={exam,testType:type,testMode,subject:subject||null,planId:planId||null,testNumber,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const data={exam,testType:type,testMode,subject:subject||null,planId:planId||null,testNumber:number,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
     const base=editingSeriesId || `${exam.replace(/\W/g,'_')}_${type}_${planId||'none'}_${number}${testMode==='sectional'?'_sectional_'+subject:''}`;
     await db.collection("testSeries").doc(base).set(data,{merge:true});
