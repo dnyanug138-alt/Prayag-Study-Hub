@@ -3889,26 +3889,67 @@ async function startExamTestFromHome(examKey,testType,testNumber){
   .dca-student-opt:hover{background:#f3f8fd}
   .dca-explain{display:none;margin-top:10px;padding:10px;background:#fff8e1;border-left:4px solid #e67e22;border-radius:6px;font-size:13px}
   .dca-right{border-color:#087d58!important;background:#eefaf4!important}.dca-wrong{border-color:#b91c1c!important;background:#fff2f2!important}
+  .dca-archive-control{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;padding:12px;border:1px solid #dbe3ec;border-radius:10px}.dca-archive-control select{min-width:180px;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
   .dca-result{display:none;text-align:center;background:#eefaf4;border:1px solid #b7e2cb;border-radius:12px;padding:18px;margin-top:15px}
   `;document.head.appendChild(style);
 })();
 
 function dcaStudentToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dcaStudentEscape(v){return String(v||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));}
-async function loadDailyCurrentAffairs(examKey){
-  const box=document.getElementById("dcaStudentArea"); if(!box)return;
-  if(!auth.currentUser){box.innerHTML='<div class="dca-head"><h3>🔐 Daily Current Affairs</h3><p>आजचे प्रश्न सोडवण्यासाठी Student Login करा.</p></div>';return;}
-  box.innerHTML='<div class="dca-head"><h3>📰 आजचे Current Affairs</h3><p>आजच्या चालू घडामोडींवर आधारित सराव प्रश्न</p></div><div class="card">⏳ प्रश्न Loading...</div>';
+async function dcaStudentHasPaidAccess(){
+  if(!auth.currentUser)return false;
   try{
-    const snap=await db.collection("dailyCurrentAffairs").where("date","==",dcaStudentToday()).where("published","==",true).get();
-    const qs=[];snap.forEach(doc=>{const d=doc.data();if(!d.exam||d.exam==='all'||d.exam===examNames[examKey]||examKey==='all')qs.push({id:doc.id,...d});});
-    qs.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
-    if(!qs.length){box.innerHTML='<div class="dca-head"><h3>📰 आजचे Current Affairs</h3><p>आजचे प्रश्न अजून Publish झालेले नाहीत.</p></div>';return;}
-    let html='<div class="dca-head"><h3>📰 आजचे Current Affairs</h3><p>📅 '+dcaStudentToday()+' • '+qs.length+' प्रश्न</p></div><div id="dcaStudentQuestions"></div><button id="dcaStudentSubmit" type="button">✅ Quiz Submit करा</button><div id="dcaStudentResult" class="dca-result"></div>';
-    box.innerHTML=html;
-    const qbox=document.getElementById('dcaStudentQuestions');
-    qs.forEach((q,i)=>{const item=document.createElement('div');item.className='dca-student-q';item.dataset.id=q.id;item.innerHTML='<h3>'+(i+1)+'. '+dcaStudentEscape(q.question)+'</h3>';['A','B','C','D'].forEach(k=>{const label=document.createElement('label');label.className='dca-student-opt';label.innerHTML='<input type="radio" name="dca_'+q.id+'" value="'+k+'"> <b>'+k+')</b> '+dcaStudentEscape(q.options?.[k]||'');item.appendChild(label);});const exp=document.createElement('div');exp.className='dca-explain';exp.id='dcaExp_'+q.id;item.appendChild(exp);qbox.appendChild(item);});
-    document.getElementById('dcaStudentSubmit').onclick=async()=>{let score=0,attempted=0;qs.forEach(q=>{const item=qbox.querySelector('[data-id="'+q.id+'"]');const selected=item.querySelector('input:checked');const opts=item.querySelectorAll('.dca-student-opt');opts.forEach(o=>o.classList.remove('dca-right','dca-wrong'));if(selected){attempted++;if(selected.value===q.answer){score++;selected.parentElement.classList.add('dca-right');}else{selected.parentElement.classList.add('dca-wrong');opts.forEach(o=>{const input=o.querySelector('input');if(input&&input.value===q.answer)o.classList.add('dca-right');});}}else{opts.forEach(o=>{const input=o.querySelector('input');if(input&&input.value===q.answer)o.classList.add('dca-right');});}const exp=item.querySelector('.dca-explain');exp.style.display='block';exp.innerHTML='<b>💡 स्पष्टीकरण:</b> '+dcaStudentEscape(q.explanation||'स्पष्टीकरण उपलब्ध नाही.');});const pct=Math.round(score/qs.length*100);const result=document.getElementById('dcaStudentResult');result.style.display='block';result.innerHTML='<h2>🎯 आजचा निकाल</h2><p><b>'+score+'</b> / '+qs.length+' बरोबर</p><p>Score: <b>'+pct+'%</b> • Attempted: '+attempted+'/'+qs.length+'</p>';document.getElementById('dcaStudentSubmit').style.display='none';try{await db.collection('dailyCurrentAffairsResults').doc(auth.currentUser.uid+'_'+dcaStudentToday()).set({uid:auth.currentUser.uid,date:dcaStudentToday(),score,total:qs.length,percentage:pct,attempted,submittedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}catch(e){console.warn('DCA result save failed',e);}result.scrollIntoView({behavior:'smooth',block:'center'});};
+    const snap=await db.collection("students").doc(auth.currentUser.uid).get();
+    if(!snap.exists)return false;
+    const memberships=(snap.data()||{}).memberships||{};
+    return Object.values(memberships).some(m=>{
+      if(!m||m.active!==true||!m.expiresAt)return false;
+      const expiry=m.expiresAt.toDate?m.expiresAt.toDate():new Date(m.expiresAt);
+      return Number.isFinite(expiry.getTime())&&expiry.getTime()>Date.now();
+    });
+  }catch(e){console.warn("DCA membership check failed",e);return false;}
+}
+
+async function loadDailyCurrentAffairs(examKey){
+  const box=document.getElementById("dcaStudentArea");if(!box)return;
+  if(!auth.currentUser){box.innerHTML='<div class="dca-head"><h3>🔐 Daily Current Affairs</h3><p>हे Premium Current Affairs पाहण्यासाठी Student Login करा.</p></div>';return;}
+  box.innerHTML='<div class="dca-head"><h3>📰 Daily Current Affairs</h3><p>Premium प्रवेश तपासत आहोत...</p></div>';
+  if(!(await dcaStudentHasPaidAccess())){
+    box.innerHTML='<div class="dca-head"><h3>🔒 Daily Current Affairs – Premium सुविधा</h3><p>Daily Current Affairs चा लाभ घेण्यासाठी कोणताही Active Paid Plan आवश्यक आहे. तुमच्या सर्व परीक्षांपैकी किमान एका Paid Plan ची मुदत सुरू असणे आवश्यक आहे.</p><button type="button" onclick="selectPremiumPlan(\''+dcaStudentEscape(examKey)+'\')">Premium Plan पहा</button></div>';
+    return;
+  }
+  box.innerHTML='<div class="dca-head"><h3>📰 Daily Current Affairs</h3><p>आजचे 10 नवीन प्रश्न आणि मागील दिवसांचा सराव / Revision</p></div><div class="card">⏳ प्रश्न Loading...</div>';
+  try{
+    const snap=await db.collection("dailyCurrentAffairs").where("published","==",true).get();
+    const qs=[];snap.forEach(doc=>{const d=doc.data()||{};if(!d.exam||d.exam==="all"||d.exam===examNames[examKey]||examKey==="all")qs.push({id:doc.id,...d});});
+    qs.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    if(!qs.length){box.innerHTML='<div class="dca-head"><h3>📰 Daily Current Affairs</h3><p>अजून प्रश्न Publish झालेले नाहीत.</p></div>';return;}
+    const dates=[...new Set(qs.map(q=>q.date).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
+    const today=dcaStudentToday();const selectedDate=dates.includes(today)?today:dates[0];
+    box.innerHTML='<div class="dca-head"><h3>📰 Daily Current Affairs</h3><p>दररोजचे नवीन प्रश्न सोडवा आणि मागील दिवसांची Revision करा.</p></div><div class="dca-archive-control"><label for="dcaArchiveDate"><b>📅 तारीख निवडा / मागील प्रश्नांचा सराव</b></label><select id="dcaArchiveDate"></select></div><div id="dcaDateQuestionCount"></div><div id="dcaStudentQuestions"></div><button id="dcaStudentSubmit" type="button">✅ Quiz Submit करा</button><div id="dcaStudentResult" class="dca-result"></div>';
+    const dateSelect=document.getElementById("dcaArchiveDate");
+    dates.forEach(date=>{const opt=document.createElement("option");opt.value=date;opt.textContent=(date===today?"आज – ":"")+date;dateSelect.appendChild(opt);});
+    dateSelect.value=selectedDate;
+    const qbox=document.getElementById("dcaStudentQuestions");
+    function renderDcaDate(date){
+      const dayQs=qs.filter(q=>q.date===date);qbox.innerHTML="";
+      document.getElementById("dcaDateQuestionCount").textContent="📅 "+date+" • "+dayQs.length+" प्रश्न";
+      const result=document.getElementById("dcaStudentResult");result.style.display="none";result.innerHTML="";
+      dayQs.forEach((q,i)=>{
+        const item=document.createElement("div");item.className="dca-student-q";item.dataset.id=q.id;
+        const heading=document.createElement("h3");heading.textContent=(i+1)+". "+(q.question||"");item.appendChild(heading);
+        ["A","B","C","D"].forEach(k=>{const label=document.createElement("label");label.className="dca-student-opt";const input=document.createElement("input");input.type="radio";input.name="dca_"+q.id;input.value=k;const text=document.createTextNode(" "+k+") "+((q.options||{})[k]||""));label.append(input,text);item.appendChild(label);});
+        const exp=document.createElement("div");exp.className="dca-explain";exp.textContent="स्पष्टीकरण: "+(q.explanation||"स्पष्टीकरण उपलब्ध नाही.");item.appendChild(exp);qbox.appendChild(item);
+      });
+      const submit=document.getElementById("dcaStudentSubmit");submit.style.display=dayQs.length?"":"none";submit.onclick=async()=>{
+        let score=0,attempted=0;
+        dayQs.forEach(q=>{const item=qbox.querySelector('[data-id="'+q.id+'"]');const selected=item.querySelector("input:checked");const opts=item.querySelectorAll(".dca-student-opt");opts.forEach(o=>o.classList.remove("dca-right","dca-wrong"));if(selected){attempted++;if(selected.value===q.answer){score++;selected.parentElement.classList.add("dca-right");}else{selected.parentElement.classList.add("dca-wrong");opts.forEach(o=>{const input=o.querySelector("input");if(input&&input.value===q.answer)o.classList.add("dca-right");});}}else{opts.forEach(o=>{const input=o.querySelector("input");if(input&&input.value===q.answer)o.classList.add("dca-right");});}item.querySelector(".dca-explain").style.display="block";});
+        const pct=dayQs.length?Math.round(score/dayQs.length*100):0;const result=document.getElementById("dcaStudentResult");result.style.display="block";result.innerHTML="<h2>🎯 "+(date===today?"आजचा निकाल":"Revision निकाल")+"</h2><p><b>"+score+"</b> / "+dayQs.length+" बरोबर</p><p>Score: <b>"+pct+"%</b> • Attempted: "+attempted+"/"+dayQs.length+"</p>";submit.style.display="none";
+        try{await db.collection("dailyCurrentAffairsResults").doc(auth.currentUser.uid+"_"+date+"_"+examKey).set({uid:auth.currentUser.uid,date,exam:examKey,score,total:dayQs.length,percentage:pct,attempted,submittedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}catch(e){console.warn("DCA result save failed",e);}
+        result.scrollIntoView({behavior:"smooth",block:"center"});
+      };
+    }
+    dateSelect.addEventListener("change",()=>renderDcaDate(dateSelect.value));renderDcaDate(selectedDate);
   }catch(e){box.innerHTML='<div class="dca-head"><h3>❌ Current Affairs Load Error</h3><p>'+dcaStudentEscape(e.message)+'</p></div>';}
 }
 
@@ -3966,5 +4007,57 @@ window.showExamCategory=showExamCategory;
 })();
 </script>
 
+<script>
+/* Prayag Study Hub: global settings bridge. Reads admin-published siteSettings/global. */
+(function(){
+  const store = db;
+  const fixedPageKey = "home";
+  function applyBranding(s){
+    const name=(s.siteName||"Prayag Study Hub").trim();
+    const tagline=(s.tagline||"").trim();
+    document.title = name + (document.title && !document.title.includes(name) ? " | "+document.title : "");
+    const brandHeading=document.querySelector('.brand-info h1, .brand h1, .brand-name');
+    if(brandHeading && s.siteName) brandHeading.textContent=(s.logo||"📚")+" "+name;
+    const brandSub=document.querySelector('.brand-info p, .brand p, .brand-tagline');
+    if(brandSub && tagline) brandSub.textContent=tagline;
+    if(s.announcement || s.announcementTitle){
+      const bar=document.createElement('aside');
+      bar.id='prayagGlobalAnnouncement';
+      bar.style.cssText='margin:10px auto;padding:11px 16px;max-width:1200px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#123d70;font-weight:600;text-align:center;';
+      if(s.announcementTitle){const strong=document.createElement('strong');strong.textContent=s.announcementTitle+' — ';bar.appendChild(strong);}
+      bar.appendChild(document.createTextNode(s.announcement||''));
+      const header=document.querySelector('header');
+      if(header && header.parentNode) header.parentNode.insertBefore(bar,header.nextSibling);
+      else document.body.insertBefore(bar,document.body.firstChild);
+    }
+  }
+  function applyVisibility(s){
+    const v=s.visibility||{};
+    const pageKey=fixedPageKey==='exam'||fixedPageKey==='test-series' ? (new URLSearchParams(location.search).get('exam')||'railway').toLowerCase() : fixedPageKey;
+    const aliases={police:['police','policebharti','police-bharti'],railway:['railway','rrb','rrbntpc','rrbgroupd'],ssc:['ssc','sscchsl','ssccgl','sscmts','ss c'],talathi:['talathi'],saralseva:['saralseva','saral-seva'],health:['health','aarogya','aarogyasevak']};
+    const keyMap={police:'police', 'police bharti':'police',railway:'railway',rrb:'railway',ssc:'ssc',sscchsl:'ssc',ssccgl:'ssc',talathi:'talathi',saralseva:'saralseva',health:'health',aarogya:'health'};
+    const key=keyMap[pageKey]||pageKey;
+    if(fixedPageKey!=='home' && Object.prototype.hasOwnProperty.call(v,key) && v[key]===false){
+      document.body.innerHTML='<main style="max-width:720px;margin:12vh auto;padding:28px;text-align:center;font-family:Arial,sans-serif"><h1>हा विभाग सध्या उपलब्ध नाही</h1><p>Admin Panel मधून हा विभाग तात्पुरता बंद करण्यात आला आहे.</p><a href="index.html">मुख्यपृष्ठावर जा</a></main>';
+      return;
+    }
+    if(fixedPageKey==='home'){
+      const hide=(selector,flag)=>{if(v[flag]===false)document.querySelectorAll(selector).forEach(el=>el.style.display='none');};
+      hide('#homepageBhartiSection','bharti');
+      hide('#studyMaterialPage','studyMaterial');
+      hide('#latestNewsSection','currentAffairs');
+      const links={railway:['railway.html','railway'],police:['police-bharti.html','police'],ssc:['ssc.html','ssc'],talathi:['talathi.html','talathi'],saralseva:['saralseva.html','saralseva'],health:['aarogya-sevak.html','health']};
+      Object.entries(links).forEach(([k,[href,flag]])=>{if(v[flag]===false){document.querySelectorAll('a[href*="'+href+'"], [data-exam="'+k+'"]').forEach(el=>el.style.display='none');}});
+    }
+  }
+  if(!store || typeof store.collection!=='function') return;
+  store.collection('siteSettings').doc('global').get().then(snap=>{
+    if(!snap.exists)return;
+    const settings=snap.data()||{};
+    applyBranding(settings);
+    applyVisibility(settings);
+  }).catch(err=>console.warn('Global website settings could not load:',err));
+})();
+</script>
 </body>
 </html>
