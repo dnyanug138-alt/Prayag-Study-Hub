@@ -37,7 +37,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#dailyCurrentAffairs">📰 Daily Current Affairs</a><a href="#news">News</a>
+  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#homepageDailyQuiz">📚 Homepage Daily Quiz</a><a href="#dailyCurrentAffairs">📰 Daily Current Affairs</a><a href="#news">News</a>
 </nav>
 
 <main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
@@ -453,6 +453,17 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div id="adminResultsList">निकाल यादी येथे दिसेल.</div>
 </div>
 
+
+<div class="card" id="homepageDailyQuiz">
+  <div class="section-head"><div><h2>📚 Homepage Free Daily Quiz – प्रश्न व्यवस्थापन</h2><p class="small">Homepage वर सर्व विद्यार्थ्यांसाठी रोज 5 मोफत प्रश्न प्रकाशित करा. प्रत्येक तारखेची Quiz स्वतंत्रपणे जतन होईल.</p></div><span class="section-tag">FREE HOMEPAGE CONTENT</span></div>
+  <div class="admin-note">प्रश्नांचे प्रमाण: GK – 2, मराठी – 1, गणित – 1, बुद्धिमत्ता – 1. प्रत्येक प्रश्नासाठी 4 पर्याय, योग्य उत्तर आणि स्पष्टीकरण भरा.</div>
+  <label for="hdqDate">Quiz तारीख</label><input type="date" id="hdqDate">
+  <div id="hdqEditor"></div>
+  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="hdqPublish" style="width:auto;"> ही Quiz Homepage वर Publish करा</label>
+  <div class="action-row"><button type="button" onclick="saveHomepageDailyQuizAdmin()">💾 5 प्रश्न Save / Publish करा</button><button type="button" class="home-btn" onclick="loadHomepageDailyQuizAdmin()">🔄 निवडलेल्या तारखेची Quiz Load करा</button><button type="button" class="home-btn" onclick="clearHomepageDailyQuizForm()">नवीन / रिकामा फॉर्म</button></div>
+  <div id="hdqMessage" class="message"></div>
+  <hr><h3>📅 आधीच्या Daily Quiz</h3><button type="button" onclick="loadHomepageDailyQuizAdminList()">Quiz यादी Refresh करा</button><div id="hdqAdminList">Quiz यादी लोड होत आहे...</div>
+</div>
 
 <div class="card" id="dailyCurrentAffairs">
   <div class="section-head"><div><h2>📰 Daily Current Affairs – प्रश्न व्यवस्थापन</h2><p class="small">दररोजचे 10 प्रश्न येथे तयार करा. Draft म्हणून Save करा किंवा विद्यार्थ्यांसाठी Publish करा. प्रत्येक प्रश्न स्वतंत्रपणे Edit / Delete करता येईल.</p></div><span class="section-tag">PAID PLAN CONTENT</span></div>
@@ -1508,6 +1519,62 @@ async function saveDailyCurrentAffairs(publish){
     msg.textContent=publish?"प्रश्न Publish झाला.":"प्रश्न Draft म्हणून Save झाला.";clearDailyCurrentAffairsForm();await loadDailyCurrentAffairsAdmin();
   }catch(e){msg.textContent="Save Error: "+e.message;}
 }
+// HOMEPAGE FREE DAILY QUIZ ADMIN MANAGEMENT
+function hdqToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function renderHomepageDailyQuizEditor(){
+  const box=document.getElementById('hdqEditor');if(!box)return;
+  const subjects=['सामान्य ज्ञान','सामान्य ज्ञान','मराठी','गणित','बुद्धिमत्ता'];
+  box.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const card=document.createElement('div');card.className='item';
+    const h=document.createElement('h3');h.textContent='प्रश्न '+i+' • '+subjects[i-1];card.appendChild(h);
+    const q=document.createElement('textarea');q.id='hdqQ'+i;q.rows=2;q.placeholder='प्रश्न '+i+' लिहा';card.appendChild(q);
+    const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;';
+    ['A','B','C','D'].forEach(k=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent='पर्याय '+k;const input=document.createElement('input');input.id='hdq'+k+i;input.placeholder='पर्याय '+k;wrap.append(label,input);grid.appendChild(wrap);});
+    card.appendChild(grid);
+    const ansLabel=document.createElement('label');ansLabel.textContent='योग्य उत्तर';const ans=document.createElement('select');ans.id='hdqAns'+i;ans.innerHTML='<option value="">योग्य पर्याय निवडा</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>';card.append(ansLabel,ans);
+    const expLabel=document.createElement('label');expLabel.textContent='स्पष्टीकरण (ऐच्छिक)';const exp=document.createElement('textarea');exp.id='hdqExp'+i;exp.rows=2;exp.placeholder='योग्य उत्तराचे थोडक्यात स्पष्टीकरण';card.append(expLabel,exp);
+    box.appendChild(card);
+  }
+}
+function clearHomepageDailyQuizForm(){
+  document.getElementById('hdqDate').value=hdqToday();document.getElementById('hdqPublish').checked=false;
+  for(let i=1;i<=5;i++){['hdqQ'+i,'hdqA'+i,'hdqB'+i,'hdqC'+i,'hdqD'+i,'hdqExp'+i].forEach(id=>document.getElementById(id).value='');document.getElementById('hdqAns'+i).value='';}
+  document.getElementById('hdqMessage').textContent='नवीन 5 प्रश्न भरण्यासाठी फॉर्म तयार आहे.';
+}
+async function loadHomepageDailyQuizAdmin(){
+  const date=document.getElementById('hdqDate').value||hdqToday();const msg=document.getElementById('hdqMessage');msg.textContent='Quiz लोड होत आहे...';
+  try{const snap=await db.collection('homepageDailyQuiz').doc(date).get();clearHomepageDailyQuizForm();document.getElementById('hdqDate').value=date;
+    if(!snap.exists){msg.textContent='या तारखेसाठी Quiz नाही. नवीन प्रश्न भरू शकता.';return;}
+    const d=snap.data()||{};const qs=Array.isArray(d.questions)?d.questions:[];
+    qs.forEach((q,index)=>{const i=index+1;if(i>5)return;document.getElementById('hdqQ'+i).value=q.question||'';['A','B','C','D'].forEach(k=>document.getElementById('hdq'+k+i).value=(q.options||{})[k]||'');document.getElementById('hdqAns'+i).value=q.answer||'';document.getElementById('hdqExp'+i).value=q.explanation||'';});
+    document.getElementById('hdqPublish').checked=d.published===true;msg.textContent='या तारखेची Quiz फॉर्ममध्ये लोड झाली. बदल करून Save / Publish करा.';
+  }catch(e){msg.textContent='Load Error: '+e.message;}
+}
+async function saveHomepageDailyQuizAdmin(){
+  const msg=document.getElementById('hdqMessage');
+  try{
+    const date=document.getElementById('hdqDate').value;if(!date)throw new Error('Quiz तारीख निवडा.');
+    const questions=[];
+    for(let i=1;i<=5;i++){
+      const question=document.getElementById('hdqQ'+i).value.trim();const options={};['A','B','C','D'].forEach(k=>options[k]=document.getElementById('hdq'+k+i).value.trim());const answer=document.getElementById('hdqAns'+i).value;const explanation=document.getElementById('hdqExp'+i).value.trim();
+      if(!question||Object.values(options).some(v=>!v)||!answer)throw new Error('प्रश्न '+i+': प्रश्न, चारही पर्याय आणि योग्य उत्तर भरणे आवश्यक आहे.');
+      questions.push({question,options,answer,explanation,subject:['GK','GK','Marathi','Math','Reasoning'][i-1],questionNumber:i});
+    }
+    const published=document.getElementById('hdqPublish').checked;
+    await db.collection('homepageDailyQuiz').doc(date).set({date,questions,published,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser?auth.currentUser.uid:null},{merge:true});
+    msg.textContent=published?'यशस्वी! 5 प्रश्न Save होऊन Homepage वर Publish झाले.':'5 प्रश्न Draft म्हणून Save झाले. Homepage वर दाखवण्यासाठी Publish निवडा.';
+    loadHomepageDailyQuizAdminList();
+  }catch(e){msg.textContent='Save Error: '+e.message;}
+}
+async function loadHomepageDailyQuizAdminList(){
+  const box=document.getElementById('hdqAdminList');if(!box)return;box.textContent='Quiz यादी लोड होत आहे...';
+  try{const snap=await db.collection('homepageDailyQuiz').get();const docs=[];snap.forEach(doc=>docs.push({id:doc.id,d:doc.data()||{}}));docs.sort((a,b)=>b.id.localeCompare(a.id));box.innerHTML='';
+    if(!docs.length){box.textContent='अजून Daily Quiz तयार केलेली नाही.';return;}
+    docs.forEach(({id,d})=>{const item=document.createElement('div');item.className='item';const h=document.createElement('h3');h.textContent=id+' • '+((d.questions||[]).length)+' प्रश्न';const status=document.createElement('p');status.textContent=d.published?'स्थिती: Published':'स्थिती: Draft';const edit=document.createElement('button');edit.textContent='✏️ Edit / Load';edit.onclick=()=>{document.getElementById('hdqDate').value=id;loadHomepageDailyQuizAdmin();document.getElementById('homepageDailyQuiz').scrollIntoView({behavior:'smooth'});};const del=document.createElement('button');del.className='delete-btn';del.textContent='🗑️ Delete';del.onclick=async()=>{if(confirm(id+' ची Daily Quiz Delete करायची आहे का?')){try{await db.collection('homepageDailyQuiz').doc(id).delete();loadHomepageDailyQuizAdminList();}catch(e){alert('Delete Error: '+e.message);}}};item.append(h,status,edit,del);box.appendChild(item);});
+  }catch(e){box.textContent='Load Error: '+e.message;}
+}
+
 async function loadDailyCurrentAffairsAdmin(){
   const box=document.getElementById("dailyCurrentAffairsAdminList");if(!box)return;box.textContent="Daily Current Affairs लोड होत आहेत...";
   try{
@@ -1748,6 +1815,10 @@ auth.onAuthStateChanged(async function(user){
     loadExamStudyCenterPlansAdmin();
     loadHomepageAdsAdmin();
     loadWebsiteSettings();
+    renderHomepageDailyQuizEditor();
+    document.getElementById("hdqDate").value=hdqToday();
+    loadHomepageDailyQuizAdmin();
+    loadHomepageDailyQuizAdminList();
     document.getElementById("dcaDate").value=dcaAdminToday();
     loadDailyCurrentAffairsAdmin();
   }catch(error){
