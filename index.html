@@ -2060,7 +2060,8 @@ window.studentLogin = async function studentLogin() {
               if (savedPlanId) target.searchParams.set("pendingPlanId", savedPlanId);
             }
           }
-          localStorage.removeItem("prayagPendingStudyCenter");
+          // निवडलेल्या प्लॅनची माहिती Police page वर restore होईपर्यंत localStorage मध्ये ठेवा.
+          // Police page वर restorePendingPolicePlan() यशस्वी झाल्यावरच ती माहिती हटवली जाईल.
           window.location.replace(target.href);
           return;
         }
