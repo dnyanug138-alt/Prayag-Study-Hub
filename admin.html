@@ -1384,11 +1384,15 @@ async function saveExamStudyCenterPlan(){
   if(!planId){msg.textContent="Plan ID भरा.";return;}
   if(!price||price<1||!days||days<1){msg.textContent="योग्य Plan Value आणि Validity भरा.";return;}
   const data={studyCenterKey:centerKey,studyCenterName:studyCenterLabels[centerKey]||centerKey,examKey,examName:studyExamLabels[examKey]||examKey,planId,name,price,days,features,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  db.collection("examStudyCenterPlans").doc(examKey+"_"+planId).set(data,{merge:true})
-    .then(()=>{msg.textContent="Plan यशस्वीपणे Save / Update झाला.";loadExamStudyCenterPlansAdmin();refreshStudyCenterExamOptions();
-loadExamStudyCenterPlansAdmin();
-loadTestSeriesAdmin();})
-    .catch(error=>{msg.textContent="Save Error: "+error.message;});
+  // Study Center Admin list आणि public Study Center page दोन्हींसाठी एकाच ID ने Plan जतन करा.
+  // police-bharti.html premiumOffers मधून examKey == "police" असे Plans वाचते.
+  const planDocId=examKey+"_"+planId;
+  Promise.all([
+    db.collection("examStudyCenterPlans").doc(planDocId).set(data,{merge:true}),
+    db.collection("premiumOffers").doc(planDocId).set(data,{merge:true})
+  ])
+    .then(()=>{msg.textContent="Plan Save / Update झाला. तो संबंधित Study Center वर दिसण्यासाठी Active म्हणून जतन झाला.";loadExamStudyCenterPlansAdmin();refreshStudyCenterExamOptions();loadTestSeriesAdmin();})
+    .catch(error=>{msg.textContent="Save Error: "+error.message+". Firestore Rules मध्ये examStudyCenterPlans आणि premiumOffers साठी Admin write permission तपासा.";});
 }
 async function loadExamStudyCenterPlansAdmin(){
   const box=document.getElementById("examStudyCenterPlansAdminList");if(!box)return;box.textContent="Plans लोड होत आहेत...";
@@ -1407,7 +1411,7 @@ async function loadExamStudyCenterPlansAdmin(){
       const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{
         const center=examToStudyCenter[d.examKey]||d.studyCenterKey||"other_center";document.getElementById("studyCenterKey").value=center;refreshStudyCenterExamOptions(d.examKey);document.getElementById("studyCenterExam").value=d.examKey;document.getElementById("studyPlanName").value=d.name||d.planId||"";document.getElementById("studyPlanId").value=d.planId||"";document.getElementById("studyPlanPrice").value=d.price||"";document.getElementById("studyPlanDays").value=d.days||"";document.getElementById("studyPlanFeatures").value=(d.features||[]).join("\n");document.getElementById("examStudyCenterPlans").scrollIntoView({behavior:"smooth",block:"center"});
       };
-      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("examStudyCenterPlans").doc(id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadExamStudyCenterPlansAdmin();};
+      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{const patch={active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};try{await Promise.all([db.collection("examStudyCenterPlans").doc(id).update(patch),db.collection("premiumOffers").doc(id).set(patch,{merge:true})]);loadExamStudyCenterPlansAdmin();}catch(error){alert("Plan Status Update Error: "+error.message);}};
       item.append(title,features,edit,toggle);box.append(item);
     });
   }catch(error){box.textContent="Plans लोड Error: "+error.message;}
