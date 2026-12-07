@@ -791,7 +791,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
 <section id="homepageDailyQuizSection" style="max-width:1100px;margin:25px auto;padding:22px;background:#fff;border:1px solid #dbeafe;border-radius:16px;text-align:left;box-shadow:0 5px 18px rgba(15,39,71,.07);">
   <div style="text-align:center;margin-bottom:16px;">
     <div style="font-size:13px;font-weight:800;letter-spacing:.5px;color:#1769aa;">PRAYAG STUDY HUB • FREE DAILY PRACTICE</div>
-    <h2 style="color:#123b68;margin:7px 0;">📚 आजचे 5 सराव प्रश्न</h2>
+    <h2 style="color:#123b68;margin:7px 0;">📚 आजचे 10 सराव प्रश्न</h2>
     <p style="color:#64748b;margin:0;">दररोज नवीन प्रश्न • सर्व विद्यार्थ्यांसाठी मोफत</p>
   </div>
   <div id="homepageDailyQuizContent" aria-live="polite" style="max-width:850px;margin:auto;">आजची Quiz Loading...</div>
@@ -1545,7 +1545,7 @@ async function loadHomepageDailyQuiz(){
       box.innerHTML='<div style="padding:18px;text-align:center;background:#f8fafc;border-radius:12px;color:#52657d;">आजची Quiz लवकरच उपलब्ध होईल. कृपया पुन्हा भेट द्या!</div>';return;
     }
     const data=snap.data()||{}; const questions=Array.isArray(data.questions)?data.questions:[];
-    if(questions.length!==5){box.textContent='आजची Quiz सध्या उपलब्ध नाही.';return;}
+    if(questions.length!==10){box.textContent='आजची Quiz सध्या उपलब्ध नाही.';return;}
     homepageQuizData=questions; window.homepageQuizAnswers={};
     box.innerHTML='';
     questions.forEach((q,i)=>{
@@ -1568,7 +1568,7 @@ function submitHomepageDailyQuiz(){
   const answers=window.homepageQuizAnswers||{};let score=0;
   homepageQuizData.forEach((q,i)=>{if(answers[i]===q.answer)score++;});
   box.innerHTML='';
-  const heading=document.createElement('h3');heading.textContent='🎯 तुमचा निकाल: '+score+'/5 गुण';heading.style.cssText='color:#1769aa;text-align:center;';box.appendChild(heading);
+  const heading=document.createElement('h3');heading.textContent='🎯 तुमचा निकाल: '+score+'/'+homepageQuizData.length+' गुण';heading.style.cssText='color:#1769aa;text-align:center;';box.appendChild(heading);
   homepageQuizData.forEach((q,i)=>{
     const row=document.createElement('div');row.style.cssText='padding:11px;margin:8px 0;background:#f8fafc;border-radius:9px;';
     const p=document.createElement('p');p.style.margin='0 0 5px';p.textContent=(i+1)+'. '+(answers[i]===q.answer?'✅ योग्य उत्तर':'❌ चुकीचे / उत्तर दिले नाही');
