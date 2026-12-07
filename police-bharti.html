@@ -76,6 +76,11 @@ input,select,textarea,button{max-width:100%;font:inherit}
 </header>
 <main class="wrap">
   <nav class="nav" aria-label="मुख्य नेव्हिगेशन"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="bharti.html">📢 वर्तमान भरती</a><a href="result.html">🏆 निकाल</a></nav>
+  <section class="plans-panel" id="policePremiumPlansTop" style="border:2px solid #d6a23a;box-shadow:0 10px 28px #b7791f20">
+    <div class="plans-top"><div><h2>⭐ पोलीस भरती प्रीमियम प्लॅन</h2><p>तुमच्या तयारीला गती द्या — योग्य प्लॅन निवडा आणि सराव सुरू करा.</p></div><span class="live-pill">PREMIUM PLANS</span></div>
+    <div id="planStatus" class="status">पोलीस भरतीचे Plans लोड होत आहेत...</div>
+    <div id="policePlans" class="plan-grid"></div>
+  </section>
   <section class="intro">
     <h2>📚 महाराष्ट्र पोलीस भरतीची तयारी आता स्मार्ट पद्धतीने!</h2>
     <p>सराव करा, तुमची तयारी तपासा आणि योग्य टेस्ट सिरीज निवडून परीक्षेचा आत्मविश्वास वाढवा. या अभ्यास केंद्रात <strong>फक्त पोलीस भरतीचे प्लॅन्स</strong> दाखवले जातील.</p>
@@ -100,11 +105,6 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
     <div id="freeCbtBox" class="cbt-free-box"></div>
-  </section>
-  <section class="plans-panel">
-    <div class="plans-top"><div><h2>💳 तुमच्यासाठी पोलीस भरतीचे खास Plans</h2><p>तुमच्या तयारीनुसार योग्य प्लॅन निवडा. सर्व प्लॅन्स Admin Panel मधून लोड होतात.</p></div><span class="live-pill">LIVE PLANS</span></div>
-    <div id="planStatus" class="status">पोलीस भरतीचे Plans लोड होत आहेत...</div>
-    <div id="policePlans" class="plan-grid"></div>
   </section>
   <section id="purchaseBox" class="purchase">
     <h2>💳 निवडलेल्या Plan चे Payment</h2>
@@ -190,8 +190,8 @@ async function loadPoliceFreeDemoForStudents(){
 let selectedPlan=null;
 function makePlanCard(plan,isTrial){
   const card=document.createElement('article');
-  card.className='plan'+(isTrial?' featured':'')+(!isTrial && Number(plan.price)===399?' recommended':'');
-  const label=document.createElement('span');label.className='plan-label';label.textContent=isTrial?'STARTER • TRY PASS':(Number(plan.price)===399?'BEST VALUE':'POLICE BHARTI PLAN');
+  card.className='plan'+(isTrial?' featured':'')+(!isTrial && Number(plan.price)===99?' recommended':'');
+  const label=document.createElement('span');label.className='plan-label';label.textContent=isTrial?'STARTER • TRY PASS':(Number(plan.price)===99?'RECOMMENDED PLAN':'POLICE BHARTI PLAN');
   const h=document.createElement('h3');h.textContent=plan.name;
   const priceRow=document.createElement('div');priceRow.className='price-row';
   const price=document.createElement('div');price.className='price';price.textContent='₹'+plan.price;
