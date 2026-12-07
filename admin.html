@@ -37,10 +37,17 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#policeSyllabus">👮 Police Syllabus</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#homepageDailyQuiz">📚 Homepage Daily Quiz</a><a href="#dailyCurrentAffairs">📰 Daily Current Affairs</a><a href="#news">News</a>
+  <a href="#overview">Overview</a><a href="#websiteSettings">⚙️ Website Settings</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#homepageAds">📢 Homepage Ads</a><a href="#policeSyllabus">👮 Police Syllabus</a><a href="#policeFreeDemo">🎁 Police Free Demo</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#homepageDailyQuiz">📚 Homepage Daily Quiz</a><a href="#dailyCurrentAffairs">📰 Daily Current Affairs</a><a href="#news">News</a>
 </nav>
 
-<main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
+<main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section>
+<div class="card" id="studyCenterWorkspace" style="border:2px solid #1769aa;background:#f8fbff">
+  <div class="section-head"><div><h2>🏫 Study Center निवडा</h2><p class="small">निवडलेल्या केंद्रानुसार Materials, Test Series आणि Questions व्यवस्थापित होतील. विद्यार्थी, पेमेंट आणि वेबसाइटची Global Settings स्वतंत्र राहतील.</p></div><span class="section-tag">CENTER WORKSPACE</span></div>
+  <label for="activeStudyCenter">सध्या कोणत्या केंद्राचे काम करायचे आहे?</label>
+  <select id="activeStudyCenter" onchange="changeActiveStudyCenter()"><option value="police_center">👮 Police Study Center</option><option value="railway_center">🚆 Railway Study Center</option><option value="ssc_center">📘 SSC Study Center</option></select>
+  <p id="activeStudyCenterMessage" class="message">Police Study Center निवडले आहे.</p>
+</div>
+<div id="pageMessage" class="message page-message"></div>
 
 <div class="card" id="websiteSettings">
   <div class="section-head"><div><h2>⚙️ Website Settings / संपूर्ण वेबसाइट नियंत्रण</h2><p class="small">येथील सेटिंग्स Firebase मधील siteSettings/global मध्ये सेव्ह होतील. वेबसाइटच्या सर्व पेजेसना हा कॉन्फिग वापरता येईल.</p></div><span class="section-tag">GLOBAL CONTROL</span></div>
@@ -225,6 +232,30 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="action-row"><button type="button" onclick="savePoliceSyllabus()">💾 विषय Save / Update करा</button><button type="button" onclick="clearPoliceSyllabusForm()">↺ नवीन विषय</button><button type="button" onclick="loadPoliceSyllabusAdmin()">🔄 यादी Refresh करा</button></div>
   <p id="policeSyllabusMessage" class="message"></p>
   <div id="policeSyllabusAdminList">अभ्यासक्रमाची यादी येथे दिसेल.</div>
+</div>
+
+<div class="card" id="policeFreeDemo">
+  <div class="section-head"><div><h2>🎁 Police Free Demo Questions</h2><p class="small">चारही विषयांसाठी प्रत्येकी जास्तीत जास्त 5 मोफत Demo MCQ प्रश्न. हे Paid / इतर टेस्ट प्रश्नांपासून स्वतंत्र आहेत.</p></div><span class="section-tag">20 FREE DEMO</span></div>
+  <label>विषय निवडा</label>
+  <select id="policeDemoSubject">
+    <option value="अंकगणित">अंकगणित</option>
+    <option value="सामान्य ज्ञान व चालू घडामोडी">सामान्य ज्ञान व चालू घडामोडी</option>
+    <option value="बुद्धिमत्ता चाचणी">बुद्धिमत्ता चाचणी</option>
+    <option value="मराठी व्याकरण">मराठी व्याकरण</option>
+  </select>
+  <label>प्रश्न</label><textarea id="policeDemoQuestion" placeholder="प्रश्न येथे लिहा..."></textarea>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div><label>पर्याय A</label><input id="policeDemoOptionA" placeholder="पर्याय A"></div>
+    <div><label>पर्याय B</label><input id="policeDemoOptionB" placeholder="पर्याय B"></div>
+    <div><label>पर्याय C</label><input id="policeDemoOptionC" placeholder="पर्याय C"></div>
+    <div><label>पर्याय D</label><input id="policeDemoOptionD" placeholder="पर्याय D"></div>
+  </div>
+  <label>योग्य उत्तर</label><select id="policeDemoCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+  <label>उत्तराचे स्पष्टीकरण</label><textarea id="policeDemoExplanation" placeholder="योग्य उत्तर का बरोबर आहे ते लिहा..."></textarea>
+  <label><input type="checkbox" id="policeDemoActive" checked style="width:auto"> विद्यार्थ्यांना दाखवा (Publish)</label>
+  <div class="action-row"><button type="button" onclick="savePoliceDemoQuestion()">💾 प्रश्न Save / Update करा</button><button type="button" onclick="clearPoliceDemoForm()">↺ नवीन प्रश्न</button><button type="button" onclick="loadPoliceDemoAdmin()">🔄 प्रश्न Refresh करा</button></div>
+  <p id="policeDemoMessage" class="message"></p>
+  <div id="policeDemoAdminList">Demo प्रश्न येथे दिसतील.</div>
 </div>
 
 <div class="card" id="materials">
@@ -554,6 +585,37 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Center workspace: old records are classified from their exam name; new records store studyCenterKey.
+const ACTIVE_CENTER_STORAGE_KEY = "prayagAdminActiveStudyCenter";
+function activeStudyCenterKey(){return document.getElementById("activeStudyCenter")?.value || "police_center";}
+function studyCenterForExamName(exam){
+  const x=String(exam||"").toLowerCase();
+  if(x.includes("police")) return "police_center";
+  if(x.includes("railway") || x.includes("rrb") || x.includes("rpf")) return "railway_center";
+  if(x.startsWith("ssc") || x.includes("ssc ")) return "ssc_center";
+  return "other_center";
+}
+function recordBelongsToActiveCenter(data){
+  const stored=data?.studyCenterKey;
+  return stored ? stored===activeStudyCenterKey() : studyCenterForExamName(data?.exam)===activeStudyCenterKey();
+}
+function changeActiveStudyCenter(){
+  const key=activeStudyCenterKey();
+  try{localStorage.setItem(ACTIVE_CENTER_STORAGE_KEY,key);}catch(e){}
+  const labels={police_center:"Police Study Center",railway_center:"Railway Study Center",ssc_center:"SSC Study Center"};
+  const msg=document.getElementById("activeStudyCenterMessage");if(msg)msg.textContent=labels[key]+" निवडले आहे. आता या केंद्राचे Materials, Test Series, Plans आणि Questions दिसतील.";
+  ["policeSyllabus","policeFreeDemo"].forEach(id=>{const section=document.getElementById(id);if(section)section.style.display=key==="police_center"?"":"none";});
+  document.querySelectorAll('.topnav a[href="#policeSyllabus"],.topnav a[href="#policeFreeDemo"]').forEach(a=>{a.style.display=key==="police_center"?"":"none";});
+  const selectIds=["materialExam","seriesExam","seriesListExamFilter","bulkExam","mcqExam","mcqFilterExam"];
+  selectIds.forEach(id=>{const sel=document.getElementById(id);if(!sel)return;Array.from(sel.options).forEach(o=>{if(!o.value)return;const c=studyCenterForExamName(o.value);o.hidden=(c!=="other_center" && c!==key);});if(sel.selectedOptions.length && sel.selectedOptions[0].hidden){const first=Array.from(sel.options).find(o=>o.value&&!o.hidden);if(first)sel.value=first.value;else sel.value="";}});
+  const planCenter=document.getElementById("studyCenterKey");
+  if(planCenter){planCenter.value=key;if(typeof refreshStudyCenterExamOptions==="function")refreshStudyCenterExamOptions();}
+  if(typeof loadStudyMaterials==="function")loadStudyMaterials();
+  if(typeof loadTestSeriesAdmin==="function")loadTestSeriesAdmin();
+  if(typeof loadExamStudyCenterPlansAdmin==="function")loadExamStudyCenterPlansAdmin();
+  const mcqList=document.getElementById("mcqQuestionList");if(mcqList)mcqList.textContent="केंद्र बदलले आहे. प्रश्न पाहण्यासाठी या केंद्राची परीक्षा निवडा.";
+}
+
 async function loadPaymentRequests(){
   const box=document.getElementById("paymentRequestsAdmin");
   if(!box) return;
@@ -648,7 +710,9 @@ async function addStudyMaterial(){
   try{
     const parsed=new URL(url);
     if(!["http:","https:"].includes(parsed.protocol)){throw new Error("फक्त सुरक्षित http/https लिंक वापरा.");}
-    await db.collection("studyMaterials").add({exam,type,title,url,access,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    const studyCenterKey=activeStudyCenterKey();
+    if(studyCenterForExamName(exam)!==studyCenterKey){msg.textContent="निवडलेल्या Study Center मधील परीक्षा निवडा.";return;}
+    await db.collection("studyMaterials").add({studyCenterKey,exam,type,title,url,access,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     msg.textContent=access==="free"?"सर्व विद्यार्थ्यांसाठी मोफत साहित्य Save झाले.":"Paid Plan साहित्य Save झाले.";
     document.getElementById("materialTitle").value="";
     document.getElementById("materialUrl").value="";
@@ -658,7 +722,7 @@ async function addStudyMaterial(){
 
 async function loadStudyMaterials(){
   const box=document.getElementById("studyMaterialAdminList");if(!box)return;box.textContent="साहित्य लोड होत आहे...";
-  try{const snap=await db.collection("studyMaterials").orderBy("createdAt","desc").get();box.innerHTML="";if(snap.empty){box.textContent="अजून साहित्य जोडलेले नाही.";return;}snap.forEach(doc=>{const d=doc.data();const item=document.createElement("div");item.className="item";const typeLabel={notes:"PDF Notes",study:"Study Material",papers:"Old Question Paper"}[d.type]||d.type||"Material";const label=document.createElement("p");label.textContent=(d.exam||"")+" • "+typeLabel+" • "+(d.title||"")+" • "+(d.access==="paid"?"Paid Plan":"सर्वांसाठी मोफत");const open=document.createElement("a");open.href=d.url||"#";open.target="_blank";open.rel="noopener noreferrer";open.textContent="PDF उघडा";open.style.display="inline-block";open.style.marginRight="12px";const del=document.createElement("button");del.textContent="Delete";del.className="delete-btn";del.onclick=async()=>{if(confirm("हे साहित्य Delete करायचे?")){await db.collection("studyMaterials").doc(doc.id).delete();loadStudyMaterials();}};item.append(label,open,del);box.append(item);});}
+  try{const snap=await db.collection("studyMaterials").orderBy("createdAt","desc").get();box.innerHTML="";const visibleDocs=[];snap.forEach(doc=>{const d=doc.data();if(recordBelongsToActiveCenter(d))visibleDocs.push({doc,d});});if(!visibleDocs.length){box.textContent="या Study Center साठी अजून साहित्य जोडलेले नाही.";return;}visibleDocs.forEach(({doc,d})=>{const item=document.createElement("div");item.className="item";const typeLabel={notes:"PDF Notes",study:"Study Material",papers:"Old Question Paper"}[d.type]||d.type||"Material";const label=document.createElement("p");label.textContent=(d.exam||"")+" • "+typeLabel+" • "+(d.title||"")+" • "+(d.access==="paid"?"Paid Plan":"सर्वांसाठी मोफत");const open=document.createElement("a");open.href=d.url||"#";open.target="_blank";open.rel="noopener noreferrer";open.textContent="PDF उघडा";open.style.display="inline-block";open.style.marginRight="12px";const del=document.createElement("button");del.textContent="Delete";del.className="delete-btn";del.onclick=async()=>{if(confirm("हे साहित्य Delete करायचे?")){await db.collection("studyMaterials").doc(doc.id).delete();loadStudyMaterials();}};item.append(label,open,del);box.append(item);});}
   catch(error){box.textContent="Load Error: "+error.message;}
 }
 
@@ -702,6 +766,58 @@ async function loadPoliceSyllabusAdmin(){
       item.append(h,p,list,edit,del);box.append(item);
     });
   }catch(e){box.textContent="Load Error: "+(e.message||e)+". Firestore Rules मध्ये policeSyllabus read permission तपासा.";}
+}
+
+let editingPoliceDemoId = null;
+const policeDemoSubjects = ["अंकगणित","सामान्य ज्ञान व चालू घडामोडी","बुद्धिमत्ता चाचणी","मराठी व्याकरण"];
+function clearPoliceDemoForm(){
+  editingPoliceDemoId=null;
+  ["policeDemoQuestion","policeDemoOptionA","policeDemoOptionB","policeDemoOptionC","policeDemoOptionD","policeDemoExplanation"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("policeDemoCorrect").value="A";
+  document.getElementById("policeDemoActive").checked=true;
+  document.getElementById("policeDemoMessage").textContent="नवीन Demo प्रश्नासाठी फॉर्म तयार आहे.";
+}
+async function savePoliceDemoQuestion(){
+  const subject=document.getElementById("policeDemoSubject").value;
+  const question=document.getElementById("policeDemoQuestion").value.trim();
+  const options={A:document.getElementById("policeDemoOptionA").value.trim(),B:document.getElementById("policeDemoOptionB").value.trim(),C:document.getElementById("policeDemoOptionC").value.trim(),D:document.getElementById("policeDemoOptionD").value.trim()};
+  const correctAnswer=document.getElementById("policeDemoCorrect").value;
+  const explanation=document.getElementById("policeDemoExplanation").value.trim();
+  const active=document.getElementById("policeDemoActive").checked;
+  const msg=document.getElementById("policeDemoMessage");
+  if(!question||Object.values(options).some(v=>!v)||!explanation){msg.textContent="प्रश्न, चारही पर्याय आणि स्पष्टीकरण भरा.";return;}
+  try{
+    if(!editingPoliceDemoId){
+      const countSnap=await db.collection("policeFreeDemoQuestions").where("examKey","==","police").where("subject","==",subject).get();
+      if(countSnap.size>=5){msg.textContent="या विषयाचे 5 Demo प्रश्न आधीच आहेत. नवीन प्रश्न जोडण्यापूर्वी एखादा प्रश्न Edit किंवा Delete करा.";return;}
+    }
+    const data={examKey:"police",examName:"पोलीस भरती",subject,question,options,correctAnswer,explanation,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(editingPoliceDemoId){await db.collection("policeFreeDemoQuestions").doc(editingPoliceDemoId).set(data,{merge:true});msg.textContent="Demo प्रश्न Update झाला.";}
+    else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("policeFreeDemoQuestions").add(data);msg.textContent="Demo प्रश्न Save झाला.";}
+    clearPoliceDemoForm();loadPoliceDemoAdmin();
+  }catch(e){msg.textContent="Save Error: "+(e.message||e)+". Firestore Rules मध्ये policeFreeDemoQuestions साठी Admin write permission तपासा.";}
+}
+async function loadPoliceDemoAdmin(){
+  const box=document.getElementById("policeDemoAdminList");if(!box)return;box.textContent="Demo प्रश्न लोड होत आहेत...";
+  try{
+    const snap=await db.collection("policeFreeDemoQuestions").where("examKey","==","police").get();
+    const docs=[];snap.forEach(doc=>docs.push({id:doc.id,...doc.data()}));
+    docs.sort((x,y)=>policeDemoSubjects.indexOf(x.subject)-policeDemoSubjects.indexOf(y.subject));
+    box.innerHTML="";
+    const counts={};policeDemoSubjects.forEach(s=>counts[s]=docs.filter(d=>d.subject===s).length);
+    const summary=document.createElement("p");summary.className="admin-note";summary.textContent=policeDemoSubjects.map(s=>s+": "+counts[s]+"/5").join("  •  ");box.appendChild(summary);
+    if(!docs.length){const empty=document.createElement("p");empty.textContent="अजून Demo प्रश्न जोडलेले नाहीत.";box.appendChild(empty);return;}
+    docs.forEach((d,i)=>{
+      const item=document.createElement("div");item.className="item";
+      const h=document.createElement("h3");h.textContent=d.subject+" • प्रश्न "+(i+1);
+      const q=document.createElement("p");q.textContent=d.question||"";
+      const opts=document.createElement("p");opts.textContent=["A","B","C","D"].map(k=>k+". "+((d.options||{})[k]||"")).join("  |  ");
+      const state=document.createElement("p");state.textContent="योग्य उत्तर: "+(d.correctAnswer||"")+" • "+(d.active===false?"Hidden":"Published");
+      const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{editingPoliceDemoId=d.id;document.getElementById("policeDemoSubject").value=d.subject;document.getElementById("policeDemoQuestion").value=d.question||"";["A","B","C","D"].forEach(k=>document.getElementById("policeDemoOption"+k).value=(d.options||{})[k]||"");document.getElementById("policeDemoCorrect").value=d.correctAnswer||"A";document.getElementById("policeDemoExplanation").value=d.explanation||"";document.getElementById("policeDemoActive").checked=d.active!==false;document.getElementById("policeDemoMessage").textContent="प्रश्न Edit करत आहात.";document.getElementById("policeFreeDemo").scrollIntoView({behavior:"smooth"});};
+      const del=document.createElement("button");del.className="delete-btn";del.textContent="Delete";del.onclick=async()=>{if(confirm("हा Demo प्रश्न Delete करायचा?")){try{await db.collection("policeFreeDemoQuestions").doc(d.id).delete();loadPoliceDemoAdmin();}catch(e){alert("Delete Error: "+e.message);}}};
+      item.append(h,q,opts,state,edit,del);box.appendChild(item);
+    });
+  }catch(e){box.textContent="Load Error: "+(e.message||e)+". Firestore Rules मध्ये policeFreeDemoQuestions read permission तपासा.";}
 }
 
 let editingMCQId = null;
@@ -845,7 +961,9 @@ async function saveTestSeriesConfig(){
   if(type==='paid' && !planId){msg.innerText="Paid Test साठी Active Plan निवडा.";return;}
   if(testMode==="sectional" && (!subject || questionCount!==40 || number>10)){msg.innerText="Sectional Test साठी विषय निवडा, Test Number 1 ते 10 आणि प्रश्नसंख्या 40 ठेवा.";return;}
   if(testMode==="sectional" && type!=="paid"){msg.innerText="Sectional Test सध्या Paid Plan साठीच तयार करा.";return;}
-  const data={exam,testType:type,testMode,subject:subject||null,planId:planId||null,testNumber:number,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const studyCenterKey=activeStudyCenterKey();
+  if(studyCenterForExamName(exam)!==studyCenterKey){msg.innerText="निवडलेल्या Study Center मधील परीक्षा निवडा.";return;}
+  const data={studyCenterKey,exam,testType:type,testMode,subject:subject||null,planId:planId||null,testNumber:number,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
     const base=editingSeriesId || `${exam.replace(/\W/g,'_')}_${type}_${planId||'none'}_${number}${testMode==='sectional'?'_sectional_'+subject:''}`;
     await db.collection("testSeries").doc(base).set(data,{merge:true});
@@ -862,7 +980,7 @@ async function loadTestSeriesAdmin(){
   try{
     const snap=await db.collection("testSeries").get();
     const rows=[];
-    snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    snap.forEach(d=>{const row={id:d.id,...d.data()};if(recordBelongsToActiveCenter(row))rows.push(row);});
     const filter=document.getElementById("seriesListExamFilter");
     const previous=filter ? filter.value : "";
     const exams=[...new Set(rows.map(x=>String(x.exam||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1046,7 +1164,7 @@ async function saveBulkQuestions(){
     if(!confirm(`${bulkPreviewData.length} प्रश्न ${exam} • ${type} • ${testMode==='sectional'?'Sectional / '+subject:'Full Mock'}${planId?" • "+planId:""} • Test ${testNumber} मध्ये Save करायचे? याच Test Mode + Subject मधील जुने प्रश्न Replace होतील.`))return;
     const batch=db.batch();
     oldDocs.forEach(d=>batch.delete(d.ref));
-    bulkPreviewData.forEach((q,index)=>{const ref=db.collection("mcqQuestions").doc();batch.set(ref,{exam,testType:type,category:type,testMode,subject:subject||null,planId:planId||null,testNumber,questionNumber:index+1,question:q.question,explanation:q.explanation,options:{A:q.A,B:q.B,C:q.C,D:q.D},answer:q.answer,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
+    bulkPreviewData.forEach((q,index)=>{const ref=db.collection("mcqQuestions").doc();batch.set(ref,{studyCenterKey:activeStudyCenterKey(),exam,testType:type,category:type,testMode,subject:subject||null,planId:planId||null,testNumber,questionNumber:index+1,question:q.question,explanation:q.explanation,options:{A:q.A,B:q.B,C:q.C,D:q.D},answer:q.answer,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
     await batch.commit();msg.innerText=`🎉 ${bulkPreviewData.length} प्रश्न ${exam} ${type} ${testMode==='sectional'?'Sectional / '+subject:'Full Mock'}${planId?" / "+planId:""} Test ${testNumber} मध्ये Save झाले. याच गटातील जुने प्रश्न Replace झाले.`;bulkPreviewData=[];await loadMCQQuestions();
   }catch(e){msg.innerText="❌ Bulk Save Error: "+e.message;}
 }
@@ -1065,6 +1183,7 @@ async function addMCQ(){
   const msg = document.getElementById("mcqMessage");
 
   if(!question || !A || !B || !C || !D){ msg.innerText = "कृपया प्रश्न आणि चारही पर्याय भरा."; return; }
+  if(studyCenterForExamName(exam)!==activeStudyCenterKey()){msg.innerText="निवडलेल्या Study Center मधील परीक्षा निवडा.";return;}
   if(!Number.isInteger(testNumber) || testNumber < 1 || testNumber > 50){ msg.innerText = "Test Number 1 ते 50 निवडा."; return; }
   if(testType === "free" && testNumber > 5){msg.innerText="Free Test फक्त 1 ते 5 आहेत. Test 6 पासून Paid निवडा.";return;}
   if(testType === "trial" && (exam!=="Police Bharti" || testNumber>5)){msg.innerText="₹1 Try Test फक्त Police Bharti Test 1 ते 5 साठी आहे.";return;}
@@ -1092,7 +1211,7 @@ async function addMCQ(){
       : Math.max(maxNumber, sameTest.length)+1;
 
     const data = {
-      exam, testType, category:testType, planId:planId||null, testNumber, questionNumber,
+      studyCenterKey:activeStudyCenterKey(), exam, testType, category:testType, planId:planId||null, testNumber, questionNumber,
       question, explanation, options:{A,B,C,D}, answer,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -1142,7 +1261,7 @@ async function loadMCQQuestions(){
       const d=doc.data();
       const savedType=String(d.testType || d.category || "free").toLowerCase();
       const savedMode=d.testMode||"full_mock";
-      if(d.exam===exam && savedType===type && savedMode===testMode && (testMode!=="sectional" || !subject || (d.subject||"")===subject) && Number(d.testNumber)===testNumber && (type!=="paid" || (d.planId||"")===planId)) questions.push({id:doc.id,...d});
+      if(recordBelongsToActiveCenter(d) && d.exam===exam && savedType===type && savedMode===testMode && (testMode!=="sectional" || !subject || (d.subject||"")===subject) && Number(d.testNumber)===testNumber && (type!=="paid" || (d.planId||"")===planId)) questions.push({id:doc.id,...d});
     });
     questions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
     list.innerHTML = "";
@@ -1258,6 +1377,7 @@ async function saveExamStudyCenterPlan(){
   const features=document.getElementById("studyPlanFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean);
   const msg=document.getElementById("studyPlanMessage");
   if(!centerKey||!examKey){msg.textContent="Study Center आणि Exam निवडा.";return;}
+  if(centerKey!==activeStudyCenterKey()){msg.textContent="कृपया वर निवडलेल्या Study Center मध्येच Plan तयार करा.";return;}
   if(!name){msg.textContent="Plan Name भरा.";return;}
   if(!planId){msg.textContent="Plan ID भरा.";return;}
   if(!price||price<1||!days||days<1){msg.textContent="योग्य Plan Value आणि Validity भरा.";return;}
@@ -1273,7 +1393,8 @@ async function loadExamStudyCenterPlansAdmin(){
   try{
     const snap=await db.collection("examStudyCenterPlans").get();box.innerHTML="";
     if(snap.empty){box.textContent="अजून कोणताही Study Center Plan तयार केलेला नाही.";return;}
-    const docs=[];snap.forEach(doc=>docs.push({id:doc.id,d:doc.data()||{}}));
+    const docs=[];snap.forEach(doc=>{const d=doc.data()||{};const center=d.studyCenterKey||examToStudyCenter[d.examKey]||"other_center";if(center===activeStudyCenterKey())docs.push({id:doc.id,d});});
+    if(!docs.length){box.textContent="या Study Center साठी अजून Plan तयार केलेला नाही.";return;}
     docs.sort((a,b)=>String(a.d.studyCenterName||a.d.examName||a.d.examKey||"").localeCompare(String(b.d.studyCenterName||b.d.examName||b.d.examKey||"")));
     docs.forEach(({id,d})=>{
       const item=document.createElement("div");item.className="item";
@@ -1864,6 +1985,9 @@ auth.onAuthStateChanged(async function(user){
       return;
     }
     document.body.style.display = "";
+    const centerSelect=document.getElementById("activeStudyCenter");
+    try{const savedCenter=localStorage.getItem(ACTIVE_CENTER_STORAGE_KEY);if(savedCenter && ["police_center","railway_center","ssc_center"].includes(savedCenter))centerSelect.value=savedCenter;}catch(e){}
+    changeActiveStudyCenter();
     loadStudents();
     loadNews();
     initMCQQuestionFilters();
@@ -1875,6 +1999,8 @@ auth.onAuthStateChanged(async function(user){
     loadStudyMaterials();
     loadExamStudyCenterPlansAdmin();
     loadHomepageAdsAdmin();
+    loadPoliceSyllabusAdmin();
+    loadPoliceDemoAdmin();
     loadWebsiteSettings();
     renderHomepageDailyQuizEditor();
     document.getElementById("hdqDate").value=hdqToday();
