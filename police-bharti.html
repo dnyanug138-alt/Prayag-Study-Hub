@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>पोलीस भरती अभ्यास केंद्र | Prayag Study Hub</title>
-<meta name="description" content="Prayag Study Hub पोलीस भरती अभ्यास केंद्र: पोलीस भरतीचे Active Plans, ₹1 Try Test, टेस्ट सिरीजची माहिती आणि ऑनलाइन सराव.">
+<meta name="description" content="Prayag Study Hub पोलीस भरती अभ्यास केंद्र: पोलीस भरतीचे Active Plans, 10 मोफत टेस्ट सिरीज, टेस्ट सिरीजची माहिती आणि ऑनलाइन सराव.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#123d70">
 <link rel="canonical" href="https://dnyanug138-alt.github.io/Prayag-Study-Hub/police-bharti.html">
@@ -88,8 +88,14 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <div id="policeSyllabusStudentList" class="info-grid"></div>
     <p class="small" style="margin-top:12px">टीप: येथे दाखवलेले उपघटक अभ्यासासाठी मार्गदर्शक स्वरूपात आहेत. अधिकृत जाहिरात / भरती नियमांतील बदल अंतिम मानावेत.</p>
   </section>
+  <section id="policeFreeDemoSection" class="info">
+    <h2>🎁 प्रत्येक विषयाचे 5 मोफत Demo प्रश्न</h2>
+    <p>चारही विषयांतील नमुना प्रश्न सोडवा. उत्तर आणि स्पष्टीकरण पाहण्यासाठी “उत्तर तपासा” निवडा.</p>
+    <div id="policeFreeDemoStatus" class="status">मोफत प्रश्न लोड होत आहेत...</div>
+    <div id="policeFreeDemoStudentList" class="info-grid"></div>
+  </section>
   <section id="free-tests" class="free-series-panel">
-    <h2>🎁 पोलीस भरती – 30 मोफत टेस्ट सिरीज</h2>
+    <h2>🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</h2>
     <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
     <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
@@ -116,7 +122,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
   </section>
   <section class="info">
     <h2>🎯 या अभ्यास केंद्रात तुम्हाला काय मिळेल?</h2>
-    <div class="info-grid"><div class="info-tile"><strong>🔥 ₹1 Try Pass</strong><span>10 दिवसांसाठी 5 Try Tests</span></div><div class="info-tile"><strong>🎁 30 Free Tests</strong><span>टेस्ट 1 ते 30 कायम मोफत</span></div><div class="info-tile"><strong>📊 सविस्तर विश्लेषण</strong><span>प्रश्नानुसार कामगिरी समजून घ्या</span></div><div class="info-tile"><strong>📘 PDF Notes</strong><span>उपलब्ध प्लॅननुसार अभ्यास साहित्य</span></div></div>
+    <div class="info-grid"><div class="info-tile"><strong>🎁 10 Free Tests</strong><span>टेस्ट 1 ते 10 कायम मोफत</span></div><div class="info-tile"><strong>📊 सविस्तर विश्लेषण</strong><span>प्रश्नानुसार कामगिरी समजून घ्या</span></div><div class="info-tile"><strong>📘 PDF Notes</strong><span>उपलब्ध प्लॅननुसार अभ्यास साहित्य</span></div></div>
     <p class="small" style="margin-top:13px">टीप: टेस्टची प्रत्यक्ष उपलब्धता आणि प्रवेश Admin Panel मध्ये तयार केलेल्या व मंजूर केलेल्या टेस्ट/प्लॅननुसार असेल.</p>
   </section>
 </main>
@@ -149,6 +155,38 @@ async function loadPoliceSyllabusForStudents(){
   }catch(e){status.textContent='अभ्यासक्रम लोड करता आला नाही. कृपया नंतर पुन्हा प्रयत्न करा.';console.warn('Police syllabus load:',e);}
 }
 
+async function loadPoliceFreeDemoForStudents(){
+  const box=document.getElementById('policeFreeDemoStudentList');
+  const status=document.getElementById('policeFreeDemoStatus');if(!box||!status)return;
+  const order=['अंकगणित','सामान्य ज्ञान व चालू घडामोडी','बुद्धिमत्ता चाचणी','मराठी व्याकरण'];
+  try{
+    const snap=await db.collection('policeFreeDemoQuestions').where('examKey','==','police').get();
+    const rows=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
+    rows.sort((a,b)=>order.indexOf(a.subject)-order.indexOf(b.subject));
+    box.innerHTML='';
+    if(!rows.length){status.textContent='मोफत Demo प्रश्न लवकरच उपलब्ध होतील.';return;}
+    order.forEach(subject=>{
+      const subjectRows=rows.filter(q=>q.subject===subject).slice(0,5);if(!subjectRows.length)return;
+      const card=document.createElement('article');card.className='info-tile';
+      const heading=document.createElement('strong');heading.textContent=subject+' • '+subjectRows.length+'/5 प्रश्न';card.appendChild(heading);
+      subjectRows.forEach((q,index)=>{
+        const wrap=document.createElement('div');wrap.style.cssText='border-top:1px solid #dbe3ef;margin-top:12px;padding-top:12px';
+        const question=document.createElement('p');question.style.fontWeight='700';question.textContent=(index+1)+'. '+(q.question||'');wrap.appendChild(question);
+        const options=q.options||{};
+        ['A','B','C','D'].forEach(k=>{const line=document.createElement('p');line.style.margin='5px 0';line.textContent=k+'. '+(options[k]||'');wrap.appendChild(line);});
+        const reveal=document.createElement('button');reveal.type='button';reveal.textContent='उत्तर तपासा';reveal.style.cssText='margin-top:8px;padding:8px 12px;border:0;border-radius:8px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer';
+        const answer=document.createElement('div');answer.hidden=true;answer.style.cssText='margin-top:8px;padding:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px';
+        const correct=document.createElement('p');correct.style.fontWeight='800';correct.textContent='योग्य उत्तर: '+(q.correctAnswer||'');
+        const explain=document.createElement('p');explain.textContent=q.explanation||'';answer.append(correct,explain);
+        reveal.addEventListener('click',()=>{answer.hidden=!answer.hidden;reveal.textContent=answer.hidden?'उत्तर तपासा':'उत्तर लपवा';});
+        wrap.append(reveal,answer);card.appendChild(wrap);
+      });
+      box.appendChild(card);
+    });
+    status.textContent='मोफत Demo प्रश्न उपलब्ध आहेत. प्रत्येक विषयात जास्तीत जास्त 5 प्रश्न दाखवले जातात.';
+  }catch(e){status.textContent='Demo प्रश्न लोड करता आले नाहीत. कृपया नंतर पुन्हा प्रयत्न करा.';console.warn('Police free demo load:',e);}
+}
+
 let selectedPlan=null;
 function makePlanCard(plan,isTrial){
   const card=document.createElement('article');
@@ -172,20 +210,10 @@ async function loadPolicePlans(){
     const snap=await db.collection('premiumOffers').where('examKey','==','police').get();const plans=[];
     snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({id:doc.id,planId:d.planId||'',name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[]})});
     plans.sort((a,b)=>a.price-b.price);
-    // Admin मधील ₹1 / 10 दिवस Basic plan हाच 5 Try Tests चा Pass म्हणून दाखवा.
-    const trialIndex=plans.findIndex(p=>p.price===1 && p.days===10);
-    let trialPlan;
-    if(trialIndex>=0){
-      trialPlan=plans.splice(trialIndex,1)[0];
-      trialPlan.name='🔥 Basic • 5 Try Tests';
-      trialPlan.requestType='police_try_test';
-      trialPlan.features=['पोलीस भरतीच्या 5 CBT Try Tests','10 दिवसांची वैधता','प्रवेशासाठी Admin Payment Approval आवश्यक'];
-    }else{
-      trialPlan={id:'police_try_test_1',name:'🔥 Basic • 5 Try Tests',price:1,days:10,features:['पोलीस भरतीच्या 5 CBT Try Tests','10 दिवसांची वैधता','Payment Admin ने मंजूर केल्यानंतर प्रवेश सुरू होईल'],requestType:'police_try_test'};
-    }
-    list.appendChild(makePlanCard(trialPlan,true));
-    plans.forEach(p=>list.appendChild(makePlanCard(p,false)));
-    status.textContent='पोलीस भरतीचे '+(plans.length+1)+' Active Plans उपलब्ध आहेत. ₹1 Basic Plan मध्ये 10 दिवसांसाठी 5 Try Tests समाविष्ट आहेत.';
+    // ₹1 Try Pass बंद आहे. जुना ₹1 Plan विद्यार्थ्यांना दाखवला जाणार नाही.
+    const visiblePlans=plans.filter(p=>p.price>1);
+    visiblePlans.forEach(p=>list.appendChild(makePlanCard(p,false)));
+    status.textContent='पोलीस भरतीचे '+visiblePlans.length+' Active Plans उपलब्ध आहेत.';
   }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
 }
 function choosePlan(plan){
@@ -258,7 +286,7 @@ async function sendPolicePaymentRequest(){
   catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}
 }
 
-// 30 कायमस्वरूपी Free Tests. प्रश्न Admin Panel मधील mcqQuestions collection मधून घेतले जातात.
+// 10 कायमस्वरूपी Free Tests. प्रश्न Admin Panel मधील mcqQuestions collection मधून घेतले जातात.
 let freeCbtState = null;
 let freeCbtTimer = null;
 function goToStudentLoginForFreeTest(){
@@ -269,7 +297,7 @@ function goToStudentLoginForFreeTest(){
 }
 function buildFreeTestCards(){
   const grid=document.getElementById('freeTestSeriesGrid'); if(!grid)return; grid.innerHTML='';
-  for(let n=1;n<=30;n++){
+  for(let n=1;n<=10;n++){
     const card=document.createElement('article');card.className='free-test-card';
     const h=document.createElement('h3');h.textContent='मोफत टेस्ट '+n;
     const p=document.createElement('p');p.textContent='100 प्रश्न • 90 मिनिटे • मोफत';
@@ -279,7 +307,7 @@ function buildFreeTestCards(){
 }
 async function startPoliceFreeTest(testNumber){
   testNumber=Number(testNumber);
-  if(!(testNumber>=1 && testNumber<=30)) return;
+  if(!(testNumber>=1 && testNumber<=10)) return;
 
   const user=auth.currentUser;
 
@@ -377,7 +405,7 @@ async function submitPoliceFreeCBT(autoSubmit){
   const s=freeCbtState;if(!s||s.submitted)return;s.submitted=true;if(freeCbtTimer)clearInterval(freeCbtTimer);
   let score=0; s.questions.forEach((q,i)=>{const answer=String(q.answer??q.correctAnswer??'').trim().toUpperCase();const chosen=String(s.answers[i]||'').trim().toUpperCase();if(answer && (answer===chosen || answer===String((q.options||{})[chosen]||'').trim().toUpperCase()))score++;});
   const total=s.questions.length,box=document.getElementById('freeCbtBox');
-  box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><button class="primary" type="button" onclick="document.getElementById(\'freeCbtBox\').style.display=\'none\';document.getElementById(\'free-tests\').scrollIntoView({behavior:\'smooth\'});">30 टेस्टच्या यादीत परत जा</button>';
+  box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><button class="primary" type="button" onclick="document.getElementById(\'freeCbtBox\').style.display=\'none\';document.getElementById(\'free-tests\').scrollIntoView({behavior:\'smooth\'});">10 टेस्टच्या यादीत परत जा</button>';
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Police Bharti',examKey:'police',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
@@ -385,18 +413,18 @@ buildFreeTestCards();
 let policeFreeAutoStartHandled=false;
 function getPendingPoliceFreeTest(){
   let n=Number(new URLSearchParams(window.location.search).get('freeTest'));
-  if(!(n>=1&&n<=30)){
+  if(!(n>=1&&n<=10)){
     try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}
   }
-  if(!(n>=1&&n<=30)){
+  if(!(n>=1&&n<=10)){
     try{n=Number(sessionStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}
   }
-  return (n>=1&&n<=30)?n:0;
+  return (n>=1&&n<=10)?n:0;
 }
 function autoStartPendingPoliceFreeTest(){
   if(policeFreeAutoStartHandled || !auth.currentUser) return;
   const n=getPendingPoliceFreeTest();
-  if(!(n>=1&&n<=30)) return;
+  if(!(n>=1&&n<=10)) return;
   policeFreeAutoStartHandled=true;
   try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
   try{sessionStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
@@ -429,6 +457,7 @@ auth.onAuthStateChanged(async user=>{
 window.addEventListener('load',()=>setTimeout(autoStartPendingPoliceFreeTest,1000));
 loadPolicePlans();
 loadPoliceSyllabusForStudents();
+loadPoliceFreeDemoForStudents();
 </script>
 </body>
 </html>
