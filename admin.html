@@ -261,6 +261,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
 <div class="card" id="materials">
   <div class="section-head"><div><h2>📚 Study Material / Old Question Papers</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
   <p class="small">Current Affairs साठी News Management मध्ये “चालू घडामोडी” निवडून बातमी Publish करा.</p>
+  <p class="small" id="materialActiveCenterLabel"><strong>सध्या निवडलेले केंद्र:</strong> Police Study Center</p>
   <label>परीक्षा निवडा</label>
   <select id="materialExam">
     <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Saralseva - Gramsevak">ग्रामसेवक</option><option value="Saralseva - Health Worker">आरोग्य सेवक</option><option value="Saralseva - Health Sevika">आरोग्य सेविका</option><option value="Saralseva - Health Supervisor">आरोग्य पर्यवेक्षक</option><option value="Saralseva - Junior Assistant">कनिष्ठ सहाय्यक / लिपिक</option><option value="Saralseva - Junior Accounts">कनिष्ठ लेखाधिकारी</option><option value="Saralseva - Extension Agriculture">विस्तार अधिकारी (कृषी)</option><option value="Saralseva - Extension Education">विस्तार अधिकारी (शिक्षण)</option><option value="Saralseva - Livestock Supervisor">पशुधन पर्यवेक्षक</option><option value="Saralseva - Forest Guard">वनरक्षक</option><option value="Saralseva - Land Surveyor">भूकरमापक</option><option value="Saralseva - Junior Engineer">कनिष्ठ अभियंता / तांत्रिक पदे</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC">SSC</option><option value="SSC - MTS">SSC MTS</option><option value="SSC - GD">SSC GD</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC - Selection Post">SSC Selection Post</option><option value="SSC CGL">SSC CGL</option><option value="Railway">Railway</option><option value="Railway - RRB NTPC UG" selected>RRB NTPC UG</option><option value="Combined Group C">Combined Group C</option><option value="MPSC">MPSC</option><option value="Banking">Banking</option>
@@ -591,7 +592,7 @@ function activeStudyCenterKey(){return document.getElementById("activeStudyCente
 function studyCenterForExamName(exam){
   const x=String(exam||"").toLowerCase();
   if(x.includes("police")) return "police_center";
-  if(x.includes("railway") || x.includes("rrb") || x.includes("rpf")) return "railway_center";
+  if(x.includes("railway") || x.includes("rrb") || x.includes("rpf") || x.includes("ntpc") || x.includes("group d")) return "railway_center";
   if(x.startsWith("ssc") || x.includes("ssc ")) return "ssc_center";
   return "other_center";
 }
@@ -604,6 +605,7 @@ function changeActiveStudyCenter(){
   try{localStorage.setItem(ACTIVE_CENTER_STORAGE_KEY,key);}catch(e){}
   const labels={police_center:"Police Study Center",railway_center:"Railway Study Center",ssc_center:"SSC Study Center"};
   const msg=document.getElementById("activeStudyCenterMessage");if(msg)msg.textContent=labels[key]+" निवडले आहे. आता या केंद्राचे Materials, Test Series, Plans आणि Questions दिसतील.";
+  const materialCenterLabel=document.getElementById("materialActiveCenterLabel");if(materialCenterLabel)materialCenterLabel.innerHTML="<strong>सध्या निवडलेले केंद्र:</strong> "+labels[key];
   ["policeSyllabus","policeFreeDemo"].forEach(id=>{const section=document.getElementById(id);if(section)section.style.display=key==="police_center"?"":"none";});
   document.querySelectorAll('.topnav a[href="#policeSyllabus"],.topnav a[href="#policeFreeDemo"]').forEach(a=>{a.style.display=key==="police_center"?"":"none";});
   const selectIds=["materialExam","seriesExam","seriesListExamFilter","bulkExam","mcqExam","mcqFilterExam"];
