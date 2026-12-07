@@ -218,55 +218,55 @@ async function loadPolicePlans(){
 }
 function choosePlan(plan){
   if(!auth.currentUser){
-    const returnUrl='police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox';
     try{
-      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({
-        url:returnUrl,
-        plan:{id:plan.id,planId:plan.planId||plan.id,name:plan.name||'Police Bharti Plan',price:Number(plan.price)||0,days:Number(plan.days)||0,features:Array.isArray(plan.features)?plan.features:[]}
+      const pendingUrl='police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox';
+      // Login नंतर Firestore fetch वर अवलंबून न राहता निवडलेला Plan जतन करा.
+      localStorage.setItem('prayagPendingPoliceSelectedPlan',JSON.stringify({
+        id:plan.id, planId:plan.planId||plan.id, name:plan.name,
+        price:Number(plan.price)||0, days:Number(plan.days)||0,
+        features:Array.isArray(plan.features)?plan.features:[],
+        requestType:plan.requestType||''
       }));
-    }catch(e){console.warn('Selected Police plan could not be saved:',e);}
-    window.location.href='index.html?returnTo='+encodeURIComponent(returnUrl)+'#studentAuthPanel';
+      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:pendingUrl}));
+    }catch(e){console.warn('Police plan could not be saved before login:',e)}
+    window.location.href='index.html?returnTo='+encodeURIComponent('police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox')+'#studentAuthPanel';
     return;
   }
-  showPolicePaymentPlan(plan);
-}
-function showPolicePaymentPlan(plan){
-  if(!plan)return;
   selectedPlan=plan;
-  const chosen=document.getElementById('chosenPlan');
-  const box=document.getElementById('purchaseBox');
-  const message=document.getElementById('paymentMessage');
-  if(chosen)chosen.textContent=plan.name+' | ₹'+plan.price+(plan.days?' | '+plan.days+' दिवस':'');
-  if(message)message.textContent='';
-  if(box){box.style.display='block';setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),150);}
+  document.getElementById('chosenPlan').textContent=plan.name+' | ₹'+plan.price+(plan.days?' | '+plan.days+' दिवस':'');
+  document.getElementById('purchaseBox').style.display='block';
+  document.getElementById('paymentMessage').textContent='';
+  document.getElementById('purchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function restorePendingPolicePlan(){
-  const user=auth.currentUser;
-  if(!user)return;
+  const user=auth.currentUser;if(!user)return;
   const params=new URLSearchParams(window.location.search);
   const pendingPlanId=params.get('pendingPlanId');
   if(!pendingPlanId)return;
-  let restored=null;
-  // Login पेजवरून पाठवलेला प्लॅन आधी वापरा; Firestore read वर अवलंबून राहू नका.
+  const purchaseBox=document.getElementById('purchaseBox');
+  const chosenPlan=document.getElementById('chosenPlan');
+  const paymentMessage=document.getElementById('paymentMessage');
   try{
-    const saved=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');
-    if(saved && saved.plan && String(saved.plan.id)===String(pendingPlanId)) restored=saved.plan;
-  }catch(e){console.warn('Saved Police plan parse failed:',e);}
-  // Saved plan उपलब्ध नसेल तर Firestore मधून शोधा.
-  if(!restored){
-    try{
+    // प्रथम localStorage मधील निवडलेला Plan वापरा; त्यामुळे Firestore read/race मुळे Box अडकणार नाही.
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem('prayagPendingPoliceSelectedPlan')||'null')}catch(e){}
+    if(saved && String(saved.id)===String(pendingPlanId)){
+      selectedPlan={...saved,id:String(saved.id)};
+    }else{
       const doc=await db.collection('premiumOffers').doc(pendingPlanId).get();
-      if(doc.exists){const d=doc.data()||{};restored={id:doc.id,planId:d.planId||doc.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType};}
-    }catch(e){console.warn('Police plan Firestore restore failed:',e);}
-  }
-  if(restored){
-    showPolicePaymentPlan(restored);
-    try{localStorage.removeItem('prayagPendingStudyCenter');}catch(e){}
-    // URL refresh झाल्यावरही तोच Payment box दिसावा म्हणून query लगेच काढू नका.
-    return;
-  }
-  const status=document.getElementById('planStatus');
-  if(status)status.textContent='निवडलेला प्लॅन सापडला नाही. कृपया प्लॅन पुन्हा निवडा.';
+      if(!doc.exists){console.warn('Pending Police Plan document not found:',pendingPlanId);return;}
+      const d=doc.data()||{};
+      selectedPlan={id:doc.id,planId:d.planId||doc.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType||''};
+    }
+    chosenPlan.textContent=selectedPlan.name+' | ₹'+selectedPlan.price+(selectedPlan.days?' | '+selectedPlan.days+' दिवस':'');
+    purchaseBox.style.display='block';
+    purchaseBox.hidden=false;
+    if(paymentMessage)paymentMessage.textContent='';
+    // Plan यशस्वीपणे restore झाल्यानंतरच जतन केलेली माहिती हटवा.
+    try{localStorage.removeItem('prayagPendingPoliceSelectedPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}
+    purchaseBox.scrollIntoView({behavior:'smooth',block:'start'});
+    history.replaceState({},document.title,'police-bharti.html#purchaseBox');
+  }catch(e){console.warn('Pending Police Plan restore failed:',e);}
 }
 
 async function loadPolicePaidTests(){
