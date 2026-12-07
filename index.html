@@ -760,7 +760,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
   <div class="hub-section-heading category-heading"><div><span class="hub-section-kicker">STUDY ZONE</span><h3>अभ्यासाची सुविधा निवडा</h3></div></div>
   <div class="exam-category-grid">
     <div class="card test-card"><div class="test-icon">📝</div><h3>Free Mock Test</h3><p>मोफत सराव परीक्षा</p><button type="button" onclick="showExamCategory('free')">Open →</button></div>
-    <div class="card test-card"><div class="test-icon">💳</div><h3>Paid Mock Test</h3><p>मासिक आणि वार्षिक टेस्ट</p><button type="button" onclick="showExamCategory('paid')">Open →</button></div><h3>₹1 Try Test Series</h3><p>फक्त ₹1 मध्ये 5 Police Bharti CBT Tests</p><button type="button" onclick="showExamCategory('trial')" style="background:#d97706;">फक्त ₹1 मध्ये सुरू करा →</button></div>
+    <div class="card test-card"><div class="test-icon">💳</div><h3>Paid Mock Test</h3><p>मासिक आणि वार्षिक टेस्ट</p><button type="button" onclick="showExamCategory('paid')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📚</div><h3>Study Material</h3><p>नोट्स आणि अभ्यास साहित्य</p><button type="button" onclick="showExamCategory('study')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📄</div><h3>Old Question Papers</h3><p>मागील वर्षांच्या प्रश्नपत्रिका</p><button type="button" onclick="showExamCategory('papers')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📰</div><h3>Current Affairs</h3><p>चालू घडामोडी</p><button type="button" onclick="showExamCategory('current')">Open →</button></div>
@@ -1373,7 +1373,7 @@ function showAuthOptions() {
     <label style="display:block;margin:12px 0 6px;font-weight:700;color:#123b68;">📸 Payment Screenshot</label>
     <input id="premiumPaymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;padding:8px;box-sizing:border-box;">
     <div class="small" style="margin-top:5px;color:#555;">Payment चा screenshot निवडा. शक्यतो 1 MB पेक्षा कमी फोटो वापरा.</div>
-    <button type="button" onclick="selectedPremiumTierId==='trytest_1rs'?submitPoliceTryTestPaymentRequest():submitPremiumPaymentRequest()">📤 Payment Request पाठवा</button>
+    <button type="button" onclick="submitPremiumPaymentRequest()">📤 Payment Request पाठवा</button>
   </div>
 
   <p id="premiumPaymentMessage" class="message" role="status"></p>
@@ -1659,7 +1659,7 @@ function renderHubPremiumOfferCards(examKey){
   const config=premiumPlans[examKey];
   if(!box || !config) return;
   box.innerHTML="";
-  const offers=config.offers.filter(o=>o.active!==false).sort((a,b)=>a.days-b.days);
+  const offers=config.offers.filter(o=>o.active!==false && !(examKey==="police" && Number(o.price)===1)).sort((a,b)=>a.days-b.days);
   if(!offers.length){
     box.innerHTML='<div class="hub-offer-loading">सध्या या परीक्षेसाठी ऑफर उपलब्ध नाहीत. Admin Panel मधून Premium Offers जोडा.</div>';
     return;
@@ -1684,7 +1684,7 @@ function renderPremiumOfferCards(examKey){
   const config=premiumPlans[examKey];
   if(!box || !config) return;
   box.innerHTML="";
-  const offers=config.offers.filter(o=>o.active!==false).sort((a,b)=>a.days-b.days);
+  const offers=config.offers.filter(o=>o.active!==false && !(examKey==="police" && Number(o.price)===1)).sort((a,b)=>a.days-b.days);
   offers.forEach(offer=>{
     const card=document.createElement("div");
     card.className="offer-card"+(offer.id==="gold"?" featured":"");
@@ -1703,46 +1703,6 @@ function renderPremiumOfferCards(examKey){
     box.appendChild(card);
   });
   if(!offers.length) box.textContent="या परीक्षेसाठी सध्या कोणतीही ऑफर उपलब्ध नाही.";
-}
-
-// ₹1 Police Bharti Try Test Series – one payment unlocks five CBT tests.
-let policeTryPaymentConfirmed=false;
-let pendingPremiumPurchase=null;
-function selectPoliceTrySeries(){
-  if(!auth.currentUser){
-    pendingPremiumPurchase="trytest_1rs";
-    alert("₹1 Try Test Series घेण्यासाठी आधी Student Login करा. Login झाल्यावर ₹1 Payment Page आपोआप उघडेल.");
-    const panel=document.getElementById("studentAuthPanel");
-    if(panel){panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"center"});}
-    return;
-  }
-  policeTryPaymentConfirmed=false;
-  selectedPremiumPlanKey="police";
-  selectedPremiumTierId="trytest_1rs";
-  const paymentHeading=document.querySelector("#premiumPurchaseBox h2");
-  if(paymentHeading)paymentHeading.textContent="🔥 ₹1 Try Test Series Payment";
-  document.getElementById("premiumSelectedPlan").textContent="पोलीस भरती – 5 Try CBT Tests | फक्त ₹1 | एकदाच Payment";
-  const step1=document.getElementById("premiumPaymentStep1");
-  const step2=document.getElementById("premiumPaymentStep2");
-  const message=document.getElementById("premiumPaymentMessage");
-  const utr=document.getElementById("premiumUTR");
-  if(step1){step1.querySelector("h3").textContent="Step 1 — ₹1 Payment करा";const p=step1.querySelector("p");if(p)p.textContent="PhonePe QR Code scan करून अचूक ₹1 Payment करा. चुकीची रक्कम भरू नका.";const note=step1.querySelector(".small");if(note)note.textContent="Payment पूर्ण झाल्यावरच Transaction ID / UTR टाकण्याचा पर्याय उघडेल.";}
-  if(step2){step2.querySelector("h3").textContent="Step 2 — ₹1 Payment Transaction ID / UTR";const p=step2.querySelector("p");if(p)p.textContent="₹1 Payment झाल्यानंतर मिळालेला Transaction ID / UTR खाली टाका.";const b=step2.querySelector("button");if(b)b.textContent="📤 ₹1 Try Test Request पाठवा";}
-  if(utr)utr.value="";
-  if(message)message.textContent="";
-  if(step1)step1.style.display="block";
-  if(step2)step2.style.display="none";
-  document.getElementById("premiumPurchaseBox").style.display="block";
-  document.getElementById("premiumPurchaseBox").scrollIntoView({behavior:"smooth",block:"center"});
-}
-
-async function hasPoliceTryTestAccess(){
-  if(!auth.currentUser)return false;
-  try{
-    const snap=await db.collection("students").doc(auth.currentUser.uid).get();
-    const access=snap.exists && snap.data().tryTestAccess && snap.data().tryTestAccess.police;
-    return !!(access && access.active===true && Number(access.testCount||0)>=5);
-  }catch(error){console.warn("Try Test access check failed",error);return false;}
 }
 
 async function readPaymentScreenshot(){
@@ -1777,29 +1737,6 @@ async function readPaymentScreenshot(){
     reader.onerror=()=>reject(new Error("Screenshot वाचता आला नाही."));
     reader.readAsDataURL(file);
   });
-}
-
-async function submitPoliceTryTestPaymentRequest(){
-  const user=auth.currentUser;
-  const utr=document.getElementById("premiumUTR").value.trim();
-  const msg=document.getElementById("premiumPaymentMessage");
-  if(!user){msg.textContent="कृपया आधी Student Login करा.";return;}
-  if(!policeTryPaymentConfirmed){msg.textContent="आधी QR Code द्वारे ₹1 Payment करा आणि ‘मी Payment केले आहे’ वर क्लिक करा.";return;}
-  if(utr.length<6){msg.textContent="योग्य Transaction ID / UTR टाका.";return;}
-  if(await hasPoliceTryTestAccess()){msg.textContent="तुमची 5 Try Test Access आधीच सक्रिय आहे. Test Series उघडा.";return;}
-  msg.textContent="₹1 Try Test Payment Request पाठवत आहे...";
-  try{
-    const screenshot=await readPaymentScreenshot();
-    if(!screenshot){msg.textContent="Payment Screenshot निवडा.";return;}
-    const existing=await db.collection("paymentRequests").where("uid","==",user.uid).get();
-    let pendingTryRequest=false;
-    existing.forEach(doc=>{const d=doc.data();if(d.requestType==="police_try_test" && d.status==="pending")pendingTryRequest=true;});
-    if(pendingTryRequest){msg.textContent="तुमची ₹1 Try Test Request आधीच Pending आहे. Admin Approval ची वाट पाहा.";return;}
-    await db.collection("paymentRequests").add({uid:user.uid,email:user.email||"",requestType:"police_try_test",examKey:"police",examName:"पोलीस भरती",exam:"Police Bharti",planId:"trytest_1rs",planName:"₹1 Try Test Series – 5 CBT Tests",amount:1,testCount:5,utr,paymentScreenshot:screenshot,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    msg.textContent="✅ ₹1 Try Test Request पाठवली. Admin UTR तपासून Approve केल्यानंतर 5 टेस्ट सुरू होतील.";
-    document.getElementById("premiumUTR").value="";
-    document.getElementById("premiumPaymentScreenshot").value="";
-  }catch(error){msg.textContent="Request पाठवता आली नाही: "+error.message;}
 }
 
 function selectPremiumPlan(examKey,tierId){
@@ -1844,11 +1781,7 @@ function selectPremiumPlan(examKey,tierId){
 }
 
 function confirmPremiumPaymentDone(){
-  if(selectedPremiumTierId==="trytest_1rs"){
-    policeTryPaymentConfirmed=true;
-  }else{
-    premiumPaymentConfirmed=true;
-  }
+  premiumPaymentConfirmed=true;
   const step2=document.getElementById("premiumPaymentStep2");
   const msg=document.getElementById("premiumPaymentMessage");
   if(step2) step2.style.display="block";
@@ -2145,20 +2078,6 @@ auth.onAuthStateChanged(async function(user) {
     if (typeof loadMyPremiumAccess === "function") loadMyPremiumAccess();
     if (typeof loadStudentDashboard === "function") loadStudentDashboard(user);
 
-    // If the student came from the ₹1 Try Test button, continue directly to ₹1 payment.
-    if (pendingPremiumPurchase === "trytest_1rs") {
-      pendingPremiumPurchase = null;
-      setTimeout(() => {
-        try {
-          selectPoliceTrySeries();
-        } catch (e) {
-          console.error("₹1 Try Test payment open failed:", e);
-          if (dashboard) { dashboard.style.display = "block"; dashboard.hidden = false; }
-          alert("₹1 Payment Page उघडताना अडचण आली: " + e.message);
-        }
-      }, 0);
-      return;
-    }
     if (typeof loadLeaderboard === "function") loadLeaderboard();
 
     const nameDisplay = document.getElementById("studentNameDisplay");
@@ -3730,7 +3649,8 @@ function showExamCategory(category) {
   tests.style.display = "none";
   generic.style.display = "none";
   activeExamCategory = category;
-  if (category === "free" || category === "paid" || category === "trial") {
+  if (category === "trial") { window.location.href="police-bharti.html#free-tests"; return; }
+  if (category === "free" || category === "paid") {
     selectedTestType = category;
     renderExamTestList(category);
     tests.style.display = "block";
@@ -3753,13 +3673,14 @@ function showExamCategory(category) {
 }
 
 async function renderExamTestList(testType) {
+  if(testType==="trial"){window.location.href="police-bharti.html#free-tests";return;}
   const container=document.getElementById("examTestSeriesList");
   if(!container)return;
   const examKey=activeExamKey, examName=examNames[examKey]||examKey;
   const isPaid=testType==="paid", isTrial=testType==="trial";
   const offerBox=document.getElementById("examOfferPlans");
   const hasPremium=isPaid && auth.currentUser ? await hasActivePremiumAccess(examKey) : false;
-  const hasTrial=isTrial && auth.currentUser ? await hasPoliceTryTestAccess() : false;
+  const hasTrial=false;
   if(offerBox){if(isPaid&&!hasPremium)renderPremiumOfferCards(examKey);else offerBox.innerHTML="";}
   let rows=[];
   let hasSavedSeries=false;
@@ -3771,15 +3692,12 @@ async function renderExamTestList(testType) {
   rows.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
   if(!rows.length && hasSavedSeries){container.innerHTML='<div class="offer-note">सध्या Admin ने या प्रकारातील सर्व टेस्ट Hidden ठेवल्या आहेत.</div>';return;}
   if(!rows.length){
-    const max=isTrial?5:5;
+    const max=10;
     for(let i=1;i<=max;i++)rows.push({testNumber:i,title:`${isTrial?'₹1 Try':'Police Bharti'} Test ${i}`,description:isTrial?'₹1 Try Test Series मधील CBT सराव परीक्षा':'Admin Panel मधून प्रश्न जोडले जातील',questionCount:100,duration:90,marks:100,negative:.25,active:true});
   }
-  if(examKey==='police' && (isTrial || !isPaid)) rows=rows.filter(r=>Number(r.testNumber)>=1 && Number(r.testNumber)<=5).slice(0,5);
+  if(examKey==='police' && !isPaid) rows=rows.filter(r=>Number(r.testNumber)>=1 && Number(r.testNumber)<=10).slice(0,10);
   const unlocked=isTrial?hasTrial:(!isPaid||hasPremium);
   let html=`<div class="police-series-banner"><div><span>${isTrial?'🔥 ₹1 TRY TEST SERIES':'🔥 POLICE BHARTI KENDRA'}</span><h3>${isTrial?'फक्त ₹1 मध्ये 5 CBT टेस्ट':'दररोज सराव करा • Score वाढवा • CBT अनुभव घ्या'}</h3><p>${isTrial?'Payment Admin कडून Approve झाल्यानंतर सर्व 5 टेस्ट सुरू होतील. प्रत्येक टेस्टचा निकाल दिसेल.':'प्रत्येक Test Series मध्ये प्रश्न, वेळ, गुण आणि Negative Marking Admin Panel मधून नियंत्रित करता येतील.'}</p></div><div class="police-series-badge">${rows.length} TESTS</div></div><div class="offer-note">${isTrial?(unlocked?'🟢 तुमची ₹1 Try Test Access सक्रिय आहे':'🔒 5 टेस्ट Unlock करण्यासाठी ₹1 Payment करा'):isPaid?(unlocked?'💎 Premium Test Series • तुमचा Premium Access सक्रिय आहे':'🔒 Premium Test Series • Unlock करण्यासाठी Plan घ्या'):'🆓 Free Test Series • सर्व विद्यार्थ्यांसाठी मोफत'}</div>`;
-  if(isTrial && !unlocked){
-    html+=`<div class="card" style="border:1px solid #f3c969;background:#fffaf0;text-align:center;margin:12px 0;padding:18px;"><h3 style="margin:0 0 8px;color:#9a5800;">🎯 5 Full CBT Tests – फक्त ₹1</h3><p>एकदाच ₹1 Payment करा. Admin ने Transaction ID तपासून मंजूर केल्यानंतर Test 1 ते Test 5 सुरू होतील.</p><button type="button" onclick="selectPoliceTrySeries()" style="background:#d97706;">₹1 भरून 5 टेस्ट Unlock करा</button></div>`;
-  }
   html+='<div class="exam-test-grid police-series-grid">';
   rows.forEach(t=>{
     const n=Number(t.testNumber)||0;
@@ -3835,11 +3753,6 @@ async function startExamTestFromHome(examKey,testType,testNumber){
     const panel=document.getElementById("studentAuthPanel");
     if(panel){panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"center"});}
     alert("Test सुरू करण्यासाठी Student Login करा.");
-    return;
-  }
-  if(testType==="trial" && !(await hasPoliceTryTestAccess())){
-    alert("₹1 Try Test Series सुरू करण्यासाठी Payment Request Admin कडून Approve होणे आवश्यक आहे.");
-    selectPoliceTrySeries();
     return;
   }
   const inline=document.getElementById("examInlineArea");
