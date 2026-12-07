@@ -218,12 +218,13 @@ async function loadPolicePlans(){
 }
 function choosePlan(plan){
   if(!auth.currentUser){
+    const pending={id:plan.id,planId:plan.planId||plan.id,name:plan.name||'Police Bharti Plan',price:Number(plan.price)||0,days:Number(plan.days)||0,features:Array.isArray(plan.features)?plan.features:[],requestType:plan.requestType||''};
     try{
-      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({
-        url:'police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox'
-      }));
-    }catch(e){}
-    window.location.href='index.html?returnTo='+encodeURIComponent('police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox')+'#studentAuthPanel';
+      localStorage.setItem('prayagPendingPolicePlan',JSON.stringify(pending));
+      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:'police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox'}));
+    }catch(e){console.warn('Pending Police Plan save failed:',e);}
+    const returnUrl='police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox';
+    window.location.href='index.html?returnTo='+encodeURIComponent(returnUrl)+'#studentAuthPanel';
     return;
   }
   selectedPlan=plan;
@@ -237,17 +238,28 @@ async function restorePendingPolicePlan(){
   const params=new URLSearchParams(window.location.search);
   const pendingPlanId=params.get('pendingPlanId');
   if(!pendingPlanId)return;
+  let restored=null;
+  // First restore the exact plan saved before login; this avoids depending on a second Firestore read.
   try{
-    const doc=await db.collection('premiumOffers').doc(pendingPlanId).get();
-    if(doc.exists){
-      const d=doc.data()||{};
-      selectedPlan={id:doc.id,planId:d.planId||doc.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType};
-      document.getElementById('chosenPlan').textContent=selectedPlan.name+' | ₹'+selectedPlan.price+(selectedPlan.days?' | '+selectedPlan.days+' दिवस':'');
-      document.getElementById('purchaseBox').style.display='block';
-      document.getElementById('purchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
-    }
-    history.replaceState({},document.title,'police-bharti.html');
-  }catch(e){console.warn('Pending Police Plan restore failed:',e);}
+    const saved=JSON.parse(localStorage.getItem('prayagPendingPolicePlan')||'null');
+    if(saved && String(saved.id)===String(pendingPlanId)) restored=saved;
+  }catch(e){console.warn('Saved Police Plan data is invalid:',e);}
+  // Fallback to Firestore if the locally saved plan is unavailable.
+  if(!restored){
+    try{
+      const snap=await db.collection('premiumOffers').doc(pendingPlanId).get();
+      if(snap.exists){const d=snap.data()||{};restored={id:snap.id,planId:d.planId||snap.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType||''};}
+    }catch(e){console.warn('Pending Police Plan Firestore fallback failed:',e);}
+  }
+  if(!restored){
+    const msg=document.getElementById('paymentMessage');if(msg)msg.textContent='निवडलेला प्लॅन सापडला नाही. कृपया प्लॅन पुन्हा निवडा.';
+    return;
+  }
+  selectedPlan=restored;
+  const chosen=document.getElementById('chosenPlan');if(chosen)chosen.textContent=selectedPlan.name+' | ₹'+selectedPlan.price+(selectedPlan.days?' | '+selectedPlan.days+' दिवस':'');
+  const box=document.getElementById('purchaseBox');if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'start'});}
+  try{localStorage.removeItem('prayagPendingPolicePlan');localStorage.removeItem('prayagPendingStudyCenter');}catch(e){}
+  history.replaceState({},document.title,'police-bharti.html#purchaseBox');
 }
 async function loadPolicePaidTests(){
   const panel=document.getElementById('policePaidAccessPanel'),box=document.getElementById('policePaidTests'),status=document.getElementById('policeAccessStatus');
