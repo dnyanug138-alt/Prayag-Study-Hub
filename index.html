@@ -672,7 +672,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
     <div class="test-icon">👮‍♂️</div>
     <h3>पोलीस भरती</h3>
     <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('police', 'पोलीस भरती')">Start Test →</button>
+    <button type="button" onclick="window.location.href='police-bharti.html'">पोलीस भरती अभ्यास केंद्र उघडा →</button>
   </div>
 
   <!-- 2. Railway -->
@@ -1261,7 +1261,6 @@ window.openExamHubDirect = function (examKey, examTitle) {
   <h2>👑 Prayag Study Hub – Premium Offers</h2>
   <p>प्रत्येक परीक्षेसाठी स्वतंत्र Plans निवडा. पहिल्या 5 टेस्ट Free आणि पुढील 45 टेस्ट Paid.</p>
   <div class="offer-exam-grid">
-    <button type="button" onclick="openExamOffers('police')">👮 पोलीस भरती – Offers पहा</button>
     <button type="button" onclick="openExamOffers('talathi')">📋 तलाठी भरती – Offers पहा</button>
     <button type="button" onclick="openExamOffers('saralseva')">🏛️ सरळसेवा – Offers पहा</button>
     <button type="button" onclick="openExamOffers('health')">🏥 आरोग्य सेवक – Offers पहा</button>
@@ -1454,6 +1453,7 @@ function continueStudentExamSelection(){
   if(!auth.currentUser){alert('परीक्षा सुरू करण्यासाठी Login करा.');return;}
   const key=document.getElementById('studentExamSelect').value;
   toggleStudentExamPicker(false);
+  if(key === 'police'){ window.location.href='police-bharti.html'; return; }
   showExamHub(key);
 }
 async function loadStudentDashboard(user){
@@ -1803,6 +1803,7 @@ async function submitPoliceTryTestPaymentRequest(){
 }
 
 function selectPremiumPlan(examKey,tierId){
+  if(examKey === 'police'){ window.location.href='police-bharti.html'; return; }
   if(!tierId){
     showExamHub(examKey);
     showExamCategory("paid");
@@ -3708,13 +3709,14 @@ function showExamHub(examKey) {
 // Explicit global reference for the homepage buttons.
 window.showExamHub = showExamHub;
 function openExamOffers(examKey){
+  if(examKey === 'police'){ window.location.href='police-bharti.html'; return; }
   showExamHub(examKey);
   // Offer cards are rendered synchronously when the exam hub opens.
   const offers = document.getElementById("examHubOfferPlans");
   if (offers) offers.scrollIntoView({behavior:"smooth",block:"center"});
 }
 window.openExamOffers = openExamOffers;
-function showPoliceTests() { showExamHub("police"); }
+function showPoliceTests() { window.location.href='police-bharti.html'; }
 function showTalathiTests() { showExamHub("talathi"); }
 
 function showExamCategory(category) {
@@ -3806,6 +3808,7 @@ function showPremiumOfferForExam(examKey){
 }
 
 function openExamHubDirect(examKey, examName){
+  if(examKey === 'police'){ window.location.href='police-bharti.html'; return; }
   activeExamKey=examKey;
   showExamHub(examKey);
 }
