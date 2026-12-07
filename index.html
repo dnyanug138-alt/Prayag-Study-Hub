@@ -2125,22 +2125,19 @@ auth.onAuthStateChanged(async function(user) {
     return;
   }
 
-  // Police Study Center premium-plan flow: after login, return to the exact
-  // selected plan on police-bharti.html so the payment form is restored.
+  // Return students to the exact study-center/payment URL they came from.
+  // The selected plan ID is already in that URL and is restored by the center page.
   try {
-    const pendingStudyCenter = JSON.parse(localStorage.getItem("prayagPendingStudyCenter") || "null");
-    if (pendingStudyCenter && typeof pendingStudyCenter.url === "string") {
-      const target = new URL(pendingStudyCenter.url, window.location.href);
-      const isLocalPolicePage = target.origin === window.location.origin && /(^|\/)police-bharti\.html$/.test(target.pathname);
-      const planId = target.searchParams.get("pendingPlanId");
-      if (isLocalPolicePage && planId) {
-        localStorage.removeItem("prayagPendingStudyCenter");
+    const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+    if (returnTo) {
+      const target = new URL(returnTo, window.location.href);
+      if (target.origin === window.location.origin && /\.html$/i.test(target.pathname)) {
         window.location.replace(target.href);
         return;
       }
     }
-  } catch (studyCenterRedirectError) {
-    console.warn("Pending Police Study Center redirect failed:", studyCenterRedirectError);
+  } catch (returnError) {
+    console.warn("Student return URL could not be processed:", returnError);
   }
 
   if (pendingExamLaunch) {
