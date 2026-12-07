@@ -2040,6 +2040,35 @@ window.studentLogin = async function studentLogin() {
   try {
     const result = await window.auth.signInWithEmailAndPassword(email, password);
     const user = result.user;
+
+    // Login करताना अभ्यास केंद्रातून आलेला Plan/Payment URL त्वरित उघडा.
+    // Auth listener किंवा Dashboard/Firestore प्रक्रिया पूर्ण होण्याची वाट पाहू नका.
+    try {
+      let savedTarget = new URLSearchParams(window.location.search).get("returnTo");
+      if (!savedTarget) {
+        const pendingCenter = JSON.parse(localStorage.getItem("prayagPendingStudyCenter") || "null");
+        if (pendingCenter && typeof pendingCenter.url === "string") savedTarget = pendingCenter.url;
+      }
+      if (savedTarget) {
+        const target = new URL(savedTarget, window.location.href);
+        if (target.origin === window.location.origin && /(^|\/)police-bharti\.html$/i.test(target.pathname)) {
+          if (!target.searchParams.get("pendingPlanId")) {
+            const pendingCenter = JSON.parse(localStorage.getItem("prayagPendingStudyCenter") || "null");
+            if (pendingCenter && pendingCenter.url) {
+              const saved = new URL(pendingCenter.url, window.location.href);
+              const savedPlanId = saved.searchParams.get("pendingPlanId");
+              if (savedPlanId) target.searchParams.set("pendingPlanId", savedPlanId);
+            }
+          }
+          localStorage.removeItem("prayagPendingStudyCenter");
+          window.location.replace(target.href);
+          return;
+        }
+      }
+    } catch (returnError) {
+      console.warn("Student plan/payment return failed:", returnError);
+    }
+
     message.innerText = "Login यशस्वी! Dashboard उघडत आहे...";
 
     // Login झाल्यावर Auth listener ची वाट न पाहता UI लगेच बदला.
@@ -2128,9 +2157,18 @@ auth.onAuthStateChanged(async function(user) {
   // Return students to the exact study-center/payment URL they came from.
   // The selected plan ID is already in that URL and is restored by the center page.
   try {
-    const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+    let returnTo = new URLSearchParams(window.location.search).get("returnTo");
+    if (!returnTo) {
+      const pendingCenter = JSON.parse(localStorage.getItem("prayagPendingStudyCenter") || "null");
+      if (pendingCenter && typeof pendingCenter.url === "string") returnTo = pendingCenter.url;
+    }
     if (returnTo) {
       const target = new URL(returnTo, window.location.href);
+      if (target.origin === window.location.origin && /(^|\/)police-bharti\.html$/i.test(target.pathname) && target.searchParams.get("pendingPlanId")) {
+        localStorage.removeItem("prayagPendingStudyCenter");
+        window.location.replace(target.href);
+        return;
+      }
       if (target.origin === window.location.origin && /\.html$/i.test(target.pathname)) {
         window.location.replace(target.href);
         return;
