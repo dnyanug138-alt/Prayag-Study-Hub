@@ -243,6 +243,18 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="action-row"><button type="button" onclick="savePoliceSyllabus()">💾 विषय Save / Update करा</button><button type="button" onclick="clearPoliceSyllabusForm()">↺ नवीन विषय</button><button type="button" onclick="loadPoliceSyllabusAdmin()">🔄 यादी Refresh करा</button></div>
   <p id="policeSyllabusMessage" class="message"></p>
   <div id="policeSyllabusAdminList">अभ्यासक्रमाची यादी येथे दिसेल.</div>
+  <hr style="margin:20px 0;border:0;border-top:1px solid #dbe5f0">
+  <h3>🔗 उपविषयानुसार Notes आणि Test Series जोडणे</h3>
+  <p class="small">आधी तयार केलेल्या PDF Notes आणि Published Test Series निवडा. एका उपविषयाला अनेक Notes आणि अनेक Tests जोडता येतील.</p>
+  <label>विषय</label><select id="topicResourceSubject" onchange="loadTopicResourceOptions()"><option value="">विषय निवडा</option><option>अंकगणित</option><option>सामान्य ज्ञान व चालू घडामोडी</option><option>बुद्धिमत्ता चाचणी</option><option>मराठी व्याकरण</option></select>
+  <label>उपविषय</label><select id="topicResourceTopic" onchange="renderTopicResourceChoices()"><option value="">आधी विषय निवडा</option></select>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0">
+    <div><b>📄 PDF Notes</b><div id="topicResourceNotes" class="small">उपविषय निवडा.</div></div>
+    <div><b>🎯 Test Series</b><div id="topicResourceTests" class="small">उपविषय निवडा.</div></div>
+  </div>
+  <button type="button" onclick="saveTopicResources()">💾 या उपविषयासाठी Links Save करा</button>
+  <button type="button" onclick="loadTopicResourceOptions()">🔄 Refresh</button>
+  <p id="topicResourceMessage" class="message"></p>
 </div>
 
 <div class="card" id="policeFreeDemo">
@@ -1047,6 +1059,68 @@ async function editTestSeriesConfig(id,d){
 }
 async function toggleTestSeries(id,current){await db.collection("testSeries").doc(id).update({active:!current,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadTestSeriesAdmin();}
 async function deleteTestSeries(id){if(!confirm("ही Test Series configuration delete करायची आहे?"))return;await db.collection("testSeries").doc(id).delete();await loadTestSeriesAdmin();}
+
+let topicResourceSyllabusDocs=[];
+let topicResourceMaterials=[];
+let topicResourceTests=[];
+let selectedTopicResourceDoc=null;
+async function loadTopicResourceOptions(){
+  const subject=document.getElementById('topicResourceSubject')?.value||'';
+  const topicSel=document.getElementById('topicResourceTopic');
+  const msg=document.getElementById('topicResourceMessage');
+  if(!topicSel)return;
+  try{
+    const [syllabusSnap,materialSnap,testSnap]=await Promise.all([
+      db.collection('policeSyllabus').where('examKey','==','police').get(),
+      db.collection('studyMaterials').get(),
+      db.collection('testSeries').get()
+    ]);
+    topicResourceSyllabusDocs=[];syllabusSnap.forEach(x=>topicResourceSyllabusDocs.push({id:x.id,...(x.data()||{})}));
+    topicResourceMaterials=[];materialSnap.forEach(x=>{const d={id:x.id,...(x.data()||{})};if(d.exam==='Police Bharti'&&recordBelongsToActiveCenter(d))topicResourceMaterials.push(d);});
+    topicResourceTests=[];testSnap.forEach(x=>{const d={id:x.id,...(x.data()||{})};if(d.exam==='Police Bharti'&&d.active!==false&&recordBelongsToActiveCenter(d))topicResourceTests.push(d);});
+    selectedTopicResourceDoc=topicResourceSyllabusDocs.find(x=>x.subject===subject)||null;
+    topicSel.innerHTML='<option value="">उपविषय निवडा</option>';
+    (selectedTopicResourceDoc?.topics||[]).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;topicSel.appendChild(o);});
+    renderTopicResourceChoices();
+    if(msg)msg.textContent=subject?'उपविषय आणि उपलब्ध साहित्य लोड झाले.':'आधी विषय निवडा.';
+  }catch(e){if(msg)msg.textContent='Load Error: '+(e.message||e);}
+}
+function renderTopicResourceChoices(){
+  const topic=document.getElementById('topicResourceTopic')?.value||'';
+  const notesBox=document.getElementById('topicResourceNotes'),testsBox=document.getElementById('topicResourceTests');
+  if(!notesBox||!testsBox)return;
+  if(!topic||!selectedTopicResourceDoc){notesBox.textContent='उपविषय निवडा.';testsBox.textContent='उपविषय निवडा.';return;}
+  const saved=(selectedTopicResourceDoc.topicResources||[]).find(x=>x.topic===topic)||{materialIds:[],testIds:[]};
+  const makeChoices=(box,rows,field,kind)=>{
+    box.innerHTML='';
+    const available=rows.filter(x=>kind==='notes'?(x.type==='notes'||x.type==='study'):(x.testType==='free'||x.testType==='paid'));
+    if(!available.length){box.textContent=kind==='notes'?'अजून PDF Notes जोडलेल्या नाहीत.':'अजून Published Tests उपलब्ध नाहीत.';return;}
+    available.forEach(d=>{
+      const label=document.createElement('label');label.style.cssText='display:flex;gap:7px;align-items:flex-start;margin:8px 0;font-weight:normal';
+      const cb=document.createElement('input');cb.type='checkbox';cb.value=d.id;cb.checked=(saved[field]||[]).includes(d.id);cb.style.cssText='width:auto;margin-top:4px';
+      const text=document.createElement('span');text.textContent=kind==='notes'?`${d.title||'PDF'} • ${d.access==='paid'?'Paid':'Free'}`:`Test ${d.testNumber||''} • ${d.title||''} • ${d.testType==='paid'?'Paid':'Free'}`;
+      label.append(cb,text);box.appendChild(label);
+    });
+  };
+  makeChoices(notesBox,topicResourceMaterials,'materialIds','notes');
+  makeChoices(testsBox,topicResourceTests,'testIds','tests');
+}
+async function saveTopicResources(){
+  const subject=document.getElementById('topicResourceSubject').value;
+  const topic=document.getElementById('topicResourceTopic').value;
+  const msg=document.getElementById('topicResourceMessage');
+  if(!selectedTopicResourceDoc||!subject||!topic){msg.textContent='विषय आणि उपविषय निवडा.';return;}
+  const ids=(id)=>Array.from(document.querySelectorAll(`#${id} input[type="checkbox"]:checked`)).map(x=>x.value);
+  const entry={topic,materialIds:ids('topicResourceNotes'),testIds:ids('topicResourceTests')};
+  const resources=Array.isArray(selectedTopicResourceDoc.topicResources)?[...selectedTopicResourceDoc.topicResources]:[];
+  const index=resources.findIndex(x=>x.topic===topic);
+  if(index>=0)resources[index]=entry;else resources.push(entry);
+  try{
+    await db.collection('policeSyllabus').doc(selectedTopicResourceDoc.id).set({topicResources:resources,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    selectedTopicResourceDoc.topicResources=resources;
+    msg.textContent='या उपविषयाचे Notes आणि Tests यशस्वीपणे जोडले गेले.';
+  }catch(e){msg.textContent='Save Error: '+(e.message||e)+'. policeSyllabus साठी Admin write permission तपासा.';}
+}
 
 const adminPlanCache={};
 function adminDefaultPlans(){return [
