@@ -44,7 +44,18 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
 <div class="card" id="studyCenterWorkspace" style="border:2px solid #1769aa;background:#f8fbff">
   <div class="section-head"><div><h2>🏫 Study Center निवडा</h2><p class="small">निवडलेल्या केंद्रानुसार Materials, Test Series आणि Questions व्यवस्थापित होतील. विद्यार्थी, पेमेंट आणि वेबसाइटची Global Settings स्वतंत्र राहतील.</p></div><span class="section-tag">CENTER WORKSPACE</span></div>
   <label for="activeStudyCenter">सध्या कोणत्या केंद्राचे काम करायचे आहे?</label>
-  <select id="activeStudyCenter" onchange="changeActiveStudyCenter()"><option value="police_center">👮 Police Study Center</option><option value="railway_center">🚆 Railway Study Center</option><option value="ssc_center">📘 SSC Study Center</option></select>
+  <select id="activeStudyCenter" onchange="changeActiveStudyCenter()">
+    <option value="police_center">👮 Police Study Center</option>
+    <option value="railway_center">🚆 Railway Study Center</option>
+    <option value="ssc_center">📘 SSC Study Center</option>
+    <option value="saralseva_center">📚 Saralseva Study Center</option>
+    <option value="talathi_center">🌾 Talathi Study Center</option>
+    <option value="health_center">🏥 Health Study Center</option>
+    <option value="mpsc_center">🏛️ MPSC Study Center</option>
+    <option value="groupc_center">📋 Combined Group C Study Center</option>
+    <option value="banking_center">🏦 Banking Study Center</option>
+    <option value="other_center">🎯 Other Study Center</option>
+  </select>
   <p id="activeStudyCenterMessage" class="message">Police Study Center निवडले आहे.</p>
 </div>
 <div id="pageMessage" class="message page-message"></div>
@@ -609,12 +620,24 @@ const db = firebase.firestore();
 
 // Center workspace: old records are classified from their exam name; new records store studyCenterKey.
 const ACTIVE_CENTER_STORAGE_KEY = "prayagAdminActiveStudyCenter";
+const ADMIN_STUDY_CENTER_LABELS={
+  police_center:"Police Study Center",railway_center:"Railway Study Center",ssc_center:"SSC Study Center",
+  saralseva_center:"Saralseva Study Center",talathi_center:"Talathi Study Center",health_center:"Health Study Center",
+  mpsc_center:"MPSC Study Center",groupc_center:"Combined Group C Study Center",banking_center:"Banking Study Center",other_center:"Other Study Center"
+};
 function activeStudyCenterKey(){return document.getElementById("activeStudyCenter")?.value || "police_center";}
 function studyCenterForExamName(exam){
-  const x=String(exam||"").toLowerCase();
-  if(x.includes("police")) return "police_center";
-  if(x.includes("railway") || x.includes("rrb") || x.includes("rpf") || x.includes("ntpc") || x.includes("group d")) return "railway_center";
-  if(x.startsWith("ssc") || x.includes("ssc ")) return "ssc_center";
+  const x=String(exam||"").trim().toLowerCase();
+  if(!x)return "other_center";
+  if(x.includes("police") || x==="delhipolice")return "police_center";
+  if(x.includes("railway") || x.includes("rrb") || x.includes("rpf") || x.includes("ntpc") || x.includes("group d"))return "railway_center";
+  if(x==="ssc" || x.startsWith("ssc ") || x.startsWith("ssc-"))return "ssc_center";
+  if(x==="talathi" || x.includes("talathi"))return "talathi_center";
+  if(x.startsWith("saralseva") || x.startsWith("saral_") || x==="saralseva")return "saralseva_center";
+  if(x==="health worker" || x==="health" || x==="aarogya sevak" || x==="आरोग्य सेवक")return "health_center";
+  if(x.includes("mpsc"))return "mpsc_center";
+  if(x.includes("combined group c") || x==="groupc")return "groupc_center";
+  if(x.includes("banking") || x==="bank")return "banking_center";
   return "other_center";
 }
 function recordBelongsToActiveCenter(data){
@@ -622,23 +645,28 @@ function recordBelongsToActiveCenter(data){
   return stored ? stored===activeStudyCenterKey() : studyCenterForExamName(data?.exam)===activeStudyCenterKey();
 }
 function changeActiveStudyCenter(){
-  const key=activeStudyCenterKey();
+  const key=activeStudyCenterKey(),label=ADMIN_STUDY_CENTER_LABELS[key]||"Study Center";
   try{localStorage.setItem(ACTIVE_CENTER_STORAGE_KEY,key);}catch(e){}
-  const labels={police_center:"Police Study Center",railway_center:"Railway Study Center",ssc_center:"SSC Study Center"};
-  const msg=document.getElementById("activeStudyCenterMessage");if(msg)msg.textContent=labels[key]+" निवडले आहे. आता या केंद्राचे Materials, Test Series, Plans आणि Questions दिसतील.";
-  const materialCenterLabel=document.getElementById("materialActiveCenterLabel");if(materialCenterLabel)materialCenterLabel.innerHTML="<strong>सध्या निवडलेले केंद्र:</strong> "+labels[key];
+  const msg=document.getElementById("activeStudyCenterMessage");if(msg)msg.textContent=label+" निवडले आहे. आता या केंद्राचे Materials, Test Series, Plans आणि Questions दिसतील.";
+  const materialCenterLabel=document.getElementById("materialActiveCenterLabel");if(materialCenterLabel)materialCenterLabel.innerHTML="<strong>सध्या निवडलेले केंद्र:</strong> "+label;
   ["policeSyllabus","policeFreeDemo"].forEach(id=>{const section=document.getElementById(id);if(section)section.style.display=key==="police_center"?"":"none";});
   document.querySelectorAll('.topnav a[href="#policeSyllabus"],.topnav a[href="#policeFreeDemo"]').forEach(a=>{a.style.display=key==="police_center"?"":"none";});
   const selectIds=["materialExam","seriesExam","seriesListExamFilter","bulkExam","mcqExam","mcqFilterExam"];
-  selectIds.forEach(id=>{const sel=document.getElementById(id);if(!sel)return;Array.from(sel.options).forEach(o=>{if(!o.value)return;const c=studyCenterForExamName(o.value);o.hidden=(c!=="other_center" && c!==key);});if(sel.selectedOptions.length && sel.selectedOptions[0].hidden){const first=Array.from(sel.options).find(o=>o.value&&!o.hidden);if(first)sel.value=first.value;else sel.value="";}});
+  selectIds.forEach(id=>{
+    const sel=document.getElementById(id);if(!sel)return;
+    Array.from(sel.options).forEach(o=>{if(!o.value){o.hidden=false;return;}o.hidden=studyCenterForExamName(o.value)!==key;});
+    if(sel.selectedOptions.length && sel.selectedOptions[0].hidden){const first=Array.from(sel.options).find(o=>o.value&&!o.hidden);sel.value=first?first.value:"";}
+  });
   const planCenter=document.getElementById("studyCenterKey");
   if(planCenter){planCenter.value=key;if(typeof refreshStudyCenterExamOptions==="function")refreshStudyCenterExamOptions();}
+  if(typeof refreshSeriesPlanOptions==="function")refreshSeriesPlanOptions();
+  if(typeof refreshBulkPlanOptions==="function")refreshBulkPlanOptions();
+  if(typeof refreshMCQPlanOptions==="function")refreshMCQPlanOptions();
   if(typeof loadStudyMaterials==="function")loadStudyMaterials();
   if(typeof loadTestSeriesAdmin==="function")loadTestSeriesAdmin();
   if(typeof loadExamStudyCenterPlansAdmin==="function")loadExamStudyCenterPlansAdmin();
   const mcqList=document.getElementById("mcqQuestionList");if(mcqList)mcqList.textContent="केंद्र बदलले आहे. प्रश्न पाहण्यासाठी या केंद्राची परीक्षा निवडा.";
 }
-
 async function loadPaymentRequests(){
   const box=document.getElementById("paymentRequestsAdmin");
   if(!box) return;
@@ -1205,6 +1233,7 @@ async function saveBulkQuestions(){
     if(!bulkPreviewData.length)bulkPreviewData=parseBulkQuestions();
     const exam=document.getElementById("bulkExam").value,type=document.getElementById("bulkType").value,testNumber=Number(document.getElementById("bulkTestNumber").value);
     const planId=type==="paid"?document.getElementById("bulkPlanId").value:"";
+    if(studyCenterForExamName(exam)!==activeStudyCenterKey())throw new Error("निवडलेल्या Study Center मधील परीक्षा निवडा. सध्या निवडलेले केंद्र: "+(ADMIN_STUDY_CENTER_LABELS[activeStudyCenterKey()]||activeStudyCenterKey()));
     const testMode=document.getElementById("bulkTestMode").value;
     const subject=testMode==="sectional"?document.getElementById("bulkSubject").value:"";
     if(testMode==="sectional" && (type!=="paid" || !subject))throw new Error("Sectional Test साठी Paid प्रकार आणि विषय निवडा.");
@@ -1223,7 +1252,7 @@ async function saveBulkQuestions(){
     if(type==='paid'&&testNumber<1)throw new Error("Paid Test 1 ते 50.");
     if(type==='paid'&&!planId)throw new Error("Paid Test साठी Active Plan निवडा.");
     const oldSnap=await db.collection("mcqQuestions").where("exam","==",exam).where("testType","==",type).where("testNumber","==",testNumber).get();
-    const oldDocs=[]; oldSnap.forEach(d=>{const x=d.data();const savedMode=x.testMode||"full_mock";if((x.planId||"")===(planId||"") && savedMode===testMode && (testMode!=="sectional" || (x.subject||"")===subject))oldDocs.push(d);});
+    const oldDocs=[]; oldSnap.forEach(d=>{const x=d.data();const savedMode=x.testMode||"full_mock";const belongsToCenter=x.studyCenterKey?x.studyCenterKey===activeStudyCenterKey():studyCenterForExamName(x.exam)===activeStudyCenterKey();if(belongsToCenter && (x.planId||"")===(planId||"") && savedMode===testMode && (testMode!=="sectional" || (x.subject||"")===subject))oldDocs.push(d);});
     if(!confirm(`${bulkPreviewData.length} प्रश्न ${exam} • ${type} • ${testMode==='sectional'?'Sectional / '+subject:'Full Mock'}${planId?" • "+planId:""} • Test ${testNumber} मध्ये Save करायचे? याच Test Mode + Subject मधील जुने प्रश्न Replace होतील.`))return;
     const batch=db.batch();
     oldDocs.forEach(d=>batch.delete(d.ref));
@@ -2060,7 +2089,7 @@ auth.onAuthStateChanged(async function(user){
     }
     document.body.style.display = "";
     const centerSelect=document.getElementById("activeStudyCenter");
-    try{const savedCenter=localStorage.getItem(ACTIVE_CENTER_STORAGE_KEY);if(savedCenter && ["police_center","railway_center","ssc_center"].includes(savedCenter))centerSelect.value=savedCenter;}catch(e){}
+    try{const savedCenter=localStorage.getItem(ACTIVE_CENTER_STORAGE_KEY);if(savedCenter && Object.prototype.hasOwnProperty.call(ADMIN_STUDY_CENTER_LABELS,savedCenter))centerSelect.value=savedCenter;}catch(e){}
     changeActiveStudyCenter();
     loadStudents();
     loadNews();
