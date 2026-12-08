@@ -2038,6 +2038,9 @@ window.studentLogin = async function studentLogin() {
   if (button) button.disabled = true;
   message.innerText = "Login तपासत आहे...";
   try {
+    // Student login session must survive redirect from index.html to a study-center page.
+    // Set LOCAL persistence before signing in so Firebase stores the session across page navigation.
+    await window.auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
     const result = await window.auth.signInWithEmailAndPassword(email, password);
     const user = result.user;
 
