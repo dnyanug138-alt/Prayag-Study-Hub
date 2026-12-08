@@ -170,13 +170,13 @@ function makePlanCard(plan){
 async function loadPolicePlans(){
   const list=document.getElementById('policePlans'),status=document.getElementById('planStatus');list.innerHTML='';
   try{
-    const snap=await db.collection('premiumOffers').where('examKey','==','police').get();const plans=[];
+    const snap=await db.collection('examStudyCenterPlans').where('examKey','==','police').get();const plans=[];
     snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({id:doc.id,planId:d.planId||'',name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[]})});
     plans.sort((a,b)=>a.price-b.price);
     const visiblePlans=plans.filter(p=>p.price>1);
     visiblePlans.forEach(p=>list.appendChild(makePlanCard(p)));
     status.textContent='पोलीस भरतीचे '+visiblePlans.length+' Active Plans उपलब्ध आहेत.';
-  }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
+  }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
 }
 function choosePlan(plan){
   if(!auth.currentUser){
@@ -215,7 +215,7 @@ async function restorePendingPolicePlan(){
     if(saved && String(saved.id)===String(pendingPlanId)){
       selectedPlan={...saved,id:String(saved.id)};
     }else{
-      const doc=await db.collection('premiumOffers').doc(pendingPlanId).get();
+      const doc=await db.collection('examStudyCenterPlans').doc(pendingPlanId).get();
       if(!doc.exists){console.warn('Pending Police Plan document not found:',pendingPlanId);return;}
       const d=doc.data()||{};
       selectedPlan={id:doc.id,planId:d.planId||doc.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType||''};
