@@ -525,7 +525,6 @@ button:hover {
   <nav id="homepageMenu" class="homepage-menu" aria-label="मुख्य मेनू">
     <a href="#homeSections">🏠 Home</a>
     <a href="#courses">📚 Courses</a>
-    <a href="#premiumSeries">🏆 Premium Plans</a>
     <a href="#studyGuidance">📖 अभ्यास मार्गदर्शन</a>
     <a href="#studentAuthPanel" class="student-nav-link">🎓 Student Login</a>
     <a href="#adminLoginPage" class="admin-nav-link">🔐 Admin Login</a>
@@ -1178,100 +1177,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
     <a id="homepageAdButton" href="#" style="display:inline-block;background:#fff;color:#123b68;text-decoration:none;font-weight:900;padding:12px 18px;border-radius:12px;white-space:nowrap;">🚀 Test Series सुरू करा</a>
   </div>
 </div>
-  <!-- PREMIUM TEST SERIES -->
 
-<style>
-.premium-section {
-  max-width: 1000px;
-  margin: 30px auto;
-  padding: 25px 15px;
-  background: linear-gradient(135deg,#eaf3ff,#f4edff);
-  border-radius: 18px;
-  text-align: center;
-}
-
-.premium-section h2 {
-  color: #123b68;
-}
-
-.premium-plans {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 25px;
-}
-
-.premium-card {
-  background: white;
-  width: 280px;
-  max-width: 100%;
-  padding: 25px 18px;
-  border-radius: 16px;
-  box-shadow: 0 5px 18px rgba(0,0,0,0.10);
-  border-top: 5px solid #2186c4;
-}
-
-.premium-card.yearly {
-  border-top-color: #e5a323;
-}
-
-.premium-card h3 {
-  color: #174f7e;
-}
-
-.premium-card h2 {
-  font-size: 27px;
-  color: #1679b5;
-}
-
-.premium-card button {
-  background: #1679b5;
-  color: white;
-  border: none;
-  padding: 12px 22px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.premium-card.yearly button {
-  background: #d99a19;
-}
-
-.offer-exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:20px auto;max-width:1050px}
-.offer-exam-grid button{width:100%;min-height:62px;border-radius:13px;background:linear-gradient(135deg,#123b68,#1769aa);font-weight:700;box-shadow:0 5px 14px rgba(18,59,104,.15)}
-.offer-note{font-size:13px;color:#64748b;margin-top:12px}
-.offer-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
-.offer-card{position:relative;background:#fff;border:1px solid #dbe5f1;border-radius:14px;padding:16px;text-align:left;box-shadow:0 4px 14px rgba(18,59,104,.07);overflow:hidden}
-.offer-card.featured{border:2px solid #16a34a;box-shadow:0 7px 20px rgba(22,163,74,.13)}
-.offer-card h4{margin:0 0 8px;color:#123b68;font-size:17px}
-.offer-price{font-size:29px;font-weight:800;color:#087d58;margin:4px 0}
-.offer-duration{font-size:13px;color:#64748b;margin:0 0 10px}
-.offer-card ul{padding-left:18px;margin:8px 0 14px;color:#475569;font-size:13px;line-height:1.7}
-.offer-card button{width:100%;margin:0;background:#1769aa}
-.offer-card.featured button{background:#15803d}
-.offer-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.3px;color:#166534;background:#dcfce7;border-radius:20px;padding:5px 9px;margin-bottom:8px}
-@media(max-width:600px){.offer-exam-grid{grid-template-columns:1fr 1fr;gap:8px}.offer-exam-grid button{font-size:12px;padding:10px 6px}.offer-cards{grid-template-columns:1fr 1fr;gap:8px}.offer-card{padding:12px}.offer-price{font-size:24px}.offer-card ul{font-size:12px;padding-left:15px}}
-@media(max-width:380px){.offer-cards{grid-template-columns:1fr}}
-
-</style>
-
-<div id="premiumSeries" class="premium-section">
-  <h2>👑 Prayag Study Hub – Premium Offers</h2>
-  <p>प्रत्येक परीक्षेसाठी स्वतंत्र Plans निवडा. पहिल्या 5 टेस्ट Free आणि पुढील 45 टेस्ट Paid.</p>
-  <div class="offer-exam-grid">
-    <button type="button" onclick="openExamOffers('talathi')">📋 तलाठी भरती – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('saralseva')">🏛️ सरळसेवा – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('health')">🏥 आरोग्य सेवक – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('railway')">🚆 Railway – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('ssc')">📝 SSC – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('sscchsl')">📘 SSC CHSL – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('ssccgl')">📘 SSC CGL – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('groupc')">🏅 Combined Group C – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('mpsc')">📚 MPSC – Offers पहा</button>
-    <button type="button" onclick="openExamOffers('banking')">🏦 Banking – Offers पहा</button>
-  </div>
   <p class="offer-note">किंमत आणि वैधता Admin Panel मधून प्रत्येक परीक्षेसाठी स्वतंत्र बदलता येईल.</p>
 </div>
 
@@ -2158,8 +2064,29 @@ auth.onAuthStateChanged(async function(user) {
     return;
   }
 
-  // Payment-plan return is handled only by studentLogin() after Firebase sign-in.
-  // Keeping a second redirect here caused a race and could clear the pending return data.
+  // Return students to the exact study-center/payment URL they came from.
+  // The selected plan ID is already in that URL and is restored by the center page.
+  try {
+    let returnTo = new URLSearchParams(window.location.search).get("returnTo");
+    if (!returnTo) {
+      const pendingCenter = JSON.parse(localStorage.getItem("prayagPendingStudyCenter") || "null");
+      if (pendingCenter && typeof pendingCenter.url === "string") returnTo = pendingCenter.url;
+    }
+    if (returnTo) {
+      const target = new URL(returnTo, window.location.href);
+      if (target.origin === window.location.origin && /(^|\/)police-bharti\.html$/i.test(target.pathname) && target.searchParams.get("pendingPlanId")) {
+        localStorage.removeItem("prayagPendingStudyCenter");
+        window.location.replace(target.href);
+        return;
+      }
+      if (target.origin === window.location.origin && /\.html$/i.test(target.pathname)) {
+        window.location.replace(target.href);
+        return;
+      }
+    }
+  } catch (returnError) {
+    console.warn("Student return URL could not be processed:", returnError);
+  }
 
   if (pendingExamLaunch) {
     // Login was requested as part of starting an exam: continue that exact test.
