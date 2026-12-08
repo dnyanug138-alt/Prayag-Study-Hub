@@ -201,7 +201,17 @@ function choosePlan(plan){
   document.getElementById('purchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function restorePendingPolicePlan(){
-  const user=auth.currentUser;if(!user)return;
+  // Firebase Auth कडून currentUser restore होण्यासाठी थोडा वेळ लागू शकतो.
+  // Login redirect नंतर URL मधील pendingPlanId असेल तर Auth session येईपर्यंत थांबा.
+  let user=auth.currentUser;
+  for(let attempt=0;!user && attempt<20;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,250));
+    user=auth.currentUser;
+  }
+  if(!user){
+    console.warn('Pending Police Plan: Firebase student session is not ready yet.');
+    return;
+  }
   const params=new URLSearchParams(window.location.search);
   const pendingPlanId=params.get('pendingPlanId');
   if(!pendingPlanId)return;
@@ -447,13 +457,19 @@ auth.onAuthStateChanged(async user=>{
     autoStartPendingPoliceFreeTest();
 
     // इतर विद्यार्थी सुविधा स्वतंत्रपणे लोड करा.
+    // URL मध्ये pendingPlanId असल्यास payment section restore होईपर्यंत पुन्हा प्रयत्न करा.
     restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan restore:',e));
     loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
     watchPoliceApproval(user);
   }
 });
 // Auth state callback उशिरा आल्यासही selected test तपासा.
-window.addEventListener('load',()=>setTimeout(autoStartPendingPoliceFreeTest,1000));
+window.addEventListener('load',()=>{
+  setTimeout(autoStartPendingPoliceFreeTest,1000);
+  if(new URLSearchParams(window.location.search).get('pendingPlanId')){
+    setTimeout(()=>restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan load retry:',e)),1200);
+  }
+});
 loadPolicePlans();
 loadPoliceSyllabusForStudents();
 </script>
