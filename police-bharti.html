@@ -200,45 +200,68 @@ function choosePlan(plan){
   document.getElementById('paymentMessage').textContent='';
   document.getElementById('purchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
-async function restorePendingPolicePlan(){
-  // Firebase Auth कडून currentUser restore होण्यासाठी थोडा वेळ लागू शकतो.
-  // Login redirect नंतर URL मधील pendingPlanId असेल तर Auth session येईपर्यंत थांबा.
-  let user=auth.currentUser;
-  for(let attempt=0;!user && attempt<20;attempt++){
-    await new Promise(resolve=>setTimeout(resolve,250));
-    user=auth.currentUser;
-  }
-  if(!user){
-    console.warn('Pending Police Plan: Firebase student session is not ready yet.');
-    return;
-  }
-  const params=new URLSearchParams(window.location.search);
-  const pendingPlanId=params.get('pendingPlanId');
-  if(!pendingPlanId)return;
-  const purchaseBox=document.getElementById('purchaseBox');
-  const chosenPlan=document.getElementById('chosenPlan');
-  const paymentMessage=document.getElementById('paymentMessage');
-  try{
-    // प्रथम localStorage मधील निवडलेला Plan वापरा; त्यामुळे Firestore read/race मुळे Box अडकणार नाही.
-    let saved=null;
-    try{saved=JSON.parse(localStorage.getItem('prayagPendingPoliceSelectedPlan')||'null')}catch(e){}
-    if(saved && String(saved.id)===String(pendingPlanId)){
-      selectedPlan={...saved,id:String(saved.id)};
-    }else{
-      const doc=await db.collection('examStudyCenterPlans').doc(pendingPlanId).get();
-      if(!doc.exists){console.warn('Pending Police Plan document not found:',pendingPlanId);return;}
-      const d=doc.data()||{};
-      selectedPlan={id:doc.id,planId:d.planId||doc.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType||''};
+let policePendingRestorePromise=null;
+async function restorePendingPolicePlan(authUser=null){
+  // Auth callback आणि window.load या दोन्हीकडून एकाच वेळी restore होऊ नये.
+  if(policePendingRestorePromise)return policePendingRestorePromise;
+  policePendingRestorePromise=(async()=>{
+    const params=new URLSearchParams(window.location.search);
+    const pendingPlanId=params.get('pendingPlanId');
+    if(!pendingPlanId)return;
+
+    const purchaseBox=document.getElementById('purchaseBox');
+    const chosenPlan=document.getElementById('chosenPlan');
+    const paymentMessage=document.getElementById('paymentMessage');
+    let user=authUser||auth.currentUser;
+    for(let attempt=0;!user && attempt<20;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,250));
+      user=auth.currentUser;
     }
-    chosenPlan.textContent=selectedPlan.name+' | ₹'+selectedPlan.price+(selectedPlan.days?' | '+selectedPlan.days+' दिवस':'');
-    purchaseBox.style.display='block';
-    purchaseBox.hidden=false;
-    if(paymentMessage)paymentMessage.textContent='';
-    // Plan यशस्वीपणे restore झाल्यानंतरच जतन केलेली माहिती हटवा.
-    try{localStorage.removeItem('prayagPendingPoliceSelectedPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}
-    purchaseBox.scrollIntoView({behavior:'smooth',block:'start'});
-    history.replaceState({},document.title,'police-bharti.html#purchaseBox');
-  }catch(e){console.warn('Pending Police Plan restore failed:',e);}
+    if(!user){
+      if(purchaseBox){purchaseBox.style.display='block';purchaseBox.hidden=false;}
+      if(paymentMessage)paymentMessage.textContent='विद्यार्थी Login पूर्ण झाले आहे; Firebase Session तयार होत आहे. कृपया पेज Refresh करा.';
+      console.warn('Pending Police Plan: Firebase student session is not ready.');
+      return;
+    }
+
+    try{
+      // आधी Login पूर्वी जतन केलेला Plan वापरा; नसेल तर Firestore मधून मिळवा.
+      let saved=null;
+      try{saved=JSON.parse(localStorage.getItem('prayagPendingPoliceSelectedPlan')||'null')}catch(e){saved=null;}
+      if(saved && String(saved.id)===String(pendingPlanId)){
+        selectedPlan={...saved,id:String(saved.id)};
+      }else{
+        const doc=await db.collection('examStudyCenterPlans').doc(pendingPlanId).get();
+        if(!doc.exists)throw new Error('निवडलेला Plan Firestore मध्ये सापडला नाही. कृपया पुन्हा Plan निवडा.');
+        const d=doc.data()||{};
+        selectedPlan={id:doc.id,planId:d.planId||doc.id,name:d.name||d.planId||'Police Bharti Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],requestType:d.requestType||''};
+      }
+      if(!selectedPlan || !selectedPlan.name || !Number.isFinite(Number(selectedPlan.price)) || Number(selectedPlan.price)<=0){
+        throw new Error('निवडलेल्या Plan ची माहिती अपूर्ण आहे. कृपया पुन्हा Plan निवडा.');
+      }
+
+      chosenPlan.textContent=selectedPlan.name+' | ₹'+selectedPlan.price+(selectedPlan.days?' | '+selectedPlan.days+' दिवस':'');
+      purchaseBox.style.display='block';
+      purchaseBox.hidden=false;
+      purchaseBox.removeAttribute('hidden');
+      if(paymentMessage)paymentMessage.textContent='';
+      purchaseBox.scrollIntoView({behavior:'smooth',block:'start'});
+
+      // Box प्रत्यक्ष उघडल्यानंतरच pending माहिती हटवा.
+      try{localStorage.removeItem('prayagPendingPoliceSelectedPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}
+      const cleanUrl=new URL(window.location.href);
+      cleanUrl.searchParams.delete('pendingPlanId');
+      cleanUrl.hash='purchaseBox';
+      history.replaceState({},document.title,cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
+    }catch(e){
+      console.error('Pending Police Plan restore failed:',e);
+      purchaseBox.style.display='block';
+      purchaseBox.hidden=false;
+      if(paymentMessage)paymentMessage.textContent=(e&&e.message?e.message:'Plan उघडताना अडचण आली.')+' कृपया पुन्हा Plan निवडा किंवा पेज Refresh करा.';
+    }
+  })();
+  try{return await policePendingRestorePromise;}
+  finally{policePendingRestorePromise=null;}
 }
 
 async function loadPolicePaidTests(){
@@ -458,7 +481,7 @@ auth.onAuthStateChanged(async user=>{
 
     // इतर विद्यार्थी सुविधा स्वतंत्रपणे लोड करा.
     // URL मध्ये pendingPlanId असल्यास payment section restore होईपर्यंत पुन्हा प्रयत्न करा.
-    restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan restore:',e));
+    restorePendingPolicePlan(user).catch(e=>console.warn('Pending Police Plan restore:',e));
     loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
     watchPoliceApproval(user);
   }
@@ -467,7 +490,7 @@ auth.onAuthStateChanged(async user=>{
 window.addEventListener('load',()=>{
   setTimeout(autoStartPendingPoliceFreeTest,1000);
   if(new URLSearchParams(window.location.search).get('pendingPlanId')){
-    setTimeout(()=>restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan load retry:',e)),1200);
+    setTimeout(()=>restorePendingPolicePlan(auth.currentUser).catch(e=>console.warn('Pending Police Plan load retry:',e)),1200);
   }
 });
 loadPolicePlans();
