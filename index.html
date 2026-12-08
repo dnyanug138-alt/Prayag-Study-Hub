@@ -2158,29 +2158,8 @@ auth.onAuthStateChanged(async function(user) {
     return;
   }
 
-  // Return students to the exact study-center/payment URL they came from.
-  // The selected plan ID is already in that URL and is restored by the center page.
-  try {
-    let returnTo = new URLSearchParams(window.location.search).get("returnTo");
-    if (!returnTo) {
-      const pendingCenter = JSON.parse(localStorage.getItem("prayagPendingStudyCenter") || "null");
-      if (pendingCenter && typeof pendingCenter.url === "string") returnTo = pendingCenter.url;
-    }
-    if (returnTo) {
-      const target = new URL(returnTo, window.location.href);
-      if (target.origin === window.location.origin && /(^|\/)police-bharti\.html$/i.test(target.pathname) && target.searchParams.get("pendingPlanId")) {
-        localStorage.removeItem("prayagPendingStudyCenter");
-        window.location.replace(target.href);
-        return;
-      }
-      if (target.origin === window.location.origin && /\.html$/i.test(target.pathname)) {
-        window.location.replace(target.href);
-        return;
-      }
-    }
-  } catch (returnError) {
-    console.warn("Student return URL could not be processed:", returnError);
-  }
+  // Payment-plan return is handled only by studentLogin() after Firebase sign-in.
+  // Keeping a second redirect here caused a race and could clear the pending return data.
 
   if (pendingExamLaunch) {
     // Login was requested as part of starting an exam: continue that exact test.
