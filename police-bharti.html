@@ -146,42 +146,162 @@ const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persiste
 
 async function loadPoliceSyllabusForStudents(){
   const box=document.getElementById('policeSyllabusStudentList');
-  const status=document.getElementById('policeSyllabusStatus');if(!box||!status)return;
+  const status=document.getElementById('policeSyllabusStatus');
+  if(!box||!status)return;
+
   try{
+    // अभ्यासक्रम हा मुख्य डेटा आहे. तो स्वतंत्रपणे लोड करा.
     const snap=await db.collection('policeSyllabus').where('examKey','==','police').get();
     const order=['अंकगणित','सामान्य ज्ञान व चालू घडामोडी','बुद्धिमत्ता चाचणी','मराठी व्याकरण'];
-    const rows=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
-    rows.sort((a,b)=>order.indexOf(a.subject)-order.indexOf(b.subject));
-    const user=auth.currentUser;
-    let paid=false,planId='';
-    if(user){const studentSnap=await db.collection('students').doc(user.uid).get();const sd=studentSnap.exists?(studentSnap.data()||{}):{};const membership=sd.memberships&&sd.memberships.police;if(membership&&membership.active===true){paid=true;planId=membership.planId||'';}}
-    const [materialsSnap,testsSnap]=await Promise.all([db.collection('studyMaterials').get(),db.collection('testSeries').where('exam','==','Police Bharti').get()]);
-    const materials={};materialsSnap.forEach(x=>{materials[x.id]={id:x.id,...(x.data()||{})};});
-    const tests={};testsSnap.forEach(x=>{tests[x.id]={id:x.id,...(x.data()||{})};});
+    const rows=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      if(d.active!==false)rows.push({id:doc.id,...d});
+    });
+    rows.sort((a,b)=>{
+      const ai=order.indexOf(a.subject),bi=order.indexOf(b.subject);
+      return (ai<0?999:ai)-(bi<0?999:bi);
+    });
+
     box.innerHTML='';
-    if(!rows.length){status.textContent='अभ्यासक्रम लवकरच उपलब्ध होईल.';return;}
+    if(!rows.length){
+      status.textContent='अभ्यासक्रम लवकरच उपलब्ध होईल.';
+      return;
+    }
     box.classList.add('syllabus-grid');
+
+    // Optional resources / paid access must not block the syllabus itself.
+    let paid=false,planId='';
+    const user=auth.currentUser;
+    if(user){
+      try{
+        const studentSnap=await db.collection('students').doc(user.uid).get();
+        const sd=studentSnap.exists?(studentSnap.data()||{}):{};
+        const membership=sd.memberships&&sd.memberships.police;
+        if(membership&&membership.active===true){
+          paid=true;
+          planId=membership.planId||'';
+        }
+      }catch(e){
+        console.warn('Police membership lookup (optional):',e);
+      }
+    }
+
+    const resourceIds={materials:new Set(),tests:new Set()};
+    rows.forEach(d=>{
+      (Array.isArray(d.topicResources)?d.topicResources:[]).forEach(r=>{
+        (Array.isArray(r.materialIds)?r.materialIds:[]).forEach(id=>resourceIds.materials.add(id));
+        (Array.isArray(r.testIds)?r.testIds:[]).forEach(id=>resourceIds.tests.add(id));
+      });
+    });
+
+    const materials={},tests={};
+    const materialReads=[...resourceIds.materials].map(id=>
+      db.collection('studyMaterials').doc(id).get()
+    );
+    const testReads=[...resourceIds.tests].map(id=>
+      db.collection('testSeries').doc(id).get()
+    );
+    const [materialResults,testResults]=await Promise.all([
+      Promise.allSettled(materialReads),
+      Promise.allSettled(testReads)
+    ]);
+    materialResults.forEach(result=>{
+      if(result.status==='fulfilled'&&result.value.exists){
+        const d=result.value.data()||{};
+        materials[result.value.id]={id:result.value.id,...d};
+      }else if(result.status==='rejected'){
+        console.warn('Police syllabus note lookup (optional):',result.reason);
+      }
+    });
+    testResults.forEach(result=>{
+      if(result.status==='fulfilled'&&result.value.exists){
+        const d=result.value.data()||{};
+        tests[result.value.id]={id:result.value.id,...d};
+      }else if(result.status==='rejected'){
+        console.warn('Police syllabus test lookup (optional):',result.reason);
+      }
+    });
+
     rows.forEach((d,index)=>{
-      const card=document.createElement('details');card.className='syllabus-subject';if(index===0)card.open=true;
-      const title=document.createElement('summary');title.textContent=d.subject||'विषय';
-      const body=document.createElement('div');body.className='syllabus-subject-body';
-      const desc=document.createElement('p');desc.textContent=d.description||'या विषयातील अभ्यासाचे महत्त्वाचे मुद्दे';body.appendChild(desc);
+      const card=document.createElement('details');
+      card.className='syllabus-subject';
+      if(index===0)card.open=true;
+
+      const title=document.createElement('summary');
+      title.textContent=d.subject||'विषय';
+
+      const body=document.createElement('div');
+      body.className='syllabus-subject-body';
+
+      const desc=document.createElement('p');
+      desc.textContent=d.description||'या विषयातील अभ्यासाचे महत्त्वाचे मुद्दे';
+      body.appendChild(desc);
+
       const resources=Array.isArray(d.topicResources)?d.topicResources:[];
       (Array.isArray(d.topics)?d.topics:[]).forEach(topic=>{
-        const section=document.createElement('div');section.style.cssText='padding:9px 0;border-top:1px solid #e2eaf3';
-        const topicTitle=document.createElement('b');topicTitle.textContent=topic;section.appendChild(topicTitle);
+        const section=document.createElement('div');
+        section.style.cssText='padding:9px 0;border-top:1px solid #e2eaf3';
+
+        const topicTitle=document.createElement('b');
+        topicTitle.textContent=topic;
+        section.appendChild(topicTitle);
+
         const mapped=resources.find(x=>x.topic===topic)||{materialIds:[],testIds:[]};
-        const noteRows=(mapped.materialIds||[]).map(id=>materials[id]).filter(x=>x&&x.exam==='Police Bharti'&&(x.access!=='paid'||paid));
-        const testRows=(mapped.testIds||[]).map(id=>tests[id]).filter(x=>x&&x.active!==false&&(String(x.testType||'free').toLowerCase()!=='paid'||(paid&&(!x.planId||!planId||x.planId===planId))));
-        if(noteRows.length){const heading=document.createElement('div');heading.textContent='📄 PDF Notes';heading.style.cssText='font-weight:700;margin-top:6px';section.appendChild(heading);noteRows.forEach(n=>{const link=document.createElement('a');link.href=n.url||'#';link.target='_blank';link.rel='noopener noreferrer';link.textContent='↗ '+(n.title||'PDF Notes');link.style.cssText='display:block;padding:3px 0;color:#1769aa';section.appendChild(link);});}
-        if(testRows.length){const heading=document.createElement('div');heading.textContent='🎯 Test Series';heading.style.cssText='font-weight:700;margin-top:6px';section.appendChild(heading);testRows.forEach(t=>{const link=document.createElement('a');link.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';link.textContent='▶ '+(t.title||('Test '+(t.testNumber||'')));link.style.cssText='display:block;padding:3px 0;color:#087d58;font-weight:700';section.appendChild(link);});}
-        if(!noteRows.length&&!testRows.length){const empty=document.createElement('p');empty.textContent='या उपविषयासाठी Notes / Tests लवकरच उपलब्ध होतील.';empty.style.cssText='margin:4px 0;color:#8492a6';section.appendChild(empty);}
+        const noteRows=(mapped.materialIds||[])
+          .map(id=>materials[id])
+          .filter(x=>x&&x.exam==='Police Bharti'&&(x.access!=='paid'||paid));
+        const testRows=(mapped.testIds||[])
+          .map(id=>tests[id])
+          .filter(x=>x&&x.active!==false&&
+            (String(x.testType||'free').toLowerCase()!=='paid'||
+             (paid&&(!x.planId||!planId||x.planId===planId))));
+
+        if(noteRows.length){
+          const heading=document.createElement('div');
+          heading.textContent='📄 PDF Notes';
+          heading.style.cssText='font-weight:700;margin-top:6px';
+          section.appendChild(heading);
+          noteRows.forEach(n=>{
+            const link=document.createElement('a');
+            link.href=n.url||'#';
+            link.target='_blank';
+            link.rel='noopener noreferrer';
+            link.textContent='↗ '+(n.title||'PDF Notes');
+            link.style.cssText='display:block;padding:3px 0;color:#1769aa';
+            section.appendChild(link);
+          });
+        }
+        if(testRows.length){
+          const heading=document.createElement('div');
+          heading.textContent='🎯 Test Series';
+          heading.style.cssText='font-weight:700;margin-top:6px';
+          section.appendChild(heading);
+          testRows.forEach(t=>{
+            const link=document.createElement('a');
+            link.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
+            link.textContent='▶ '+(t.title||('Test '+(t.testNumber||'')));
+            link.style.cssText='display:block;padding:3px 0;color:#087d58;font-weight:700';
+            section.appendChild(link);
+          });
+        }
+        if(!noteRows.length&&!testRows.length){
+          const empty=document.createElement('p');
+          empty.textContent='या उपविषयासाठी Notes / Tests लवकरच उपलब्ध होतील.';
+          empty.style.cssText='margin:4px 0;color:#8492a6';
+          section.appendChild(empty);
+        }
         body.appendChild(section);
       });
-      card.append(title,body);box.appendChild(card);
+
+      card.append(title,body);
+      box.appendChild(card);
     });
     status.textContent='विषयानुसार अभ्यासक्रम, Notes आणि Test Series उपलब्ध आहेत.';
-  }catch(e){status.textContent='अभ्यासक्रम लोड करता आला नाही. कृपया नंतर पुन्हा प्रयत्न करा.';console.warn('Police syllabus load:',e);}
+  }catch(e){
+    status.textContent='अभ्यासक्रम लोड करता आला नाही. कृपया नंतर पुन्हा प्रयत्न करा.';
+    console.error('Police syllabus load:',e);
+  }
 }
 let selectedPlan=null;
 function makePlanCard(plan){
