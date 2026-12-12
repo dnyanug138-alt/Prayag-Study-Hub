@@ -295,6 +295,29 @@ async function loadExamPlans(){
     console.error('Railway plans load:',error);
   }
 }
+// Login साठी जाणारा navigation आणि सामान्य Home/Back navigation वेगळे ओळखा.
+let railwayPendingPlanRestoreInProgress=false;
+window.__railwayLoginRedirectInProgress=false;
+function clearRailwayPendingPlan(){
+  try{
+    localStorage.removeItem('prayagPendingStudyCenter');
+    localStorage.removeItem('prayagPendingRailwaySelectedPlan');
+  }catch(e){console.warn('Railway pending Plan cleanup failed:',e)}
+}
+// विद्यार्थी Payment पेज सोडून Home किंवा Back वापरल्यास जुना redirect रद्द करा.
+window.addEventListener('pagehide',()=>{
+  if(!window.__railwayLoginRedirectInProgress)clearRailwayPendingPlan();
+});
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||window.__railwayLoginRedirectInProgress)return;
+  try{
+    const destination=new URL(link.href,window.location.href);
+    const isHome=destination.origin===window.location.origin &&
+      (destination.pathname==='/' || /\/index\.html$/i.test(destination.pathname));
+    if(isHome)clearRailwayPendingPlan();
+  }catch(e){}
+});
 function openExamPayment(plan){
   selectedExamPlan=plan;
   document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';
@@ -322,6 +345,7 @@ function chooseExamPlan(plan){
     const loginUrl=new URL('index.html',window.location.href);
     loginUrl.searchParams.set('returnTo',target.href);
     loginUrl.hash='studentAuthPanel';
+    window.__railwayLoginRedirectInProgress=true;
     window.location.assign(loginUrl.href);
     return;
   }
@@ -334,7 +358,8 @@ async function restorePendingExamPlan(authUser){
   if(!pendingPlanId){
     try{const pending=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(pending&&pending.url){const saved=new URL(pending.url,window.location.href);if(saved.pathname.endsWith('/railway.html')||saved.pathname==='railway.html')pendingPlanId=saved.searchParams.get('pendingPlanId');}}catch(e){}
   }
-  if(!pendingPlanId)return;
+  if(!pendingPlanId||railwayPendingPlanRestoreInProgress)return;
+  railwayPendingPlanRestoreInProgress=true;
   const status=document.getElementById('examPaymentMessage');
   let restoredPlan=null;
   try{
@@ -354,14 +379,13 @@ async function restorePendingExamPlan(authUser){
     }catch(e){}
   }
   if(!restoredPlan){
+    railwayPendingPlanRestoreInProgress=false;
     if(status)status.textContent='निवडलेला Plan अजून उघडता आला नाही. Internet/Firestore तपासून पेज Refresh करा.';
     return;
   }
   openExamPayment(restoredPlan);
-  try{
-    localStorage.removeItem('prayagPendingStudyCenter');
-    localStorage.removeItem('prayagPendingRailwaySelectedPlan');
-  }catch(e){}
+  clearRailwayPendingPlan();
+  // URL मधील pendingPlanId काढल्यामुळे Refresh/Back वर जुना Plan आपोआप उघडणार नाही.
   history.replaceState({},document.title,'railway.html#examPurchaseBox');
 }
 async function loadRailwayPaidTests(){
