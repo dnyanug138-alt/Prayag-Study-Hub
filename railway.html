@@ -167,13 +167,21 @@ const examFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDo
 if(!firebase.apps.length) firebase.initializeApp(examFirebaseConfig);
 const examAuth=firebase.auth(), examDb=firebase.firestore();
 
+function normalizeRailwayTopicResources(value){
+  if(Array.isArray(value))return value.map(x=>({topic:String(x?.topic||"").trim(),materialIds:Array.isArray(x?.materialIds)?x.materialIds:[],testIds:Array.isArray(x?.testIds)?x.testIds:[]})).filter(x=>x.topic);
+  if(value&&typeof value==="object")return Object.entries(value).map(([topic,x])=>({topic:String(x?.topic||topic).trim(),materialIds:Array.isArray(x?.materialIds)?x.materialIds:[],testIds:Array.isArray(x?.testIds)?x.testIds:[]})).filter(x=>x.topic);
+  return [];
+}
 async function loadRailwaySyllabusForStudents(){
   const box=document.getElementById("railwaySyllabusStudentList"),status=document.getElementById("railwaySyllabusStatus");if(!box||!status)return;
   try{
     let snap=await examDb.collection("studyCenterSyllabus").where("examKey","==","railway").get();
-    // Backward-compatible fallback until the Admin Panel completes the safe copy.
-    if(snap.empty)snap=await examDb.collection("policeSyllabus").where("examKey","==","railway").get();
-    const rows=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
+    // Read legacy data too, so nothing disappears during the collection transition.
+    const legacySnap=await examDb.collection("policeSyllabus").where("examKey","==","railway").get();
+    const sourceDocs=new Map();
+    legacySnap.forEach(doc=>sourceDocs.set(doc.id,doc));
+    snap.forEach(doc=>sourceDocs.set(doc.id,doc));
+    const rows=[];sourceDocs.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
     const order=["Mathematics","Reasoning","GK/GS"];
     // Merge duplicate syllabus documents for the same Railway subject.
     // Admin may have older duplicate docs; keep all topics and linked resources visible.
@@ -183,7 +191,7 @@ async function loadRailwaySyllabusForStudents(){
       if(!grouped.has(key)){grouped.set(key,{...row,topics:[],topicResources:[]});}
       const target=grouped.get(key);
       (Array.isArray(row.topics)?row.topics:[]).forEach(topic=>{if(!target.topics.includes(topic))target.topics.push(topic);});
-      (Array.isArray(row.topicResources)?row.topicResources:[]).forEach(resource=>{
+      normalizeRailwayTopicResources(row.topicResources).forEach(resource=>{
         const topic=String(resource.topic||"").trim();if(!topic)return;
         let existing=target.topicResources.find(x=>x.topic===topic);
         if(!existing){existing={topic,materialIds:[],testIds:[]};target.topicResources.push(existing);}
@@ -202,7 +210,7 @@ async function loadRailwaySyllabusForStudents(){
       const studentSnap=await examDb.collection("students").doc(user.uid).get(),sd=studentSnap.exists?(studentSnap.data()||{}):{},memberships=sd.memberships||{};
       Object.entries(memberships).forEach(([key,m])=>{if(key.startsWith("railway")&&railwayMembershipIsCurrent(m)){paid=true;if(m.planId)paidPlanIds.add(String(m.planId));}});
     }catch(e){console.warn("Railway membership lookup:",e);}}
-    const resourceIds={materials:new Set(),tests:new Set()};rows.forEach(d=>(Array.isArray(d.topicResources)?d.topicResources:[]).forEach(r=>{(Array.isArray(r.materialIds)?r.materialIds:[]).forEach(id=>resourceIds.materials.add(id));(Array.isArray(r.testIds)?r.testIds:[]).forEach(id=>resourceIds.tests.add(id));}));
+    const resourceIds={materials:new Set(),tests:new Set()};rows.forEach(d=>normalizeRailwayTopicResources(d.topicResources).forEach(r=>{(Array.isArray(r.materialIds)?r.materialIds:[]).forEach(id=>resourceIds.materials.add(id));(Array.isArray(r.testIds)?r.testIds:[]).forEach(id=>resourceIds.tests.add(id));}));
     const materials={},tests={};
     const [materialResults,testResults]=await Promise.all([Promise.allSettled([...resourceIds.materials].map(id=>examDb.collection("studyMaterials").doc(id).get())),Promise.allSettled([...resourceIds.tests].map(id=>examDb.collection("testSeries").doc(id).get()))]);
     materialResults.forEach(r=>{if(r.status==="fulfilled"&&r.value.exists)materials[r.value.id]={id:r.value.id,...(r.value.data()||{})};else if(r.status==="rejected")console.warn("Railway Notes lookup:",r.reason);});
@@ -212,7 +220,7 @@ async function loadRailwaySyllabusForStudents(){
       const title=document.createElement("summary");title.textContent=({"Mathematics":"Mathematics (गणित)","Reasoning":"Reasoning (सामान्य बुद्धिमत्ता)","GK/GS":"GK/GS (सामान्य ज्ञान व सामान्य विज्ञान)"})[d.subject]||d.subject||"विषय";
       const body=document.createElement("div");body.className="syllabus-subject-body";
       const desc=document.createElement("p");desc.textContent=d.description||"सर्व Railway परीक्षांसाठी Common विषय";body.appendChild(desc);
-      const resources=Array.isArray(d.topicResources)?d.topicResources:[];
+      const resources=normalizeRailwayTopicResources(d.topicResources);
       (Array.isArray(d.topics)?d.topics:[]).forEach(topic=>{
         const section=document.createElement("div");section.style.cssText="padding:9px 0;border-top:1px solid #e2eaf3";
         const topicTitle=document.createElement("b");topicTitle.textContent=topic;section.appendChild(topicTitle);
