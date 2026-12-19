@@ -170,26 +170,11 @@ const examAuth=firebase.auth(), examDb=firebase.firestore();
 async function loadRailwaySyllabusForStudents(){
   const box=document.getElementById("railwaySyllabusStudentList"),status=document.getElementById("railwaySyllabusStatus");if(!box||!status)return;
   try{
-    // नवीन व जुन्या Admin syllabus दोन्ही ठिकाणांहून नोंदी वाचा.
-    const [railwaySnap,legacySnap]=await Promise.all([
-      examDb.collection("policeSyllabus").where("examKey","==","railway_ntpc_ug").get(),
-      examDb.collection("studyCenterSyllabus").where("examKey","==","railway").get().catch(()=>null)
-    ]);
-    const bySubject=new Map();
-    const addRows=(snap)=>{if(!snap)return;snap.forEach(doc=>{
-      const d=doc.data()||{};if(d.active===false)return;
-      const subject=String(d.subject||"").trim();if(!subject)return;
-      const old=bySubject.get(subject);
-      if(!old){bySubject.set(subject,{id:doc.id,...d,topics:[...(Array.isArray(d.topics)?d.topics:[])],topicResources:[...(Array.isArray(d.topicResources)?d.topicResources:[])]});return;}
-      (Array.isArray(d.topics)?d.topics:[]).forEach(t=>{if(!old.topics.includes(t))old.topics.push(t);});
-      (Array.isArray(d.topicResources)?d.topicResources:[]).forEach(r=>{const i=old.topicResources.findIndex(x=>x.topic===r.topic);if(i<0)old.topicResources.push(r);else old.topicResources[i]={...old.topicResources[i],...r,materialIds:[...new Set([...(old.topicResources[i].materialIds||[]),...(r.materialIds||[])])],testIds:[...new Set([...(old.topicResources[i].testIds||[]),...(r.testIds||[])])]};});
-      if(!old.description&&d.description)old.description=d.description;
-    });};
-    addRows(railwaySnap);addRows(legacySnap);
-    const order=["Mathematics","गणित (Mathematics)","गणित","Reasoning","सामान्य बुद्धिमत्ता व तर्कशक्ती","GK/GS","सामान्य ज्ञान व सामान्य विज्ञान","सामान्य जागरूकता (General Awareness)","सामान्य विज्ञान"];
-    const rows=[...bySubject.values()];
+    const snap=await examDb.collection("policeSyllabus").where("examKey","==","railway_ntpc_ug").get();
+    const rows=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
+    const order=["गणित (Mathematics)","सामान्य बुद्धिमत्ता व तर्कशक्ती","सामान्य जागरूकता (General Awareness)","सामान्य विज्ञान"];
     rows.sort((a,b)=>{const ai=order.indexOf(a.subject),bi=order.indexOf(b.subject);return (ai<0?999:ai)-(bi<0?999:bi);});
-    box.innerHTML="";if(!rows.length){status.textContent="Railway अभ्यासक्रम Admin Panel मधून जोडल्यावर येथे दिसेल.";return;}box.classList.add("syllabus-grid");
+    box.innerHTML="";if(!rows.length){status.textContent="Railway NTPC UG अभ्यासक्रम लवकरच उपलब्ध होईल.";return;}box.classList.add("syllabus-grid");
     let paid=false,planId="";const user=examAuth.currentUser;
     if(user){try{const studentSnap=await examDb.collection("students").doc(user.uid).get(),sd=studentSnap.exists?(studentSnap.data()||{}):{},membership=(sd.memberships||{}).railway_ntpc_ug;if(railwayMembershipIsCurrent(membership)){paid=true;planId=membership.planId||"";}}catch(e){console.warn("Railway membership lookup:",e);}}
     const resourceIds={materials:new Set(),tests:new Set()};rows.forEach(d=>(Array.isArray(d.topicResources)?d.topicResources:[]).forEach(r=>{(Array.isArray(r.materialIds)?r.materialIds:[]).forEach(id=>resourceIds.materials.add(id));(Array.isArray(r.testIds)?r.testIds:[]).forEach(id=>resourceIds.tests.add(id));}));
@@ -197,10 +182,9 @@ async function loadRailwaySyllabusForStudents(){
     const [materialResults,testResults]=await Promise.all([Promise.allSettled([...resourceIds.materials].map(id=>examDb.collection("studyMaterials").doc(id).get())),Promise.allSettled([...resourceIds.tests].map(id=>examDb.collection("testSeries").doc(id).get()))]);
     materialResults.forEach(r=>{if(r.status==="fulfilled"&&r.value.exists)materials[r.value.id]={id:r.value.id,...(r.value.data()||{})};else if(r.status==="rejected")console.warn("Railway Notes lookup:",r.reason);});
     testResults.forEach(r=>{if(r.status==="fulfilled"&&r.value.exists)tests[r.value.id]={id:r.value.id,...(r.value.data()||{})};else if(r.status==="rejected")console.warn("Railway Test lookup:",r.reason);});
-    const isRailwayResource=x=>{if(!x)return false;const center=String(x.studyCenterKey||"").toLowerCase(),exam=String(x.exam||"").toLowerCase();return (!center||center==="railway_center")&&(!exam||exam==="railway"||exam.includes("railway")||exam.includes("rrb"));};
     rows.forEach((d,index)=>{
       const card=document.createElement("details");card.className="syllabus-subject";if(index===0)card.open=true;
-      const title=document.createElement("summary");title.textContent=(d.subject==="सामान्य जागरूकता (General Awareness)"?"सामान्य ज्ञान व सामान्य विज्ञान":(d.subject||"विषय"));
+      const title=document.createElement("summary");title.textContent=(d.subject==="सामान्य जागरूकता (General Awareness)"?"सामान्य ज्ञान व चालू घडामोडी":(d.subject||"विषय"));
       const body=document.createElement("div");body.className="syllabus-subject-body";
       const desc=document.createElement("p");desc.textContent=d.description||"या विषयातील महत्त्वाचे उपविषय";body.appendChild(desc);
       const resources=Array.isArray(d.topicResources)?d.topicResources:[];
@@ -208,13 +192,15 @@ async function loadRailwaySyllabusForStudents(){
         const section=document.createElement("div");section.style.cssText="padding:9px 0;border-top:1px solid #e2eaf3";
         const topicTitle=document.createElement("b");topicTitle.textContent=topic;section.appendChild(topicTitle);
         const mapped=resources.find(x=>x.topic===topic)||{materialIds:[],testIds:[]};
+        // हे IDs Railway syllabus मधूनच जोडलेले आहेत; जुन्या नोंदींमध्ये exam नाव वेगळे असू शकते.
+        const isRailwayResource=x=>{if(!x)return false;const ex=String(x.exam||"").trim().toLowerCase();const center=String(x.studyCenterKey||"").trim().toLowerCase();const allowedExam=["","railway","railway - rrb ntpc ug","rrb ntpc ug"].includes(ex);const allowedCenter=["","railway_center","railway"].includes(center);return allowedExam&&allowedCenter;};
         const noteRows=(mapped.materialIds||[]).map(id=>materials[id]).filter(x=>isRailwayResource(x)&&(x.access!=="paid"||paid));
-        const testRows=(mapped.testIds||[]).map(id=>tests[id]).filter(x=>isRailwayResource(x)&&x.active!==false&&(String(x.testType||"free").toLowerCase()!=="paid"||(paid&&(!x.planId||!planId||x.planId===planId))));
+        const testRows=(mapped.testIds||[]).map(id=>tests[id]).filter(x=>isRailwayResource(x)&&x.active!==false);
         if(noteRows.length){const h=document.createElement("div");h.textContent="📄 PDF Notes";h.style.cssText="font-weight:700;margin-top:6px";section.appendChild(h);noteRows.forEach(n=>{const a=document.createElement("a");a.href=n.url||"#";a.target="_blank";a.rel="noopener noreferrer";a.textContent="↗ "+(n.title||"PDF Notes");a.style.cssText="display:block;padding:3px 0;color:#1769aa";section.appendChild(a);});}
-        if(testRows.length){const h=document.createElement("div");h.textContent="🎯 Test Series";h.style.cssText="font-weight:700;margin-top:6px";section.appendChild(h);testRows.forEach(t=>{const a=document.createElement("a");a.href="exam.html?seriesId="+encodeURIComponent(t.id)+"&exam=railway";a.textContent="▶ "+(t.title||("Test "+(t.testNumber||"")));a.style.cssText="display:block;padding:3px 0;color:#087d58;font-weight:700";section.appendChild(a);});}
+        if(testRows.length){const h=document.createElement("div");h.textContent="🎯 Test Series";h.style.cssText="font-weight:700;margin-top:6px";section.appendChild(h);testRows.forEach(t=>{const isPaidTest=String(t.testType||"free").toLowerCase()==="paid";const planMatches=!t.planId||!planId||t.planId===planId;if(isPaidTest&&(!paid||!planMatches)){const locked=document.createElement("div");locked.textContent="🔒 "+(t.title||("Test "+(t.testNumber||"")))+" — हा Test सुरू करण्यासाठी संबंधित Railway Plan आवश्यक आहे.";locked.style.cssText="display:block;padding:5px 0;color:#8a6470";section.appendChild(locked);}else{const a=document.createElement("a");a.href="exam.html?seriesId="+encodeURIComponent(t.id)+"&exam=railway";a.textContent="▶ "+(t.title||("Test "+(t.testNumber||"")));a.style.cssText="display:block;padding:3px 0;color:#087d58;font-weight:700";section.appendChild(a);}});}
         if(!noteRows.length&&!testRows.length){const p=document.createElement("p");p.textContent="या उपविषयासाठी Notes / Tests लवकरच उपलब्ध होतील.";p.style.cssText="margin:4px 0;color:#8492a6";section.appendChild(p);}body.appendChild(section);
       });card.append(title,body);box.appendChild(card);
-    });status.textContent="Railway चे विषय, Notes आणि Test Series उपलब्ध आहेत.";
+    });status.textContent="विषयानुसार Railway NTPC UG अभ्यासक्रम, Notes आणि Test Series उपलब्ध आहेत.";
   }catch(e){status.textContent="Railway अभ्यासक्रम लोड करता आला नाही. कृपया नंतर पुन्हा प्रयत्न करा.";console.error("Railway syllabus load:",e);}
 }
 
