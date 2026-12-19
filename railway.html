@@ -173,7 +173,27 @@ async function loadRailwaySyllabusForStudents(){
     const snap=await examDb.collection("policeSyllabus").where("examKey","==","railway").get();
     const rows=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
     const order=["Mathematics","Reasoning","GK/GS"];
-    rows.sort((a,b)=>{const ai=order.indexOf(a.subject),bi=order.indexOf(b.subject);return (ai<0?999:ai)-(bi<0?999:bi);});
+    // Merge duplicate syllabus documents for the same Railway subject.
+    // Admin may have older duplicate docs; keep all topics and linked resources visible.
+    const grouped=new Map();
+    rows.forEach(row=>{
+      const key=String(row.subject||"").trim();
+      if(!grouped.has(key)){grouped.set(key,{...row,topics:[],topicResources:[]});}
+      const target=grouped.get(key);
+      (Array.isArray(row.topics)?row.topics:[]).forEach(topic=>{if(!target.topics.includes(topic))target.topics.push(topic);});
+      (Array.isArray(row.topicResources)?row.topicResources:[]).forEach(resource=>{
+        const topic=String(resource.topic||"").trim();if(!topic)return;
+        let existing=target.topicResources.find(x=>x.topic===topic);
+        if(!existing){existing={topic,materialIds:[],testIds:[]};target.topicResources.push(existing);}
+        ["materialIds","testIds"].forEach(field=>{
+          const ids=Array.isArray(resource[field])?resource[field]:[];
+          ids.forEach(id=>{if(!existing[field].includes(id))existing[field].push(id);});
+        });
+      });
+    });
+    const uniqueRows=Array.from(grouped.values());
+    uniqueRows.sort((a,b)=>{const ai=order.indexOf(a.subject),bi=order.indexOf(b.subject);return (ai<0?999:ai)-(bi<0?999:bi);});
+    rows.length=0;rows.push(...uniqueRows);
     box.innerHTML="";if(!rows.length){status.textContent="Railway Common अभ्यासक्रम लवकरच उपलब्ध होईल. Admin Panel → Railway Study Center मधून Mathematics, Reasoning आणि GK/GS विषय Publish करा.";return;}box.classList.add("syllabus-grid");
     const user=examAuth.currentUser;let paid=false;const paidPlanIds=new Set();
     if(user){try{
@@ -195,7 +215,11 @@ async function loadRailwaySyllabusForStudents(){
         const section=document.createElement("div");section.style.cssText="padding:9px 0;border-top:1px solid #e2eaf3";
         const topicTitle=document.createElement("b");topicTitle.textContent=topic;section.appendChild(topicTitle);
         const mapped=resources.find(x=>x.topic===topic)||{materialIds:[],testIds:[]};
-        const isRailwayRecord=x=>x&&(x.studyCenterKey==="railway_center"||(!x.studyCenterKey&&/railway|rrb|ntpc|group d|rpf/i.test(String(x.exam||""))));
+        const isRailwayRecord=x=>{
+          if(!x)return false;
+          if(x.studyCenterKey)return x.studyCenterKey==="railway_center";
+          return /railway|rrb|ntpc|group d|rpf/i.test(String(x.exam||""));
+        };
         const noteRows=(mapped.materialIds||[]).map(id=>materials[id]).filter(x=>isRailwayRecord(x)&&(x.access!=="paid"||paid));
         const testRows=(mapped.testIds||[]).map(id=>tests[id]).filter(x=>isRailwayRecord(x)&&x.active!==false&&(String(x.testType||"free").toLowerCase()!=="paid"||(paid&&(!x.planId||paidPlanIds.has(String(x.planId))))));
         if(noteRows.length){const h=document.createElement("div");h.textContent="📄 PDF Notes";h.style.cssText="font-weight:700;margin-top:6px";section.appendChild(h);noteRows.forEach(n=>{const a=document.createElement("a");a.href=n.url||"#";a.target="_blank";a.rel="noopener noreferrer";a.textContent="↗ "+(n.title||"PDF Notes");a.style.cssText="display:block;padding:3px 0;color:#1769aa";section.appendChild(a);});}
