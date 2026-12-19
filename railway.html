@@ -170,7 +170,9 @@ const examAuth=firebase.auth(), examDb=firebase.firestore();
 async function loadRailwaySyllabusForStudents(){
   const box=document.getElementById("railwaySyllabusStudentList"),status=document.getElementById("railwaySyllabusStatus");if(!box||!status)return;
   try{
-    const snap=await examDb.collection("policeSyllabus").where("examKey","==","railway").get();
+    let snap=await examDb.collection("studyCenterSyllabus").where("examKey","==","railway").get();
+    // Backward-compatible fallback until the Admin Panel completes the safe copy.
+    if(snap.empty)snap=await examDb.collection("policeSyllabus").where("examKey","==","railway").get();
     const rows=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active!==false)rows.push({id:doc.id,...d});});
     const order=["Mathematics","Reasoning","GK/GS"];
     // Merge duplicate syllabus documents for the same Railway subject.
