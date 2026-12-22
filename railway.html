@@ -172,6 +172,9 @@ html,body{max-width:100%;overflow-x:hidden}
 const examFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(examFirebaseConfig);
 const examAuth=firebase.auth(), examDb=firebase.firestore();
+// Police पेजप्रमाणे Firebase LOCAL persistence पूर्ण झाल्यावरच Auth listener सुरू करा.
+const examAuthPersistenceReady=examAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+  .catch(e=>{console.error('Railway Firebase LOCAL persistence setup failed:',e);throw e;});
 
 let selectedExamPlan=null;
 function railwayMembershipIsCurrent(m){
@@ -291,7 +294,8 @@ function chooseExamPlan(plan){
   openExamPayment(plan);
 }
 async function restorePendingExamPlan(authUser){
-  const user=authUser||examAuth.currentUser;if(!user)return;
+  // Login session येण्यास वेळ लागला तरी pendingPlanId वरून Payment Box दाखवा.
+  const user=authUser||examAuth.currentUser;
   const params=new URLSearchParams(window.location.search);
   let pendingPlanId=params.get('pendingPlanId');
   if(!pendingPlanId){
@@ -311,8 +315,11 @@ async function restorePendingExamPlan(authUser){
       const d=doc.data()||{};
       openExamPayment({docId:doc.id,examKey:d.examKey||'railway',planId:d.planId||doc.id,name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:d.examName||'Railway भरती',exam:'Railway'});
     }
-    try{localStorage.removeItem('prayagPendingRailwaySelectedPlan');localStorage.removeItem('prayagPendingStudyCenter');}catch(e){}
-    history.replaceState({},document.title,'railway.html#examPurchaseBox');
+    // Login पूर्ण असेल तेव्हाच pending माहिती काढा; अन्यथा retry साठी जतन ठेवा.
+    if(user){
+      try{localStorage.removeItem('prayagPendingRailwaySelectedPlan');localStorage.removeItem('prayagPendingStudyCenter');}catch(e){}
+      history.replaceState({},document.title,'railway.html#examPurchaseBox');
+    }
   }catch(e){
     if(status)status.textContent='निवडलेला Plan उघडता आला नाही. Firestore Plan वाचण्याची परवानगी तपासा: '+(e.message||e);
     console.warn('Pending Railway Plan restore failed:',e);
@@ -351,12 +358,19 @@ function watchRailwayApproval(user){
     if(waiting)window.location.replace('test-series.html?exam=railway');
   },err=>console.warn('Railway approval watcher:',err));
 }
-examAuth.onAuthStateChanged(async user=>{
+examAuthPersistenceReady.then(()=>examAuth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.exam-nav');
   if(nav&&user&&!document.getElementById('examStudentLink')){const a=document.createElement('a');a.id='examStudentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   await restorePendingExamPlan(user);
   await loadRailwayPaidTests();
   watchRailwayApproval(user);
+})).catch(e=>console.error('Railway Firebase Auth initialization failed:',e));
+// Auth persistence नंतर pending Plan पुन्हा restore करण्यासाठी Police प्रमाणे retry.
+window.addEventListener('load',()=>{
+  if(new URLSearchParams(window.location.search).get('pendingPlanId')){
+    examAuthPersistenceReady.then(()=>setTimeout(()=>restorePendingExamPlan(examAuth.currentUser).catch(e=>console.warn('Pending Railway Plan load retry:',e)),1200))
+      .catch(e=>console.error('Pending Railway Plan Auth setup failed:',e));
+  }
 });
 loadExamPlans();
 </script>
