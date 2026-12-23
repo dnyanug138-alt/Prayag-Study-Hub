@@ -290,8 +290,9 @@ async function startPoliceFreeTest(testNumber){
     return;
   }
 
-  // Login झालेला विद्यार्थी परत आल्यावर URL मधील freeTest असल्यास तोच test थेट सुरू होईल.
+  // A signed-in user has reached the selected test; clear the saved hand-off now.
   try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
+  try{ sessionStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
 
   const box=document.getElementById('freeCbtBox');
   const status=document.getElementById('freeSeriesStatus');
@@ -415,12 +416,17 @@ function autoStartPendingPoliceFreeTest(){
   const n=getPendingPoliceFreeTest();
   if(!(n>=1&&n<=10)) return;
   policeFreeAutoStartHandled=true;
-  try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
-  try{sessionStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
   const status=document.getElementById('freeSeriesStatus');
   if(status) status.textContent='Login यशस्वी. मोफत टेस्ट '+n+' सुरू होत आहे...';
-  // URL मधील freeTest असल्यामुळे Refresh/Back नंतरही हाच test सुरू होईल.
-  setTimeout(()=>startPoliceFreeTest(n),250);
+  // Keep the selection until startPoliceFreeTest has confirmed the authenticated session.
+  setTimeout(async ()=>{
+    if(!auth.currentUser){
+      policeFreeAutoStartHandled=false;
+      if(status) status.textContent='Login session अजून उपलब्ध नाही. कृपया पेज Refresh करा.';
+      return;
+    }
+    await startPoliceFreeTest(n);
+  },500);
 }
 function watchPoliceApproval(user){
   if(!user)return;
@@ -438,7 +444,11 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const pendingFreeTest=getPendingPoliceFreeTest();
   const status=document.getElementById('freeSeriesStatus');
-  if(status && !(user && pendingFreeTest)) status.textContent='';
+  if(status && pendingFreeTest && !user) {
+    status.textContent='तुमची मोफत टेस्ट निवड जतन झाली आहे. Student Login session तपासत आहोत...';
+  } else if(status && !(user && pendingFreeTest)) {
+    status.textContent='';
+  }
   // Login / Logout नुसार Paid Notes ची उपलब्धता पुन्हा तपासा.
   if(user){
     // Login नंतर निवडलेली Free Test त्वरित सुरू करा.
