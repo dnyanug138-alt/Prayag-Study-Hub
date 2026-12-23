@@ -123,7 +123,14 @@ const db=firebase.firestore();
 // index.html प्रमाणे LOCAL persistence पूर्ण झाल्यावरच Auth listener सुरू करा.
 // अन्यथा सुरुवातीचा onAuthStateChanged callback चुकीने NO USER देऊ शकतो.
 const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-  .catch(e=>{console.error('Firebase LOCAL persistence setup failed:',e);throw e;});
+  .catch(e=>{
+    // Persistence setup अपयशी झाले तरी Auth listener जोडणे आवश्यक आहे.
+    // अन्यथा Login नंतर परत आलेल्या विद्यार्थ्याची session तपासणी कायम अडकू शकते.
+    console.warn('Firebase LOCAL persistence setup failed; continuing with Auth listener:',e);
+    const status=document.getElementById('freeSeriesStatus');
+    if(status) status.textContent='Login session तपासत आहोत. कृपया थोडा वेळ थांबा...';
+    return false;
+  });
 
 let selectedPlan=null;
 function makePlanCard(plan){
@@ -461,7 +468,11 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
     loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
     watchPoliceApproval(user);
   }
-})).catch(e=>console.error('Police Firebase Auth initialization failed:',e));
+})).catch(e=>{
+  console.error('Police Firebase Auth initialization failed:',e);
+  const status=document.getElementById('freeSeriesStatus');
+  if(status) status.textContent='Login session तपासता आली नाही. पेज Refresh करून पुन्हा प्रयत्न करा.';
+});
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
 window.addEventListener('pageshow',()=>{
   // Mobile browsers may restore this page from the back-forward cache after Login.
