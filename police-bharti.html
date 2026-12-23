@@ -446,7 +446,9 @@ function watchPoliceApproval(user){
     if(waiting)window.location.replace('test-series.html?exam=police');
   },err=>console.warn('Police approval watcher:',err));
 }
-auth.onAuthStateChanged(async user=>{
+// Firebase Auth listener फक्त LOCAL persistence पूर्ण झाल्यानंतर जोडा.
+// यामुळे redirect नंतर सुरुवातीचा null user callback चुकीने हाताळला जाणार नाही.
+policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const pendingFreeTest=getPendingPoliceFreeTest();
@@ -472,6 +474,10 @@ auth.onAuthStateChanged(async user=>{
   console.error('Police Firebase Auth listener failed:',e);
   const status=document.getElementById('freeSeriesStatus');
   if(status) status.textContent='Login session तपासता आली नाही. पेज Refresh करून पुन्हा प्रयत्न करा.';
+})).catch(e=>{
+  console.error('Police Auth persistence/listener setup failed:',e);
+  const status=document.getElementById('freeSeriesStatus');
+  if(status) status.textContent='Login session सुरू करता आली नाही. कृपया पेज Refresh करा.';
 });
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
 window.addEventListener('pageshow',()=>{
