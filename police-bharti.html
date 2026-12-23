@@ -90,7 +90,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
   <section id="free-tests" class="free-series-panel">
     <h2>🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</h2>
     <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
-    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite">टेस्ट निवडल्यानंतर प्रश्न उपलब्धता तपासली जाईल. प्रश्न उपलब्ध नसल्यास त्याबाबत येथे स्पष्ट संदेश दिसेल.</div>
+    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
     <div id="freeCbtBox" class="cbt-free-box"></div>
   </section>
@@ -285,7 +285,8 @@ async function startPoliceFreeTest(testNumber){
     }catch(e){}
     const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
     const loginUrl='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+encodeURIComponent(testNumber)+'#studentAuthPanel';
-    window.location.replace(loginUrl);
+    // Keep the selected test in both browser stores while moving to Student Login.
+    window.location.href=loginUrl;
     return;
   }
 
@@ -435,7 +436,9 @@ function watchPoliceApproval(user){
 policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
+  const pendingFreeTest=getPendingPoliceFreeTest();
   const status=document.getElementById('freeSeriesStatus');
+  if(status && !(user && pendingFreeTest)) status.textContent='';
   // Login / Logout नुसार Paid Notes ची उपलब्धता पुन्हा तपासा.
   if(user){
     // Login नंतर निवडलेली Free Test त्वरित सुरू करा.
@@ -450,6 +453,13 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   }
 })).catch(e=>console.error('Police Firebase Auth initialization failed:',e));
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
+window.addEventListener('pageshow',()=>{
+  // Mobile browsers may restore this page from the back-forward cache after Login.
+  setTimeout(autoStartPendingPoliceFreeTest,300);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible') setTimeout(autoStartPendingPoliceFreeTest,300);
+});
 window.addEventListener('load',()=>{
   setTimeout(autoStartPendingPoliceFreeTest,1000);
   if(new URLSearchParams(window.location.search).get('pendingPlanId')){
