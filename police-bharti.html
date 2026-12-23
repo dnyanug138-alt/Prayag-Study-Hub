@@ -259,6 +259,224 @@ async function sendPolicePaymentRequest(){
 }
 
 // 10 कायमस्वरूपी Free Tests. प्रश्न Admin Panel मधील mcqQuestions collection मधून घेतले जातात.
+
+
+// Test 1 साठी आधीपासून वेबसाइटमध्ये असलेला 100 प्रश्नांचा मोफत सराव संच.
+const policeFreeTest1Marathi = [
+  {
+    q: "‘आकाश’ या शब्दाचा समानार्थी शब्द कोणता?",
+    options: ["जमीन", "नभ", "समुद्र", "वारा"],
+    answer: 1
+  },
+  {
+    q: "‘आनंद’ या शब्दाचा विरुद्धार्थी शब्द कोणता?",
+    options: ["हर्ष", "सुख", "दुःख", "उत्साह"],
+    answer: 2
+  },
+  {
+    q: "‘सुंदर’ हा कोणत्या प्रकारचा शब्द आहे?",
+    options: ["नाम", "सर्वनाम", "विशेषण", "क्रियापद"],
+    answer: 2
+  },
+  {
+    q: "‘तो शाळेत जातो.’ या वाक्यातील सर्वनाम कोणते?",
+    options: ["तो", "शाळेत", "जातो", "या"],
+    answer: 0
+  },
+  {
+    q: "‘मुलगा’ या शब्दाचे अनेकवचन कोणते?",
+    options: ["मुलगी", "मुलगे", "मुलगा", "मुलांना"],
+    answer: 1
+  },
+  {
+    q: "‘राजा’ या शब्दाचे स्त्रीलिंगी रूप कोणते?",
+    options: ["राणी", "राजी", "राजकुमारी", "राजा"],
+    answer: 0
+  },
+  {
+    q: "‘मी पुस्तक वाचतो.’ या वाक्यातील क्रियापद कोणते?",
+    options: ["मी", "पुस्तक", "वाचतो", "या"],
+    answer: 2
+  },
+  {
+    q: "‘जल’ या शब्दाचा समानार्थी शब्द कोणता?",
+    options: ["अग्नी", "पाणी", "वायू", "आकाश"],
+    answer: 1
+  },
+  {
+    q: "‘काळा’ या शब्दाचा विरुद्धार्थी शब्द कोणता?",
+    options: ["निळा", "पांढरा", "लाल", "हिरवा"],
+    answer: 1
+  },
+  {
+    q: "‘राम आणि श्याम खेळतात.’ या वाक्यात उभयान्वयी अव्यय कोणते?",
+    options: ["राम", "श्याम", "आणि", "खेळतात"],
+    answer: 2
+  },
+  {
+    q: "‘हळूहळू’ हा कोणत्या प्रकारचा शब्द आहे?",
+    options: ["नाम", "क्रियाविशेषण", "सर्वनाम", "विशेषण"],
+    answer: 1
+  },
+  {
+    q: "‘घर’ या शब्दाचे अनेकवचन कोणते?",
+    options: ["घरे", "घराचा", "घरी", "घराने"],
+    answer: 0
+  },
+  {
+    q: "‘सूर्य’ या शब्दाचा समानार्थी शब्द कोणता?",
+    options: ["चंद्र", "रवी", "तारा", "मेघ"],
+    answer: 1
+  },
+  {
+    q: "‘उंच’ या शब्दाचा विरुद्धार्थी शब्द कोणता?",
+    options: ["मोठा", "लांब", "ठेंगणा", "रुंद"],
+    answer: 2
+  },
+  {
+    q: "‘ती गाणे गात आहे.’ या वाक्याचा काळ कोणता?",
+    options: ["भूतकाळ", "वर्तमानकाळ", "भविष्यकाळ", "यापैकी नाही"],
+    answer: 1
+  },
+  {
+    q: "‘मी उद्या पुण्याला जाईन.’ या वाक्याचा काळ कोणता?",
+    options: ["भूतकाळ", "वर्तमानकाळ", "भविष्यकाळ", "पूर्ण भूतकाळ"],
+    answer: 2
+  },
+  {
+    q: "‘पक्षी उडतो.’ या वाक्यातील नाम कोणते?",
+    options: ["पक्षी", "उडतो", "तो", "उडणे"],
+    answer: 0
+  },
+  {
+    q: "‘आई’ या शब्दाचे लिंग कोणते?",
+    options: ["पुल्लिंग", "स्त्रीलिंग", "नपुंसकलिंग", "सामान्यलिंग"],
+    answer: 1
+  },
+  {
+    q: "‘थेंबे थेंबे तळे साचे’ या म्हणीचा अर्थ काय?",
+    options: ["पाणी वाया घालवणे", "थोड्या थोड्या प्रयत्नांनी मोठे काम होणे", "वेळ घालवणे", "भांडण करणे"],
+    answer: 1
+  },
+  {
+    q: "‘डोळ्यात तेल घालून पाहणे’ या वाक्प्रचाराचा अर्थ काय?",
+    options: ["झोपणे", "काळजीपूर्वक लक्ष ठेवणे", "रडणे", "आनंद होणे"],
+    answer: 1
+  },
+  {
+    q: "‘पुस्तक’ या शब्दाचे अनेकवचन कोणते?",
+    options: ["पुस्तके", "पुस्तकी", "पुस्तकाचा", "पुस्तकाने"],
+    answer: 0
+  },
+  {
+    q: "‘गोड’ हा शब्द कोणत्या शब्दप्रकारात येतो?",
+    options: ["नाम", "विशेषण", "क्रियापद", "सर्वनाम"],
+    answer: 1
+  },
+  {
+    q: "‘तो धावत आहे.’ या वाक्यातील क्रियापद कोणते?",
+    options: ["तो", "धावत आहे", "या", "आहे"],
+    answer: 1
+  },
+  {
+    q: "‘विद्यार्थी’ या शब्दाचे स्त्रीलिंगी रूप कोणते?",
+    options: ["विद्यार्थीण", "विद्यार्थिनी", "विद्यार्थिका", "विद्यार्थी"],
+    answer: 1
+  },
+  {
+    q: "‘प्रामाणिक’ या शब्दाचा विरुद्धार्थी शब्द कोणता?",
+    options: ["सत्यवादी", "प्रामाणिकपणा", "अप्रामाणिक", "नम्र"],
+    answer: 2
+  }
+];
+const policeFreeTest1Math = [
+  { q: "25 + 35 = ?", options: ["50", "60", "65", "70"], answer: 1 },
+  { q: "100 - 47 = ?", options: ["43", "53", "63", "57"], answer: 1 },
+  { q: "12 × 8 = ?", options: ["86", "96", "106", "88"], answer: 1 },
+  { q: "144 ÷ 12 = ?", options: ["10", "11", "12", "14"], answer: 2 },
+  { q: "200 चे 25% किती?", options: ["25", "40", "50", "75"], answer: 2 },
+  { q: "एका वस्तूची किंमत ₹500 आहे. 10% सूट किती?", options: ["₹25", "₹50", "₹75", "₹100"], answer: 1 },
+  { q: "15 आणि 20 यांचा मसावि किती?", options: ["3", "5", "10", "15"], answer: 1 },
+  { q: "6 आणि 8 यांचा लसावि किती?", options: ["12", "18", "24", "48"], answer: 2 },
+  { q: "एका संख्येचे दुप्पट 50 आहे. संख्या किती?", options: ["20", "25", "30", "40"], answer: 1 },
+  { q: "1 किलोमीटर म्हणजे किती मीटर?", options: ["100", "500", "1000", "1500"], answer: 2 },
+  { q: "एका तासात किती सेकंद असतात?", options: ["60", "600", "1800", "3600"], answer: 3 },
+  { q: "3/4 चे दशांश रूप कोणते?", options: ["0.25", "0.50", "0.75", "1.25"], answer: 2 },
+  { q: "50 चा 20% किती?", options: ["5", "10", "15", "20"], answer: 1 },
+  { q: "9² = ?", options: ["18", "72", "81", "99"], answer: 2 },
+  { q: "√169 = ?", options: ["11", "12", "13", "14"], answer: 2 },
+  { q: "एका त्रिकोणाच्या कोनांची बेरीज किती?", options: ["90°", "180°", "270°", "360°"], answer: 1 },
+  { q: "एका चौरसाची बाजू 5 सेमी आहे. परिमिती किती?", options: ["10 सेमी", "15 सेमी", "20 सेमी", "25 सेमी"], answer: 2 },
+  { q: "एका आयताची लांबी 8 सेमी व रुंदी 4 सेमी आहे. क्षेत्रफळ किती?", options: ["12", "24", "32", "36"], answer: 2 },
+  { q: "10, 20, 30 यांची सरासरी किती?", options: ["15", "20", "25", "30"], answer: 1 },
+  { q: "एका वस्तूची खरेदी किंमत ₹100 आणि विक्री किंमत ₹120 आहे. नफा किती?", options: ["₹10", "₹15", "₹20", "₹25"], answer: 2 },
+  { q: "2 : 3 या गुणोत्तरात पहिली संख्या 10 असल्यास दुसरी किती?", options: ["12", "15", "18", "20"], answer: 1 },
+  { q: "5, 10, 15, 20, पुढील संख्या कोणती?", options: ["22", "24", "25", "30"], answer: 2 },
+  { q: "एका दिवसात किती तास असतात?", options: ["12", "18", "24", "36"], answer: 2 },
+  { q: "0.5 + 0.25 = ?", options: ["0.50", "0.65", "0.75", "1.00"], answer: 2 },
+  { q: "एका संख्येत 15 मिळवल्यावर 40 येतात. ती संख्या कोणती?", options: ["20", "25", "30", "35"], answer: 1 },
+];
+const policeFreeTest1Reasoning = [
+  { q: "2, 4, 6, 8, पुढील संख्या कोणती?", options: ["9", "10", "11", "12"], answer: 1 },
+  { q: "5, 10, 15, 20, पुढील संख्या कोणती?", options: ["22", "25", "30", "35"], answer: 1 },
+  { q: "A, B, C, D, पुढील अक्षर कोणते?", options: ["E", "F", "G", "H"], answer: 0 },
+  { q: "एका आठवड्यात किती दिवस असतात?", options: ["5", "6", "7", "8"], answer: 2 },
+  { q: "वेगळा शब्द ओळखा.", options: ["आंबा", "सफरचंद", "गाजर", "केळी"], answer: 2 },
+  { q: "वेगळा अंक ओळखा.", options: ["2", "4", "6", "9"], answer: 3 },
+  { q: "हात : हातमोजे :: पाय : ?", options: ["टोपी", "बूट", "शर्ट", "चष्मा"], answer: 1 },
+  { q: "उत्तर दिशेच्या विरुद्ध दिशा कोणती?", options: ["पूर्व", "पश्चिम", "दक्षिण", "ईशान्य"], answer: 2 },
+  { q: "आज सोमवार असेल तर दोन दिवसांनी कोणता वार?", options: ["मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार"], answer: 1 },
+  { q: "एका वर्षात किती महिने असतात?", options: ["10", "11", "12", "13"], answer: 2 },
+  { q: "3, 6, 9, 12, पुढील संख्या कोणती?", options: ["13", "14", "15", "16"], answer: 2 },
+  { q: "Z, Y, X, W, पुढील अक्षर कोणते?", options: ["U", "V", "T", "S"], answer: 1 },
+  { q: "वेगळा प्राणी ओळखा.", options: ["गाय", "म्हैस", "घोडा", "चिमणी"], answer: 3 },
+  { q: "एका रांगेत राम पुढून 5वा आणि मागून 6वा आहे. एकूण किती जण?", options: ["9", "10", "11", "12"], answer: 1 },
+  { q: "10, 20, 30, 40, पुढील संख्या कोणती?", options: ["45", "50", "55", "60"], answer: 1 },
+  { q: "डोळे : पाहणे :: कान : ?", options: ["बोलणे", "ऐकणे", "चालणे", "धावणे"], answer: 1 },
+  { q: "जर CAT = DBU असेल तर DOG = ?", options: ["EPH", "EOG", "FPH", "DNG"], answer: 0 },
+  { q: "दक्षिण दिशेच्या विरुद्ध दिशा कोणती?", options: ["पूर्व", "पश्चिम", "उत्तर", "आग्नेय"], answer: 2 },
+  { q: "एका दिवसात किती तास असतात?", options: ["12", "18", "24", "36"], answer: 2 },
+  { q: "1, 4, 9, 16, पुढील संख्या कोणती?", options: ["20", "24", "25", "36"], answer: 2 },
+  { q: "वेगळा महिना ओळखा.", options: ["जानेवारी", "मार्च", "मे", "रविवार"], answer: 3 },
+  { q: "आईच्या भावाला काय म्हणतात?", options: ["काका", "मामा", "आजोबा", "भाऊ"], answer: 1 },
+  { q: "एका हाताला किती बोटे असतात?", options: ["4", "5", "6", "10"], answer: 1 },
+  { q: "जर 1 = A, 2 = B, 3 = C तर 4 = ?", options: ["A", "B", "C", "D"], answer: 3 },
+  { q: "सकाळनंतर कोणता काळ येतो?", options: ["रात्र", "दुपार", "पहाट", "मध्यरात्र"], answer: 1 },
+];
+const policeFreeTest1GK = [
+  { q: "महाराष्ट्राची राजधानी कोणती?", options: ["पुणे", "मुंबई", "नागपूर", "नाशिक"], answer: 1 },
+  { q: "भारताची राजधानी कोणती?", options: ["मुंबई", "चेन्नई", "नवी दिल्ली", "कोलकाता"], answer: 2 },
+  { q: "भारताचा राष्ट्रीय प्राणी कोणता?", options: ["सिंह", "वाघ", "हत्ती", "बिबट्या"], answer: 1 },
+  { q: "भारताचा राष्ट्रीय पक्षी कोणता?", options: ["मोर", "पोपट", "गरुड", "कबूतर"], answer: 0 },
+  { q: "भारतीय संविधान दिन कधी साजरा केला जातो?", options: ["15 ऑगस्ट", "26 जानेवारी", "26 नोव्हेंबर", "2 ऑक्टोबर"], answer: 2 },
+  { q: "भारताला स्वातंत्र्य कधी मिळाले?", options: ["1942", "1947", "1950", "1952"], answer: 1 },
+  { q: "महाराष्ट्र राज्याची स्थापना कधी झाली?", options: ["1 मे 1960", "15 ऑगस्ट 1947", "26 जानेवारी 1950", "1 मे 1956"], answer: 0 },
+  { q: "भारताचे पहिले राष्ट्रपती कोण होते?", options: ["डॉ. राजेंद्र प्रसाद", "डॉ. ए. पी. जे. अब्दुल कलाम", "डॉ. सर्वपल्ली राधाकृष्णन", "जवाहरलाल नेहरू"], answer: 0 },
+  { q: "भारतीय संविधानाचे शिल्पकार कोण आहेत?", options: ["महात्मा गांधी", "डॉ. बाबासाहेब आंबेडकर", "लोकमान्य टिळक", "सरदार पटेल"], answer: 1 },
+  { q: "महाराष्ट्रातील सर्वात उंच शिखर कोणते?", options: ["हरिश्चंद्रगड", "कळसूबाई", "साल्हेर", "राजगड"], answer: 1 },
+  { q: "गोदावरी नदीचा उगम कुठे होतो?", options: ["महाबळेश्वर", "त्र्यंबकेश्वर", "भीमाशंकर", "लोणावळा"], answer: 1 },
+  { q: "भारताचे चलन कोणते?", options: ["डॉलर", "युरो", "रुपया", "पाउंड"], answer: 2 },
+  { q: "भारतीय संसदेमध्ये किती सभागृहे आहेत?", options: ["एक", "दोन", "तीन", "चार"], answer: 1 },
+  { q: "लोकसभेचा सामान्य कार्यकाळ किती वर्षांचा असतो?", options: ["3", "4", "5", "6"], answer: 2 },
+  { q: "महाराष्ट्राचे पहिले मुख्यमंत्री कोण होते?", options: ["वसंतराव नाईक", "यशवंतराव चव्हाण", "शरद पवार", "विलासराव देशमुख"], answer: 1 },
+  { q: "भारतीय राष्ट्रीय काँग्रेसची स्थापना कोणत्या वर्षी झाली?", options: ["1857", "1885", "1905", "1942"], answer: 1 },
+  { q: "जगातील सर्वात मोठा महासागर कोणता?", options: ["अटलांटिक", "हिंदी", "प्रशांत", "आर्क्टिक"], answer: 2 },
+  { q: "पृथ्वीचा नैसर्गिक उपग्रह कोणता?", options: ["मंगळ", "चंद्र", "शुक्र", "सूर्य"], answer: 1 },
+  { q: "वनस्पती अन्न तयार करण्याच्या प्रक्रियेला काय म्हणतात?", options: ["श्वसन", "प्रकाशसंश्लेषण", "पचन", "बाष्पीभवन"], answer: 1 },
+  { q: "मानवी शरीरातील रक्त शुद्ध करण्याचे मुख्य कार्य कोणता अवयव करतो?", options: ["हृदय", "फुफ्फुसे", "मूत्रपिंडे", "पोट"], answer: 2 },
+  { q: "भारतीय रिझर्व्ह बँकेची स्थापना कोणत्या वर्षी झाली?", options: ["1935", "1947", "1950", "1969"], answer: 0 },
+  { q: "‘जय जवान जय किसान’ हा नारा कोणी दिला?", options: ["महात्मा गांधी", "लालबहादूर शास्त्री", "जवाहरलाल नेहरू", "सरदार पटेल"], answer: 1 },
+  { q: "भारताचा राष्ट्रीय जलचर प्राणी कोणता?", options: ["मगर", "गंगा नदीतील डॉल्फिन", "कासव", "शार्क"], answer: 1 },
+  { q: "महाराष्ट्राची उपराजधानी कोणती?", options: ["पुणे", "नागपूर", "नाशिक", "कोल्हापूर"], answer: 1 },
+  { q: "भारतीय संविधान कधी लागू झाले?", options: ["15 ऑगस्ट 1947", "26 नोव्हेंबर 1949", "26 जानेवारी 1950", "1 मे 1960"], answer: 2 },
+];
+const policeFreeTest1Fallback = [
+  ...policeFreeTest1Marathi.map(q=>({question:q.q,subject:'marathi',options:{A:q.options[0],B:q.options[1],C:q.options[2],D:q.options[3]},answer:['A','B','C','D'][q.answer]})),
+  ...policeFreeTest1Math.map(q=>({question:q.q,subject:'maths',options:{A:q.options[0],B:q.options[1],C:q.options[2],D:q.options[3]},answer:['A','B','C','D'][q.answer]})),
+  ...policeFreeTest1Reasoning.map(q=>({question:q.q,subject:'reasoning',options:{A:q.options[0],B:q.options[1],C:q.options[2],D:q.options[3]},answer:['A','B','C','D'][q.answer]})),
+  ...policeFreeTest1GK.map(q=>({question:q.q,subject:'gk',options:{A:q.options[0],B:q.options[1],C:q.options[2],D:q.options[3]},answer:['A','B','C','D'][q.answer]}))
+];
+
 let freeCbtState = null;
 let freeCbtTimer = null;
 function goToStudentLoginForFreeTest(){
@@ -272,7 +490,7 @@ function buildFreeTestCards(){
   for(let n=1;n<=10;n++){
     const card=document.createElement('article');card.className='free-test-card';
     const h=document.createElement('h3');h.textContent='मोफत टेस्ट '+n;
-    const p=document.createElement('p');p.textContent='100 प्रश्न • 90 मिनिटे • मोफत';
+    const p=document.createElement('p');p.textContent=(n===1?'100 प्रश्न • 90 मिनिटे • मोफत':'Admin मध्ये प्रश्न जोडल्यावर उपलब्ध • मोफत');
     const b=document.createElement('button');b.type='button';b.textContent='टेस्ट सुरू करा';b.addEventListener('click',()=>startPoliceFreeTest(n));
     card.append(h,p,b);grid.appendChild(card);
   }
@@ -282,9 +500,6 @@ async function startPoliceFreeTest(testNumber){
   if(!(testNumber>=1 && testNumber<=10)) return;
 
   const user=auth.currentUser;
-
-  // Login नसल्यास निवडलेली टेस्ट दोन ठिकाणी सुरक्षित ठेवा.
-  // Login झाल्यावर index.html निवडलेली टेस्ट परत उघडेल.
   if(!user){
     try{
       localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
@@ -292,81 +507,62 @@ async function startPoliceFreeTest(testNumber){
     }catch(e){}
     const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
     const loginUrl='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+encodeURIComponent(testNumber)+'#studentAuthPanel';
-    // Keep the selected test in both browser stores while moving to Student Login.
     window.location.href=loginUrl;
     return;
   }
 
-  // A signed-in user has reached the selected test; clear the saved hand-off now.
-  try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
-  try{ sessionStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
-
   const box=document.getElementById('freeCbtBox');
   const status=document.getElementById('freeSeriesStatus');
   if(!box || !status) return;
-
   box.style.display='block';
   box.innerHTML='<p>मोफत टेस्ट '+testNumber+' चे प्रश्न लोड होत आहेत...</p>';
   box.scrollIntoView({behavior:'smooth',block:'start'});
-  status.textContent='Student Login यशस्वी. टेस्ट '+testNumber+' सुरू करण्यासाठी प्रश्न लोड होत आहेत...';
+  status.textContent='Student Login यशस्वी. टेस्ट '+testNumber+' सुरू होत आहे...';
 
   try{
-    const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
+    const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').where('testType','==','free').where('testNumber','==',testNumber).get();
     const questions=[];
-
     snap.forEach(doc=>{
       const d=doc.data()||{};
-      const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
-      const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
-
-      // Admin Panel मधून तयार केलेल्या Free Police Test क्रमांकानुसार प्रश्न निवडा.
-      if(
-        savedType==='free' &&
-        savedTestNumber===testNumber &&
-        d.active!==false
-      ){
-        questions.push({...d,_id:doc.id});
-      }
+      if(d.active===false) return;
+      const rawOptions=d.options||{};
+      const options=Array.isArray(rawOptions)
+        ? {A:rawOptions[0],B:rawOptions[1],C:rawOptions[2],D:rawOptions[3]}
+        : {A:rawOptions.A??d.optionA??d.A,B:rawOptions.B??d.optionB??d.B,C:rawOptions.C??d.optionC??d.C,D:rawOptions.D??d.optionD??d.D};
+      questions.push({...d,question:d.question||d.questionText||'',options,_id:doc.id});
     });
+    questions.sort((a,b)=>(Number(a.questionNumber)||Number(a.order)||0)-(Number(b.questionNumber)||Number(b.order)||0));
 
-    questions.sort((a,b)=>
-      (Number(a.questionNumber)||Number(a.order)||Number(a.questionNo)||0) -
-      (Number(b.questionNumber)||Number(b.order)||Number(b.questionNo)||0)
-    );
-
-    if(questions.length===0){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून उपलब्ध नाहीत. कृपया नंतर पुन्हा तपासा.</p>';
+    // Admin मध्ये Test 1 चे प्रश्न नसतील तर विद्यमान 100 प्रश्नांचा संच वापरून टेस्ट लगेच सुरू करा.
+    let selectedQuestions=questions;
+    if(selectedQuestions.length===0 && testNumber===1){
+      selectedQuestions=policeFreeTest1Fallback;
+      status.textContent='मोफत टेस्ट 1 सुरू झाली आहे.';
+    }
+    if(selectedQuestions.length===0){
+      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मध्ये जोडलेले नाहीत. Test 1 साठी उपलब्ध सराव प्रश्न वापरले जातील.</p>';
       status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत.';
       box.scrollIntoView({behavior:'smooth',block:'start'});
       return;
     }
-    if(questions.length!==100){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>ही टेस्ट सुरू करण्यासाठी नेमके 100 प्रश्न आवश्यक आहेत. सध्या '+questions.length+' प्रश्न उपलब्ध आहेत. Admin Panel मध्ये पूर्ण प्रश्नसंच Publish करा.</p>';
-      status.textContent='Test '+testNumber+' मध्ये 100 प्रश्न पूर्ण नाहीत.';
-      box.scrollIntoView({behavior:'smooth',block:'start'});
+    // 100 प्रश्नांची अट किंवा विषयानुसार 25-25 प्रश्नांची सक्ती नाही; उपलब्ध प्रकाशित प्रश्न सुरू करा.
+    const validQuestions=selectedQuestions.filter(q=>q.question && q.options && ['A','B','C','D'].every(k=>q.options[k]!==undefined && q.options[k]!==null && String(q.options[k]).trim()!==''));
+    if(validQuestions.length===0){
+      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>प्रश्न मिळाले, पण त्यांचे पर्याय अपूर्ण आहेत. Admin Panel मध्ये प्रश्न तपासा.</p>';
+      status.textContent='प्रश्नांचा फॉरमॅट तपासणे आवश्यक आहे.';
       return;
     }
-    const subjectCounts={maths:0,gk:0,reasoning:0,marathi:0};
-    questions.forEach(q=>{const subject=String(q.subject||'').trim().toLowerCase();if(Object.prototype.hasOwnProperty.call(subjectCounts,subject))subjectCounts[subject]++;});
-    const subjectLabels={maths:'अंकगणित',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-    const wrongSubjects=Object.entries(subjectCounts).filter(([key,count])=>count!==25);
-    if(wrongSubjects.length){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>प्रत्येक विषयाचे नेमके 25 प्रश्न आवश्यक आहेत. सध्याची संख्या: '+Object.entries(subjectCounts).map(([key,count])=>subjectLabels[key]+' '+count).join(', ')+'. कृपया Admin Panel मध्ये विषय तपासा.</p>';
-      status.textContent='Test '+testNumber+' चा विषयानुसार प्रश्नवाटप अपूर्ण आहे.';
-      return;
-    }
-
-    if(!questions.length){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मधून जोडलेले किंवा Publish केलेले नाहीत. कृपया Admin Panel मध्ये Test '+testNumber+' चे प्रश्न तपासा.</p>';
-      status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत.';
-      return;
-    }
-
-    launchPoliceFreeCBT(testNumber,questions);
-    status.textContent='Test '+testNumber+' सुरू झाली आहे.';
+    launchPoliceFreeCBT(testNumber,validQuestions);
+    status.textContent='मोफत टेस्ट '+testNumber+' सुरू झाली आहे.';
   }catch(e){
+    // Test 1 ला Firestore query/index अडचण आली तरी स्थिर demo bank उपलब्ध राहील.
+    if(testNumber===1){
+      launchPoliceFreeCBT(1,policeFreeTest1Fallback);
+      status.textContent='मोफत टेस्ट 1 सुरू झाली आहे.';
+      return;
+    }
     box.innerHTML='<p>प्रश्न लोड करता आले नाहीत: '+escapeFreeText(e.message||e)+'</p>';
-    status.textContent='Firestore मधील mcqQuestions वाचण्याची परवानगी तपासा.';
+    status.textContent='Firestore मधील प्रश्न वाचण्यात अडचण आली.';
   }
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
