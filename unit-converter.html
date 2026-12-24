@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit Converter – Prayag Study Hub</title>
+<meta name="description" content="लांबी, वजन, तापमान, क्षेत्रफळ, घनफळ, वेग आणि वेळ यांचे मोफत ऑनलाइन रूपांतर करा.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://prayagstudyhub.in/unit-converter.html">
+<meta property="og:title" content="Unit Converter – Prayag Study Hub"><meta property="og:description" content="Free online unit converter for students."><meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Unit Converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://prayagstudyhub.in/unit-converter.html"}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}.top{background:#123b68;color:#fff;padding:20px 16px;text-align:center}.top h1{margin:0 0 7px;font-size:25px}.top p{margin:0;color:#e5eef8}.wrap{max-width:760px;margin:24px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e1e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 22px #102b4d0d}.back{display:inline-block;color:#1769aa;text-decoration:none;margin:0 0 16px}.panel h2{margin:0 0 6px;color:#164c7c}.sub{color:#637083;line-height:1.5;margin:0 0 20px}.field{margin:15px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field select,.field input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:16px;color:#172033}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{margin-top:18px;background:#edf6ff;border:1px solid #d5e9fc;border-radius:12px;padding:16px}.result small{display:block;color:#536176;margin-bottom:6px}.result strong{font-size:25px;color:#124d7d;overflow-wrap:anywhere}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{border:0;border-radius:9px;padding:11px 16px;background:#1769aa;color:#fff;font-size:15px;cursor:pointer}.actions button.secondary{background:#e8eef5;color:#24364b}.hint{font-size:13px;color:#687589;line-height:1.5;margin-top:16px}footer{text-align:center;color:#697386;padding:22px;font-size:14px}@media(max-width:520px){.twocol{grid-template-columns:1fr}.panel{padding:18px}.top h1{font-size:22px}}
+</style></head>
+<body>
+<header class="top"><h1>📚 PRAYAG STUDY HUB</h1><p>Unit Converter • ऑनलाइन मोजमाप रूपांतरक</p></header>
+<main class="wrap"><a class="back" href="tools.html">← सर्व Tools</a><section class="panel">
+<h2>Unit Converter / युनिट कन्व्हर्टर</h2><p class="sub">मोजमापाचा प्रकार निवडा, मूल्य टाका आणि लगेच रूपांतरित उत्तर मिळवा.</p>
+<div class="field"><label for="category">मोजमापाचा प्रकार / Category</label><select id="category">
+<option value="length">लांबी / Length</option><option value="weight">वजन / Weight</option><option value="temperature">तापमान / Temperature</option><option value="area">क्षेत्रफळ / Area</option><option value="volume">घनफळ / Volume</option><option value="speed">वेग / Speed</option><option value="time">वेळ / Time</option><option value="data">डेटा / Data</option>
+</select></div>
+<div class="field"><label for="amount">मूल्य / Value</label><input id="amount" type="number" inputmode="decimal" value="1" step="any" placeholder="मूल्य टाका"></div>
+<div class="twocol"><div class="field"><label for="from">पासून / From</label><select id="from"></select></div><div class="field"><label for="to">पर्यंत / To</label><select id="to"></select></div></div>
+<div class="result" aria-live="polite"><small>रूपांतरित उत्तर / Converted Result</small><strong id="output">1 किलोमीटर = 1000 मीटर</strong></div>
+<div class="actions"><button id="swap" type="button">⇄ Units बदला</button><button id="copy" class="secondary" type="button">उत्तर Copy करा</button><button id="reset" class="secondary" type="button">Reset</button></div>
+<p class="hint">टीप: रूपांतरणासाठी प्रमाणित गणिती गुणोत्तर वापरले आहे. तापमानासाठी Celsius, Fahrenheit आणि Kelvin रूपांतरण उपलब्ध आहे.</p>
+</section></main><footer>© Prayag Study Hub • prayagstudyhub.in</footer>
+<script>
+const units={
+length:{label:'लांबी',items:{mm:['मिलीमीटर (mm)',.001],cm:['सेंटीमीटर (cm)',.01],m:['मीटर (m)',1],km:['किलोमीटर (km)',1000],inch:['इंच (in)',.0254],ft:['फूट (ft)',.3048],yd:['यार्ड (yd)',.9144],mile:['मैल (mi)',1609.344]}},
+weight:{label:'वजन',items:{mg:['मिलीग्रॅम (mg)',.000001],g:['ग्रॅम (g)',.001],kg:['किलोग्रॅम (kg)',1],tonne:['मेट्रिक टन (t)',1000],ounce:['औंस (oz)',.028349523125],pound:['पाउंड (lb)',.45359237]}},
+temperature:{label:'तापमान',items:{c:['Celsius (°C)'],f:['Fahrenheit (°F)'],k:['Kelvin (K)']}},
+area:{label:'क्षेत्रफळ',items:{sqm:['चौरस मीटर (m²)',1],sqkm:['चौरस किलोमीटर (km²)',1000000],sqft:['चौरस फूट (ft²)',.09290304],acre:['एकर (acre)',4046.8564224],hectare:['हेक्टर (ha)',10000]}},
+volume:{label:'घनफळ',items:{ml:['मिलीलीटर (mL)',.001],l:['लीटर (L)',1],m3:['घन मीटर (m³)',1000],cm3:['घन सेंटीमीटर (cm³)',.001],gallon:['US गॅलन (gal)',3.785411784]}},
+speed:{label:'वेग',items:{mps:['मीटर/सेकंद (m/s)',1],kph:['किलोमीटर/तास (km/h)',1/3.6],mph:['मैल/तास (mph)',.44704],knot:['नॉट (kn)',.514444]}},
+time:{label:'वेळ',items:{sec:['सेकंद (s)',1],min:['मिनिट (min)',60],hour:['तास (h)',3600],day:['दिवस (day)',86400],week:['आठवडा (week)',604800]}},
+data:{label:'डेटा',items:{byte:['बाइट (B)',1],kb:['किलोबाइट (KB)',1000],mb:['मेगाबाइट (MB)',1000000],gb:['गीगाबाइट (GB)',1000000000],tb:['टेराबाइट (TB)',1000000000000]}}
+};
+const $=id=>document.getElementById(id),category=$('category'),amount=$('amount'),from=$('from'),to=$('to'),output=$('output');
+function fill(){const list=units[category.value].items;from.innerHTML='';to.innerHTML='';Object.entries(list).forEach(([key,item])=>{from.add(new Option(item[0],key));to.add(new Option(item[0],key))});const keys=Object.keys(list);from.value=keys[0];to.value=keys[1]||keys[0];convert()}
+function convertTemp(v,a,b){let c=a==='c'?v:a==='f'?(v-32)*5/9:v-273.15;return b==='c'?c:b==='f'?c*9/5+32:c+273.15}
+function fmt(n){if(!Number.isFinite(n))return 'अवैध मूल्य';return Number(n.toPrecision(12)).toLocaleString('en-IN',{maximumFractionDigits:10})}
+function convert(){const v=Number(amount.value);if(amount.value.trim()===''||!Number.isFinite(v)){output.textContent='कृपया योग्य मूल्य टाका.';return}const type=category.value;let result;if(type==='temperature')result=convertTemp(v,from.value,to.value);else{const list=units[type].items;result=v*list[from.value][1]/list[to.value][1]}output.textContent=fmt(v)+' '+units[type].items[from.value][0]+' = '+fmt(result)+' '+units[type].items[to.value][0];}
+category.addEventListener('change',fill);amount.addEventListener('input',convert);from.addEventListener('change',convert);to.addEventListener('change',convert);
+$('swap').addEventListener('click',()=>{const v=from.value;from.value=to.value;to.value=v;convert()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.textContent);$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='उत्तर Copy करा',1300)}catch(e){$('copy').textContent='Copy उपलब्ध नाही'}});
+$('reset').addEventListener('click',()=>{amount.value='1';fill()});fill();
+</script></body></html>
