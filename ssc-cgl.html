@@ -40,26 +40,22 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn(
 async function loadFreeTests(){
  const status=document.getElementById('testStatus'),grid=document.getElementById('freeTestGrid');
  try{
-  const snap=await db.collection('mcqQuestions').where('exam','==','SSC CGL').get();
-  const tests=new Map();
-  snap.forEach(doc=>{
-   const d=doc.data()||{};
-   const type=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
-   const no=Number(d.testNumber||d.testNo||d.test||0);
-   if(type!=='free'||!Number.isInteger(no)||no<1||no>10||d.active===false)return;
-   tests.set(no,(tests.get(no)||0)+1);
-  });
+  const snap=await db.collection('testSeries').where('exam','==','SSC CGL').get();
+  const tests=[];
+  snap.forEach(doc=>{const d=doc.data()||{};if(String(d.testType||'').toLowerCase()==='free' && d.active===true)tests.push(d);});
+  tests.sort((a,b)=>Number(a.testNumber)-Number(b.testNumber));
   grid.innerHTML='';
-  [...tests.keys()].sort((a,b)=>a-b).forEach(no=>{
+  tests.forEach(d=>{
+   const no=Number(d.testNumber);if(!Number.isInteger(no)||no<1)return;
    const card=document.createElement('article');card.className='plan';
    const tag=document.createElement('span');tag.className='tag';tag.textContent='FREE TEST';
-   const h=document.createElement('h3');h.textContent='मोफत टेस्ट '+no;
-   const count=document.createElement('p');count.className='muted';count.textContent=tests.get(no)+' प्रश्न उपलब्ध';
-   const a=document.createElement('a');a.className='btn';a.href='ssc-cgl-cbt.html?test='+no;a.textContent='Start Test →';
-   card.append(tag,h,count,a);grid.appendChild(card);
+   const h=document.createElement('h3');h.textContent=d.title||('SSC CGL Free Test '+no);
+   const meta=document.createElement('p');meta.className='muted';meta.textContent=(d.questionCount||100)+' प्रश्न • '+(d.duration||60)+' मिनिटे';
+   const link=document.createElement('a');link.className='btn';link.href='ssc-cgl-cbt.html?test='+no;link.textContent='Start Test →';
+   card.append(tag,h,meta,link);grid.appendChild(card);
   });
-  status.textContent=tests.size?tests.size+' मोफत टेस्ट उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही. Admin Panel मधून SSC CGL चे प्रश्न प्रकाशित करा.';
- }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e)}
+  status.textContent=tests.length?'मोफत टेस्ट उपलब्ध.':'Admin Panel मध्ये SSC CGL Free Test तयार करून Publish करा.';
+ }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e);}
 }
 
 async function loadPaidTests(){
