@@ -43,13 +43,13 @@ function createHealthPlanCard(plan){
 async function loadHealthPlans(){
   const status=document.getElementById('healthPlanStatus'),grid=document.getElementById('healthPlanGrid');if(!status||!grid)return;grid.innerHTML='';
   try{
-    const snap=await healthDb.collection('premiumOffers').where('examKey','==','health').get();const plans=[];
+    const snap=await healthDb.collection('examStudyCenterPlans').where('examKey','==','health').get();const plans=[];
     snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:'health',planId:d.planId||'',name:d.name||d.planId||'आरोग्य सेवक Plan',price:Number(d.price)||0,days:Number(d.days)||0,testCount:Number(d.testCount)||0,features:Array.isArray(d.features)?d.features:[],examName:'आरोग्य सेवक',exam:'Health Worker'})});
     plans.sort((a,b)=>a.price-b.price);
     if(!plans.length){status.textContent='सध्या कोणताही Active Plan उपलब्ध नाही. Admin Panel मधून आरोग्य सेवक Plan तयार करून Active करा.';return;}
     plans.forEach(plan=>grid.appendChild(createHealthPlanCard(plan)));
     status.textContent=plans.length+' Active Plans उपलब्ध. किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
-  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
+  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
 function chooseHealthPlan(plan){
   if(!healthAuth.currentUser){try{localStorage.setItem('prayagPendingHealthPlan',plan.docId||plan.planId)}catch(e){}alert('Plan निवडण्यासाठी आधी Student Login करा.');window.location.href='index.html#studentAuthPanel';return;}
@@ -61,7 +61,7 @@ async function sendHealthPaymentRequest(){
   btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';
   try{await healthDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'health',examName:'आरोग्य सेवक',exam:'Health Worker',planId:selectedHealthPlan.planId,offerId:selectedHealthPlan.docId,planName:selectedHealthPlan.name,amount:selectedHealthPlan.price,days:selectedHealthPlan.days,durationDays:selectedHealthPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('healthTxnId').value='';}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}
 }
-healthAuth.onAuthStateChanged(user=>{if(user){try{const pending=localStorage.getItem('prayagPendingHealthPlan');if(pending){localStorage.removeItem('prayagPendingHealthPlan');healthDb.collection('premiumOffers').doc(pending).get().then(doc=>{if(doc.exists){const d=doc.data()||{};chooseHealthPlan({docId:doc.id,examKey:'health',planId:d.planId||doc.id,name:d.name||d.planId||'आरोग्य सेवक Plan',price:Number(d.price)||0,days:Number(d.days)||0,testCount:Number(d.testCount)||0,features:Array.isArray(d.features)?d.features:[],examName:'आरोग्य सेवक',exam:'Health Worker'});}})}}catch(e){}}});
+healthAuth.onAuthStateChanged(user=>{if(user){try{const pending=localStorage.getItem('prayagPendingHealthPlan');if(pending){localStorage.removeItem('prayagPendingHealthPlan');healthDb.collection('examStudyCenterPlans').doc(pending).get().then(doc=>{if(doc.exists){const d=doc.data()||{};chooseHealthPlan({docId:doc.id,examKey:'health',planId:d.planId||doc.id,name:d.name||d.planId||'आरोग्य सेवक Plan',price:Number(d.price)||0,days:Number(d.days)||0,testCount:Number(d.testCount)||0,features:Array.isArray(d.features)?d.features:[],examName:'आरोग्य सेवक',exam:'Health Worker'});}})}}catch(e){}}});
 loadHealthPlans();
 </script>
 </body></html>
