@@ -42,206 +42,48 @@
 
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f2f5fb;
-  color:#19304d;
-}
-
-header{
-  background:linear-gradient(135deg,#071d3b,#123f70);
-  color:white;
-  padding:25px 15px 30px;
-  text-align:center;
-}
-
-.logo{
-  font-size:14px;
-  letter-spacing:1px;
-  color:#f5c75e;
-  font-weight:bold;
-}
-
-header h1{
-  font-size:27px;
-  margin:13px 0 7px;
-}
-
-header p{
-  font-size:14px;
-  color:#dce8f7;
-}
-
-.back{
-  display:inline-block;
-  margin-top:12px;
-  color:white;
-  text-decoration:none;
-  border:1px solid #ffffff70;
-  padding:9px 16px;
-  border-radius:25px;
-  font-size:13px;
-}
-
-.container{
-  max-width:900px;
-  margin:auto;
-  padding:22px 14px;
-}
-
-.intro{
-  background:white;
-  padding:20px;
-  border-radius:15px;
-  box-shadow:0 4px 18px #102b5010;
-  margin-bottom:20px;
-}
-
-.intro h2{
-  margin:0 0 8px;
-  color:#123f70;
-  font-size:21px;
-}
-
-.intro p{
-  margin:0;
-  color:#718096;
-  font-size:14px;
-  line-height:1.6;
-}
-
-.search{
-  width:100%;
-  padding:14px 16px;
-  border:1px solid #dce3ed;
-  border-radius:10px;
-  font-size:15px;
-  outline:none;
-  margin:17px 0;
-  background:white;
-}
-
-.search:focus{
-  border-color:#1769aa;
-}
-
-.count{
-  font-size:14px;
-  color:#52657d;
-  margin:5px 2px 15px;
-}
-
-.card{
-  background:white;
-  border-radius:15px;
-  padding:19px;
-  margin-bottom:17px;
-  box-shadow:0 5px 18px #102b5010;
-  border:1px solid #e8edf5;
-  border-left:5px solid #e6ad37;
-}
-
-.card h3{
-  color:#123f70;
-  font-size:19px;
-  margin:0 0 15px;
-  line-height:1.5;
-}
-
-.info{
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-bottom:15px;
-}
-
-.info span{
-  background:#edf4fc;
-  color:#174d80;
-  padding:8px 11px;
-  border-radius:7px;
-  font-size:13px;
-  font-weight:bold;
-}
-
-.date{
-  background:#fff5e7!important;
-  color:#a55b00!important;
-}
-
-.details{
-  color:#526174;
-  font-size:14px;
-  line-height:1.8;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  border-top:1px solid #edf0f5;
-  padding-top:13px;
-}
-
-.buttons{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:17px;
-}
-
-.btn{
-  display:inline-block;
-  text-decoration:none;
-  padding:11px 15px;
-  border-radius:8px;
-  font-size:13px;
-  font-weight:bold;
-  text-align:center;
-}
-
-.pdf{
-  background:#edf4fc;
-  color:#14558e;
-}
-
-.apply{
-  background:#087d58;
-  color:white;
-}
-
-.empty{
-  background:white;
-  padding:30px 15px;
-  text-align:center;
-  border-radius:13px;
-  color:#718096;
-  line-height:1.7;
-}
-
-footer{
-  background:#071d3b;
-  color:#dce8f7;
-  text-align:center;
-  padding:20px 10px;
-  font-size:13px;
-  margin-top:30px;
-}
-
-@media(max-width:480px){
-  header h1{font-size:23px}
-  .card{padding:16px}
-  .card h3{font-size:17px}
-  .buttons a{flex:1}
-}
-.extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.extra-item{background:#f7f9fc;border:1px solid #e8edf5;border-radius:10px;padding:11px;min-width:0}
-.extra-item strong{display:block;color:#174d80;font-size:12px;margin-bottom:5px}
-.extra-item span{display:block;color:#526174;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.card{transition:box-shadow .18s ease,border-color .18s ease}
-.card:hover{box-shadow:0 9px 24px #102b5018;border-color:#d7e2f0}
-.search{box-shadow:0 3px 12px #102b5009}
-.btn{transition:filter .15s ease,transform .15s ease}
-.btn:hover{filter:brightness(.96);transform:translateY(-1px)}
-@media(max-width:560px){.extra-grid{grid-template-columns:1fr}.info span{font-size:12px}}
+:root{--navy:#102b50;--blue:#1769aa;--gold:#f2bd4b;--ink:#20344d;--muted:#64748b;--line:#e3eaf3;--bg:#f3f6fb}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(125deg,#071d3b 0%,#123f70 65%,#1769aa 100%);color:#fff;padding:30px 16px 34px;text-align:center;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff18;border-radius:50%;right:-90px;top:-150px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+.logo{font-size:13px;letter-spacing:1.5px;color:#ffda82;font-weight:800}
+header h1{font-size:clamp(24px,5vw,34px);margin:12px 0 7px;line-height:1.25}
+header p{font-size:14px;color:#dce8f7;margin:0;line-height:1.6}
+.back{display:inline-block;margin-top:17px;color:#fff;text-decoration:none;border:1px solid #ffffff70;padding:9px 16px;border-radius:30px;font-size:13px}
+.container{width:calc(100% - 28px);max-width:980px;margin:24px auto;padding:0 0 8px}
+.intro{background:#fff;padding:21px 22px;border-radius:16px;box-shadow:0 8px 24px #102b500c;border:1px solid var(--line);margin-bottom:16px}
+.intro h2{margin:0 0 8px;color:var(--navy);font-size:20px}
+.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.75}
+.nav-links{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 19px}
+.nav-links a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#fff;color:#174d80;border:1px solid var(--line);padding:10px 13px;border-radius:10px;font-weight:700;font-size:13px;transition:.18s}
+.nav-links a:hover{border-color:#9bbbdc;background:#f5f9ff}
+.search-wrap{position:relative;margin:0 0 12px}
+.search{width:100%;padding:15px 16px 15px 44px;border:1px solid #d8e1ed;border-radius:12px;font-size:15px;outline:none;background:#fff;color:var(--ink);box-shadow:0 4px 14px #102b5008}
+.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
+.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:17px;color:#718096;pointer-events:none}
+.count{display:flex;align-items:center;gap:8px;font-size:13px;color:#52657d;margin:14px 2px 12px;font-weight:700}
+.count:before{content:"";width:8px;height:8px;border-radius:50%;background:#18a36b;display:inline-block}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px;margin:0 0 17px;box-shadow:0 7px 22px #102b500c;overflow:hidden}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card h3{color:var(--navy);font-size:20px;line-height:1.45;margin:0}
+.card-tag{flex:0 0 auto;background:#fff5df;color:#98600b;border:1px solid #f5e2b8;padding:6px 9px;border-radius:20px;font-size:11px;font-weight:800}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.info span{display:block;background:#f2f7fd;color:#174d80;padding:11px 12px;border:1px solid #e2edf8;border-radius:10px;font-size:13px;font-weight:700;line-height:1.5}
+.info .date{background:#fff7eb;color:#9a5b08;border-color:#f5e5c9}
+.details{color:#526174;font-size:14px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #edf0f5;padding-top:15px}
+.extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.extra{border:1px solid #e7edf5;background:#fbfcfe;border-radius:11px;padding:12px}
+.extra strong{display:block;color:#174d80;font-size:12px;margin-bottom:5px}
+.extra span{display:block;color:#526174;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid #edf0f5}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:800;text-align:center;min-height:42px}
+.pdf{background:#edf4fc;color:#14558e;border:1px solid #d9e8f8}
+.apply{background:#087d58;color:#fff;border:1px solid #087d58}
+.empty{background:#fff;padding:30px 16px;text-align:center;border:1px dashed #cbd7e5;border-radius:14px;color:#718096;line-height:1.8}
+footer{background:#071d3b;color:#dce8f7;text-align:center;padding:23px 12px;font-size:13px;margin-top:30px}
+footer p{margin:7px 0;color:#aebfd4}
+@media(max-width:560px){header{padding:25px 14px 28px}.container{width:calc(100% - 20px);margin:16px auto}.intro{padding:17px}.intro h2{font-size:18px}.card{padding:16px}.card-head{display:block}.card-tag{display:inline-block;margin-top:9px}.card h3{font-size:18px}.info,.extra-grid{grid-template-columns:1fr}.buttons a{flex:1 1 100%}.nav-links a{flex:1 1 calc(50% - 9px)}}
 </style>
 
 <style id="responsive-layout-audit-fix">*,*::before,*::after{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}img,iframe{max-width:100%;height:auto}.container{width:calc(100% - 24px)!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important}input,select,textarea,button{max-width:100%}@media(max-width:700px){.container{padding-left:10px;padding-right:10px}.grid,.cards{grid-template-columns:minmax(0,1fr)}h1{font-size:clamp(21px,6vw,30px)}}</style>
@@ -273,7 +115,7 @@ footer{
     <p>सरकारी नोकरीच्या नवीन संधी, पात्रता, पदसंख्या, शेवटची तारीख, अधिकृत जाहिरात PDF आणि ऑनलाइन अर्जाची माहिती येथे मिळवा. Police Bharti, Railway, SSC आणि इतर स्पर्धा परीक्षा भरती अपडेट्स एकाच ठिकाणी पाहा.</p>
   </div>
 
-  <nav aria-label="भरती व अभ्यास विभाग" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;">
+  <nav class="nav-links" aria-label="भरती व अभ्यास विभाग">
     <a href="index.html" style="text-decoration:none;background:#edf4fc;color:#14558e;padding:9px 12px;border-radius:8px;font-weight:bold;font-size:13px;">🏠 मुख्य पेज</a>
     <a href="police-bharti.html" style="text-decoration:none;background:#fff5e7;color:#a55b00;padding:9px 12px;border-radius:8px;font-weight:bold;font-size:13px;">👮 Police Bharti</a>
     <a href="railway.html" style="text-decoration:none;background:#edf4fc;color:#14558e;padding:9px 12px;border-radius:8px;font-weight:bold;font-size:13px;">🚆 Railway</a>
@@ -281,12 +123,10 @@ footer{
     <a href="result.html" style="text-decoration:none;background:#edf4fc;color:#14558e;padding:9px 12px;border-radius:8px;font-weight:bold;font-size:13px;">🏆 निकाल</a>
   </nav>
 
-  <input
-    type="search"
-    id="searchBharti"
-    class="search"
-    placeholder="🔍 भरतीचे नाव शोधा..."
-  >
+  <div class="search-wrap">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input type="search" id="searchBharti" class="search" placeholder="भरतीचे नाव, पद किंवा पात्रता शोधा..." aria-label="भरती शोधा">
+  </div>
 
   <div class="count" id="bhartiCount">भरती माहिती Loading...</div>
 
@@ -318,41 +158,40 @@ const db = firebase.firestore();
 let allBharti = [];
 
 function showBharti(data){
-
   const list = document.getElementById("bhartiList");
   const count = document.getElementById("bhartiCount");
-
   list.innerHTML = "";
-
   count.textContent = "एकूण " + data.length + " भरती उपलब्ध";
 
   if(data.length === 0){
-    list.innerHTML =
-      '<div class="empty">सध्या कोणतीही भरती उपलब्ध नाही.</div>';
+    list.innerHTML = '<div class="empty">🔎 शोधाशी जुळणारी भरती सापडली नाही.<br>शोधातील शब्द बदलून पुन्हा प्रयत्न करा.</div>';
     return;
   }
 
   data.forEach(b => {
-
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "card";
 
+    const head = document.createElement("div");
+    head.className = "card-head";
     const title = document.createElement("h3");
-    title.textContent = "📌 " + (b.title || "नवीन भरती");
-    card.appendChild(title);
+    title.textContent = b.title || "नवीन भरती";
+    head.appendChild(title);
+    const tag = document.createElement("span");
+    tag.className = "card-tag";
+    tag.textContent = "📌 भरती सूचना";
+    head.appendChild(tag);
+    card.appendChild(head);
 
     const info = document.createElement("div");
     info.className = "info";
-
     const posts = document.createElement("span");
     posts.textContent = "👥 एकूण पदे: " + (b.posts || "उपलब्ध नाही");
     info.appendChild(posts);
-
     const date = document.createElement("span");
     date.className = "date";
     date.textContent = "📅 शेवटची तारीख: " + (b.lastDate || "उपलब्ध नाही");
     info.appendChild(date);
-
     card.appendChild(info);
 
     const details = document.createElement("div");
@@ -360,31 +199,34 @@ function showBharti(data){
     details.textContent = b.details || "सविस्तर माहिती उपलब्ध नाही.";
     card.appendChild(details);
 
-    const extra = document.createElement("div");
-    extra.className = "extra-grid";
-    const fields = [
+    const extraFields = [
       ["🎓 शैक्षणिक पात्रता", b.qualification],
       ["🎂 वयोमर्यादा", b.ageLimit],
       ["💰 अर्ज शुल्क", b.fee],
-      ["🧾 निवड प्रक्रिया", b.selectionProcess]
-    ];
-    fields.forEach(([label, value]) => {
-      if(value){
-        const item = document.createElement("div");
-        item.className = "extra-item";
-        const heading = document.createElement("strong");
-        heading.textContent = label;
-        const content = document.createElement("span");
-        content.textContent = value;
-        item.append(heading, content);
-        extra.appendChild(item);
-      }
-    });
-    if(extra.children.length) card.appendChild(extra);
+      ["📝 निवड प्रक्रिया", b.selectionProcess],
+      ["📆 अर्ज सुरू होण्याची तारीख", b.startDate],
+      ["📍 अधिकृत माहिती / स्रोत", b.source]
+    ].filter(item => item[1] && String(item[1]).trim());
+
+    if(extraFields.length){
+      const grid = document.createElement("div");
+      grid.className = "extra-grid";
+      extraFields.forEach(item => {
+        const box = document.createElement("div");
+        box.className = "extra";
+        const label = document.createElement("strong");
+        label.textContent = item[0];
+        const value = document.createElement("span");
+        value.textContent = item[1];
+        box.appendChild(label);
+        box.appendChild(value);
+        grid.appendChild(box);
+      });
+      card.appendChild(grid);
+    }
 
     const buttons = document.createElement("div");
     buttons.className = "buttons";
-
     if(b.pdf){
       const pdf = document.createElement("a");
       pdf.className = "btn pdf";
@@ -394,21 +236,16 @@ function showBharti(data){
       pdf.textContent = "📄 अधिकृत जाहिरात PDF";
       buttons.appendChild(pdf);
     }
-
     if(b.apply){
       const apply = document.createElement("a");
       apply.className = "btn apply";
       apply.href = b.apply;
       apply.target = "_blank";
       apply.rel = "noopener noreferrer";
-      apply.textContent = "➡️ ऑनलाइन अर्ज करा";
+      apply.textContent = "➡️ अर्ज करण्यासाठी येथे क्लिक करा";
       buttons.appendChild(apply);
     }
-
-    if(b.pdf || b.apply){
-      card.appendChild(buttons);
-    }
-
+    if(b.pdf || b.apply) card.appendChild(buttons);
     list.appendChild(card);
   });
 }
@@ -445,10 +282,11 @@ document.getElementById("searchBharti")
 
   const value = this.value.toLowerCase().trim();
 
-  const filtered = allBharti.filter(b =>
-    [b.title,b.details,b.posts,b.qualification,b.ageLimit,b.fee,b.selectionProcess,b.lastDate]
-      .filter(Boolean).join(" ").toLowerCase().includes(value)
-  );
+  const filtered = allBharti.filter(b => {
+    const searchable = [b.title,b.posts,b.lastDate,b.details,b.qualification,b.ageLimit,b.fee,b.selectionProcess,b.startDate,b.source]
+      .filter(Boolean).join(" ").toLowerCase();
+    return searchable.includes(value);
+  });
 
   showBharti(filtered);
 });
