@@ -365,7 +365,7 @@ async function loadRailwayPapers(){
   if(!box.childNodes.length)box.textContent='सध्या प्रश्नपत्रिकेची लिंक उपलब्ध नाही.';
  }catch(e){box.textContent='प्रश्नपत्रिका लोड करता आली नाही. त्रुटी: '+(e.code||e.message||e);console.warn('Railway papers:',e);}
 }
-examAuth.onAuthStateChanged(user=>{
+examAuthPersistenceReady.then(()=>examAuth.onAuthStateChanged(user=>{
  const box=document.getElementById('railwayPaperList');
  if(!user){
   box.textContent='प्रश्नपत्रिका पाहण्यासाठी Student Login करा. ';
@@ -376,7 +376,7 @@ examAuth.onAuthStateChanged(user=>{
   return;
  }
  loadRailwayPapers();
-});
+})).catch(e=>{document.getElementById('railwayPaperList').textContent='Login तपासता आला नाही. पेज पुन्हा उघडा.';console.error(e);});
 </script>
 </body>
 </html>
