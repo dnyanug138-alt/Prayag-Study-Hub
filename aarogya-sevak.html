@@ -28,6 +28,8 @@
 const healthFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(healthFirebaseConfig);
 const healthAuth=firebase.auth(),healthDb=firebase.firestore();
+// Railway प्रमाणे Auth persistence पूर्ण झाल्यावरच pending Plan restore करा.
+const healthAuthPersistenceReady=healthAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>{console.error('Health Firebase LOCAL persistence setup failed:',e);throw e;});
 let selectedHealthPlan=null;
 function createHealthPlanCard(plan){
   const card=document.createElement('article');card.className='health-plan-card';
@@ -52,16 +54,63 @@ async function loadHealthPlans(){
     status.textContent=plans.length+' Active Plans उपलब्ध. किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
   }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
+function openHealthPayment(plan){
+  selectedHealthPlan=plan;
+  document.getElementById('healthChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';
+  document.getElementById('healthPurchaseBox').style.display='block';
+  document.getElementById('healthPaymentMessage').textContent='';
+  document.getElementById('healthPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function chooseHealthPlan(plan){
-  const id=String(plan.docId||'');
-  if(!id){alert('Plan ID उपलब्ध नाही.');return;}
+  const id=String(plan.docId||plan.planId||'').trim();
+  if(!id){alert('या Plan ची नोंद ओळखता आली नाही. कृपया Admin Panel मधील Plan तपासा.');return;}
   if(!healthAuth.currentUser){
-    const target=new URL('aarogya-sevak.html',location.href);
+    const target=new URL('aarogya-sevak.html',window.location.href);
     target.searchParams.set('pendingPlanId',id);target.hash='healthPurchaseBox';
-    const login=new URL('index.html',location.href);login.searchParams.set('returnTo',target.href);login.hash='studentAuthPanel';
-    location.assign(login.href);return;
+    // Railway प्रमाणे Plan तपशील Login आधी जतन करा, म्हणजे परत आल्यावर लगेच बॉक्स उघडेल.
+    try{
+      localStorage.setItem('prayagPendingHealthSelectedPlan',JSON.stringify({
+        docId:id,examKey:'health',planId:plan.planId||id,name:plan.name||'आरोग्य सेवक Plan',
+        price:Number(plan.price)||0,days:Number(plan.days)||0,testCount:Number(plan.testCount)||0,
+        features:Array.isArray(plan.features)?plan.features:[],examName:'आरोग्य सेवक',exam:'Health Worker'
+      }));
+      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:target.href}));
+    }catch(e){console.warn('Health pending plan could not be saved:',e)}
+    const login=new URL('index.html',window.location.href);
+    login.searchParams.set('returnTo',target.href);login.hash='studentAuthPanel';
+    window.location.assign(login.href);return;
   }
-  selectedHealthPlan=plan;document.getElementById('healthChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('healthPurchaseBox').style.display='block';document.getElementById('healthPaymentMessage').textContent='';document.getElementById('healthPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
+  openHealthPayment(plan);
+}
+async function restorePendingHealthPlan(authUser){
+  const user=authUser||healthAuth.currentUser;
+  const params=new URLSearchParams(window.location.search);
+  let pendingPlanId=params.get('pendingPlanId');
+  if(!pendingPlanId){
+    try{
+      const pending=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');
+      if(pending&&pending.url){const savedUrl=new URL(pending.url,window.location.href);if(savedUrl.pathname.endsWith('/aarogya-sevak.html')||savedUrl.pathname==='aarogya-sevak.html')pendingPlanId=savedUrl.searchParams.get('pendingPlanId');}
+    }catch(e){console.warn('Health pending URL read failed:',e)}
+  }
+  if(!pendingPlanId)return;
+  const status=document.getElementById('healthPlanStatus');
+  try{
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem('prayagPendingHealthSelectedPlan')||'null')}catch(e){}
+    if(saved&&String(saved.docId)===String(pendingPlanId)){
+      selectedHealthPlan={...saved};openHealthPayment(selectedHealthPlan);
+    }else{
+      const doc=await healthDb.collection('examStudyCenterPlans').doc(pendingPlanId).get();
+      if(!doc.exists){if(status)status.textContent='निवडलेला Plan सापडला नाही. आरोग्य सेवक पेज Refresh करून पुन्हा Plan निवडा.';return;}
+      const d=doc.data()||{};
+      if(d.active===false||String(d.examKey||'')!=='health'){if(status)status.textContent='हा Plan सध्या उपलब्ध नाही.';return;}
+      openHealthPayment({docId:doc.id,examKey:'health',planId:d.planId||doc.id,name:d.name||d.planId||'आरोग्य सेवक Plan',price:Number(d.price)||0,days:Number(d.days)||0,testCount:Number(d.testCount)||0,features:Array.isArray(d.features)?d.features:[],examName:'आरोग्य सेवक',exam:'Health Worker'});
+    }
+    if(user){
+      try{localStorage.removeItem('prayagPendingHealthSelectedPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}
+      history.replaceState({},document.title,'aarogya-sevak.html#healthPurchaseBox');
+    }
+  }catch(e){if(status)status.textContent='निवडलेला Plan उघडता आला नाही: '+(e.message||e);console.warn('Pending Health Plan restore failed:',e)}
 }
 async function sendHealthPaymentRequest(){
   const user=healthAuth.currentUser,txn=document.getElementById('healthTxnId').value.trim(),msg=document.getElementById('healthPaymentMessage'),btn=document.getElementById('healthSendRequest');
@@ -69,18 +118,13 @@ async function sendHealthPaymentRequest(){
   btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';
   try{await healthDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'health',examName:'आरोग्य सेवक',exam:'Health Worker',planId:selectedHealthPlan.planId,offerId:selectedHealthPlan.docId,planName:selectedHealthPlan.name,amount:selectedHealthPlan.price,days:selectedHealthPlan.days,durationDays:selectedHealthPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('healthTxnId').value='';}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}
 }
-healthAuth.onAuthStateChanged(async user=>{
-  if(!user)return;
-  const id=new URLSearchParams(location.search).get('pendingPlanId');
-  if(!id)return;
-  const msg=document.getElementById('healthPlanStatus');
-  try{
-    const doc=await healthDb.collection('examStudyCenterPlans').doc(id).get();
-    if(!doc.exists){msg.textContent='निवडलेला Plan सापडला नाही.';return;}
-    const d=doc.data()||{};
-    if(d.active===false||d.examKey!=='health'){msg.textContent='हा Plan सध्या उपलब्ध नाही.';return;}
-    chooseHealthPlan({docId:doc.id,examKey:'health',planId:d.planId||doc.id,name:d.name||d.planId||'आरोग्य सेवक Plan',price:Number(d.price)||0,days:Number(d.days)||0,testCount:Number(d.testCount)||0,features:Array.isArray(d.features)?d.features:[],examName:'आरोग्य सेवक',exam:'Health Worker'});
-  }catch(e){msg.textContent='Plan उघडता आला नाही: '+(e.message||e);}
+healthAuthPersistenceReady.then(()=>healthAuth.onAuthStateChanged(async user=>{
+  await restorePendingHealthPlan(user);
+})).catch(e=>console.error('Health Firebase Auth initialization failed:',e));
+window.addEventListener('load',()=>{
+  if(new URLSearchParams(location.search).get('pendingPlanId')){
+    healthAuthPersistenceReady.then(()=>setTimeout(()=>restorePendingHealthPlan(healthAuth.currentUser),1200)).catch(e=>console.error('Health pending Plan retry failed:',e));
+  }
 });
 loadHealthPlans();
 </script>
