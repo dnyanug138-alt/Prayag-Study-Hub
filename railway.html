@@ -129,7 +129,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="exam-center">
 
     <section class="plan-panel"><div class="plan-heading"><h2>🚆 Railway भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>Admin Panel मधून <strong>Railway</strong> साठी Active केलेले Plans येथे आपोआप दिसतील. इतर Exam चे Plans येथे दिसणार नाहीत.</p><div id="examPlanStatus" class="plan-status">Railway Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
-    <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
+    <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button> <button id="examCancelPayment" type="button" style="border:0;border-radius:11px;padding:12px 14px;background:#64748b;color:#fff;font-weight:800;cursor:pointer;margin-top:8px;width:100%">Cancel</button><p id="examPaymentMessage" role="status"></p></section>
     <section class="plan-panel" id="railwayFreeTestsPanel"><div class="plan-heading"><h2>📝 Railway • मोफत CBT टेस्ट</h2></div><p>Admin Panel मधील Published Free Test येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="railwayFreeTestStatus" class="plan-status">मोफत टेस्ट लोड होत आहेत...</div><div id="railwayFreeTestGrid" class="exam-plan-grid"></div></section>
     <section class="feature-panel"><h2>✨ Railway Test Series मध्ये काय मिळेल?</h2><div class="exam-info-grid"><div class="exam-info-tile"><strong>🚆 RRB NTPC</strong><span>NTPC परीक्षेच्या तयारीसाठी सराव</span></div><div class="exam-info-tile"><strong>🛤️ RRB Group D</strong><span>Group D भरतीसाठी Mock Tests</span></div><div class="exam-info-tile"><strong>⚙️ ALP / Technician</strong><span>इतर Railway पदांसाठी अभ्यास</span></div><div class="exam-info-tile"><strong>📊 Performance Analysis</strong><span>निकाल व कामगिरीचा आढावा</span></div></div></section>
   </div>
@@ -145,6 +145,8 @@ const examAuthPersistenceReady=examAuth.setPersistence(firebase.auth.Auth.Persis
   .catch(e=>{console.error('Railway Firebase LOCAL persistence setup failed:',e);throw e;});
 
 let selectedExamPlan=null;
+let examPaymentTimer=null;
+function closeExamPayment(){if(examPaymentTimer){clearTimeout(examPaymentTimer);examPaymentTimer=null}selectedExamPlan=null;document.getElementById('examPurchaseBox').style.display='none';document.getElementById('examTxnId').value='';try{localStorage.removeItem('prayagPendingRailwaySelectedPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('pendingPlanId');if(cleanUrl.hash==='#examPurchaseBox')cleanUrl.hash='';history.replaceState({},document.title,cleanUrl.href)}
 function railwayMembershipIsCurrent(m){
   if(!m||m.active!==true)return false;
   const exp=m.expiresAt;if(!exp)return true;
@@ -230,11 +232,13 @@ async function loadExamPlans(){
   }
 }
 function openExamPayment(plan){
+  if(examPaymentTimer)clearTimeout(examPaymentTimer);
   selectedExamPlan=plan;
   document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';
   document.getElementById('examPurchaseBox').style.display='block';
   document.getElementById('examPaymentMessage').textContent='';
   document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
+  examPaymentTimer=setTimeout(closeExamPayment,10*60*1000);
 }
 function chooseExamPlan(plan){
   const planDocId=String(plan.docId||plan.planId||'').trim();
@@ -322,6 +326,7 @@ async function loadRailwayFreeTests(){
   }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e);}
 }
 async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
+document.getElementById('examCancelPayment').addEventListener('click',closeExamPayment);
 function watchRailwayApproval(user){
   if(!user)return;
   examDb.collection('students').doc(user.uid).onSnapshot(snap=>{
