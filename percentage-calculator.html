@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percentage Calculator – Prayag Study Hub</title><meta name="description" content="Free percentage calculator: marks percentage, percentage of a number, and find total from percentage.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://prayagstudyhub.in/percentage-calculator.html">
+<meta property="og:title" content="Percentage Calculator – Prayag Study Hub"><meta property="og:description" content="Calculate marks percentage and more.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Percentage Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://prayagstudyhub.in/percentage-calculator.html"}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f3f6fb;font-family:Arial,sans-serif;color:#182235}
+main{max-width:680px;margin:24px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 5px 22px #142d4d12}
+h1{color:#164c7c;margin-top:0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{padding:10px;border:1px solid #1769aa;background:white;color:#1769aa;border-radius:8px;cursor:pointer}
+.tabs button.active,.go{background:#1769aa!important;color:#fff!important}
+.panel{display:none}.panel.active{display:block}label{display:block;font-weight:bold;margin:14px 0 6px}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+.go{margin-top:17px;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+.result{margin-top:14px;padding:14px;background:#eef6ff;border-radius:8px;min-height:48px}
+a{color:#1769aa}
+</style></head><body><main><a href="tools.html">← सर्व Tools</a><h1>Percentage Calculator / टक्केवारी कॅल्क्युलेटर</h1>
+<div class="tabs"><button class="active" data-tab="marks">गुणांची टक्केवारी</button><button data-tab="of">संख्येची टक्केवारी</button><button data-tab="total">एकूण संख्या शोधा</button></div>
+<section class="panel active" id="marks"><label>मिळालेले गुण / Obtained Marks</label><input id="obt" type="number" min="0" step="any" placeholder="उदा. 420"><label>एकूण गुण / Total Marks</label><input id="tot" type="number" min="0" step="any" placeholder="उदा. 500"><button class="go" id="mcalc">Calculate</button><div class="result" id="mr">निकाल येथे दिसेल.</div></section>
+<section class="panel" id="of"><label>टक्केवारी / Percentage (%)</label><input id="pct" type="number" step="any" placeholder="उदा. 25"><label>संख्या / Number</label><input id="num" type="number" step="any" placeholder="उदा. 800"><button class="go" id="ocalc">Calculate</button><div class="result" id="or">निकाल येथे दिसेल.</div></section>
+<section class="panel" id="total"><label>मिळालेली संख्या / Value</label><input id="val" type="number" step="any" placeholder="उदा. 50"><label>टक्केवारी (%)</label><input id="known" type="number" step="any" placeholder="उदा. 20"><button class="go" id="tcalc">Calculate Total</button><div class="result" id="tr">निकाल येथे दिसेल.</div></section></main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(b.dataset.tab).classList.add('active');
+}));
+const n=id=>Number(document.getElementById(id).value),valid=(...ids)=>ids.every(id=>document.getElementById(id).value.trim()!=='');
+document.getElementById('mcalc').onclick=()=>{const r=document.getElementById('mr');if(!valid('obt','tot')||n('tot')<=0||n('obt')<0||n('obt')>n('tot')){r.textContent='कृपया योग्य गुण भरा. मिळालेले गुण एकूण गुणांपेक्षा जास्त नसावेत.';return}r.textContent='Percentage / टक्केवारी: '+(n('obt')/n('tot')*100).toFixed(2)+'%'};
+document.getElementById('ocalc').onclick=()=>{const r=document.getElementById('or');if(!valid('pct','num')){r.textContent='दोन्ही संख्या भरा.';return}r.textContent=n('pct')+'% of '+n('num')+' = '+(n('pct')*n('num')/100)};
+document.getElementById('tcalc').onclick=()=>{const r=document.getElementById('tr');if(!valid('val','known')||n('known')===0){r.textContent='योग्य संख्या आणि शून्य नसलेली टक्केवारी भरा.';return}r.textContent='Total / एकूण संख्या = '+(n('val')*100/n('known')).toFixed(2)};
+</script></body></html>
