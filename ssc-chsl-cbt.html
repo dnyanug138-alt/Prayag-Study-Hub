@@ -5,7 +5,10 @@ const auth=firebase.auth();
 const db=firebase.firestore();
 
 let freeCbtState=null,freeCbtTimer=null;
-const n=Number(new URLSearchParams(location.search).get('test'));
+const cbtParams=new URLSearchParams(location.search);
+const paidSeriesId=cbtParams.get('seriesId');
+if(paidSeriesId){location.replace('exam.html?seriesId='+encodeURIComponent(paidSeriesId)+'&exam=sscchsl');}
+const n=Number(cbtParams.get('test'));
 const msg=document.getElementById('message');
 async function init(){
  if(!Number.isInteger(n)||n<1||n>10){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
@@ -109,5 +112,5 @@ async function submitPoliceFreeCBT(autoSubmit){
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'SSC CHSL',examKey:'sscchsl',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
-init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
+if(!paidSeriesId)init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
 </script></body></html>
