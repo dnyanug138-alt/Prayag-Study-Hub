@@ -221,6 +221,13 @@ async function restorePendingPolicePlan(){
   }
 }
 
+function policePaidMembershipIsCurrent(m){
+  if(!m||m.active!==true)return false;
+  const exp=m.expiresAt;if(!exp)return true;
+  const ms=typeof exp.toMillis==='function'?exp.toMillis():(typeof exp.seconds==='number'?exp.seconds*1000:new Date(exp).getTime());
+  return !Number.isFinite(ms)||ms>Date.now();
+}
+
 async function loadPolicePaidTests(){
   const panel=document.getElementById('policePaidAccessPanel'),box=document.getElementById('policePaidTests'),status=document.getElementById('policeAccessStatus');
   if(!panel||!box||!status)return;
@@ -230,11 +237,11 @@ async function loadPolicePaidTests(){
     const data=snap.exists?(snap.data()||{}):{};
     const membership=data.memberships&&data.memberships.police;
     let accessType='',planId='';
-    if(membership&&membership.active===true){accessType='paid';planId=membership.planId||'';}
+    if(policePaidMembershipIsCurrent(membership)){accessType='paid';planId=membership.planId||'';}
     if(!accessType){panel.style.display='none';return;}
     panel.style.display='block';
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
-    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&planId&&d.planId!==planId)return;tests.push({id:doc.id,...d});});
+    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
     if(!tests.length){status.textContent='तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.';box.innerHTML='';return;}
     status.textContent='🟢 Paid Plan Active';
@@ -243,7 +250,7 @@ async function loadPolicePaidTests(){
       const card=document.createElement('article');card.className='plan';
       const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Police Bharti Test');
       const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-      const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>window.location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
+      const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>window.location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id);
       card.append(h,p,b);box.appendChild(card);
     });
   }catch(e){panel.style.display='block';status.textContent='Test Series लोड करता आली नाही: '+(e.message||e);box.innerHTML='';}
@@ -405,7 +412,7 @@ function watchPoliceApproval(user){
     const active=!!(m&&m.active===true);
     if(!active)return;
     let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='police');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
-    if(waiting)window.location.replace('test-series.html?exam=police');
+    if(waiting)window.location.replace('police-bharti.html#policePaidAccessPanel');
   },err=>console.warn('Police approval watcher:',err));
 }
 // Firebase Auth listener फक्त LOCAL persistence पूर्ण झाल्यानंतर जोडा.
