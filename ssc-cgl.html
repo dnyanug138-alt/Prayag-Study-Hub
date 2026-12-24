@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSC CGL – मराठी ऑनलाइन टेस्ट | Prayag Study Hub</title>
+<meta name="description" content="SSC CGL परीक्षेसाठी मराठी ऑनलाइन मोफत Mock Test – Prayag Study Hub.">
+<link rel="canonical" href="https://prayagstudyhub.in/ssc-cgl.html">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#183153;font-family:Arial,sans-serif;line-height:1.65}header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;text-align:center;padding:38px 15px}header h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}main{max-width:1080px;margin:22px auto;padding:0 14px}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.nav a{background:#fff;border:1px solid #d6e3f2;border-radius:10px;padding:9px 12px;text-decoration:none;color:#174f87;font-weight:700}.panel{background:#fff;border:1px solid #dbe5f0;border-radius:17px;padding:20px;margin:15px 0;box-shadow:0 7px 22px #102b500b}.panel h2{margin:0 0 8px;color:#123d70}.status{padding:12px;background:#f3f7fc;border:1px solid #e2eaf3;border-radius:10px;margin-top:12px;color:#42556d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:15px}.test{background:#fff;border:1px solid #d5e2ef;border-radius:15px;padding:17px}.test h3{margin:4px 0;color:#123d70}.test p{color:#64748b;font-size:14px}.test button,button{border:0;border-radius:10px;padding:12px 14px;background:#1769aa;color:white;font-weight:800;cursor:pointer}.test button{width:100%}.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.info{padding:13px;border:1px solid #e0eaf4;background:#f8fbff;border-radius:12px}.info b{display:block;color:#174f87}footer{text-align:center;color:#64748b;padding:24px}@media(max-width:600px){main{padding:0 10px}.panel{padding:15px}.grid{grid-template-columns:1fr}.nav a{font-size:13px}}
+</style>
+</head>
+<body>
+<header><h1>🎓 SSC CGL अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
+<main>
+<nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="result.html">निकाल</a></nav>
+<section id="free-tests" class="panel"><h2>📝 SSC CGL • मोफत Mock Tests</h2><p>प्रत्येक टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे. Admin Panel मधील SSC CGL प्रश्नांमधून टेस्ट घेतली जाईल.</p><div id="freeSeriesStatus" class="status" role="status">मोफत टेस्ट लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
+<section class="panel"><h2>📚 SSC CGL परीक्षेचे विषय</h2><div class="info-grid"><div class="info"><b>General Intelligence & Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div><div class="info"><b>Quantitative Aptitude</b><span>गणितीय क्षमता</span></div><div class="info"><b>English Comprehension</b><span>व्याकरण व आकलन</span></div></div></section>
+</main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+function renderFreeTests(){const grid=document.getElementById('freeTestGrid');for(let n=1;n<=10;n++){const card=document.createElement('article');card.className='test';const h=document.createElement('h3');h.textContent='मोफत टेस्ट '+n;const p=document.createElement('p');p.textContent='100 प्रश्न • 60 मिनिटे • मोफत';const b=document.createElement('button');b.type='button';b.textContent='टेस्ट सुरू करा';b.addEventListener('click',()=>startFreeTest(n));card.append(h,p,b);grid.appendChild(card)}}
+function startFreeTest(n){if(!auth.currentUser){const target=new URL('ssc-cgl.html',location.href);target.searchParams.set('freeTest',String(n));target.hash='free-tests';const login=new URL('index.html',location.href);login.searchParams.set('returnTo',target.href);login.searchParams.set('pendingFreeTest',String(n));login.hash='studentAuthPanel';location.assign(login.href);return;}location.href='ssc-cgl-cbt.html?test='+encodeURIComponent(n)}
+function restorePendingTest(user){if(!user)return;const n=Number(new URLSearchParams(location.search).get('freeTest'));if(Number.isInteger(n)&&n>=1&&n<=10){location.replace('ssc-cgl-cbt.html?test='+n)}}
+renderFreeTests();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn(e)).finally(()=>auth.onAuthStateChanged(restorePendingTest));
+</script>
+</body></html>
