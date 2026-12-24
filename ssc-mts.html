@@ -20,6 +20,7 @@
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
 <section class="panel"><h2>📚 SSC MTS तयारी</h2><div class="info-grid"><div class="info"><b>गणित</b><span>अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>English</b><span>Grammar, Vocabulary व Comprehension</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div></div></section>
 <section class="panel"><h2>🆓 SSC MTS मोफत टेस्ट</h2><p>Admin Panel मधील Published Free Tests येथे दिसतील.</p><div id="freeTestStatus" class="status">Free Tests लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
+<section class="panel"><h2>📄 SSC MTS • Previous Year Question Papers</h2><p>मागील वर्षांच्या प्रश्नपत्रिका PDF स्वरूपात पाहा.</p><div id="paperStatus" class="status">प्रश्नपत्रिका लोड होत आहेत...</div><div id="paperGrid" class="grid"></div></section>
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
 <script>
 const cfg={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
@@ -63,5 +64,17 @@ document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
 loadPlans();
 loadFreeTests();
+async function loadMtsPapers(){
+ const status=document.getElementById('paperStatus'),grid=document.getElementById('paperGrid');
+ try{
+  const snap=await db.collection('studyMaterials').get();
+  const papers=[];snap.forEach(doc=>{const d=doc.data();if(d.studyCenterKey==='ssc_center' && String(d.exam||'').trim().toUpperCase()==='SSC - MTS' && d.type==='papers' && d.access!=='paid')papers.push(d);});
+  papers.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  grid.replaceChildren();for(const d of papers){let url;try{url=new URL(d.url);if(!['https:','http:'].includes(url.protocol))continue;}catch(e){continue;}
+   const card=document.createElement('div');card.className='test-card';const h=document.createElement('h3');h.textContent=d.title||'SSC MTS Question Paper';const a=document.createElement('a');a.className='btn';a.textContent='PDF पाहा';a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';card.append(h,a);grid.append(card);
+  }status.textContent=grid.children.length?'एकूण '+grid.children.length+' प्रश्नपत्रिका उपलब्ध.':'सध्या प्रश्नपत्रिका उपलब्ध नाहीत.';
+ }catch(e){status.textContent='प्रश्नपत्रिका लोड करता आल्या नाहीत: '+(e.message||e);}
+}
+loadMtsPapers();
 </script>
 </body></html>
