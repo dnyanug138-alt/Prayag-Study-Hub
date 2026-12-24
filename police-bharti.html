@@ -78,7 +78,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
 <main class="wrap">
   <nav class="nav" aria-label="मुख्य नेव्हिगेशन"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="bharti.html">📢 वर्तमान भरती</a><a href="result.html">🏆 निकाल</a></nav>
   <section class="plans-panel" id="policePaidPlansTop" style="border:2px solid #d6a23a;box-shadow:0 10px 28px #b7791f20">
-    <div class="plans-top"><div><h2>⭐ पोलीस भरती प्रीमियम प्लॅन</h2><p>तुमच्या तयारीला गती द्या — योग्य प्लॅन निवडा आणि सराव सुरू करा.</p></div><span class="live-pill">ACTIVE PLANS</span></div>
+    <div class="plans-top"><div><h2>⭐ पोलीस भरतीचे Paid Plans</h2><p>तुमच्या तयारीला गती द्या — योग्य प्लॅन निवडा आणि सराव सुरू करा.</p></div><span class="live-pill">ACTIVE PLANS</span></div>
     <div id="planStatus" class="status">पोलीस भरतीचे Plans लोड होत आहेत...</div>
     <div id="policePlans" class="plan-grid"></div>
   </section>
@@ -120,10 +120,15 @@ const firebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
-// index.html प्रमाणे LOCAL persistence पूर्ण झाल्यावरच Auth listener सुरू करा.
-// अन्यथा सुरुवातीचा onAuthStateChanged callback चुकीने NO USER देऊ शकतो.
-// Restore the existing Firebase session directly via the auth listener.
+// Do not block the page on a persistence change. Firebase restores the
+// existing session; wait for its first auth notification before free tests.
 const policeAuthPersistenceReady=Promise.resolve();
+const policeFreeAuthReady=new Promise(resolve=>{
+  let finished=false;
+  const finish=value=>{if(finished)return;finished=true;clearTimeout(timeout);resolve(value);};
+  const timeout=setTimeout(()=>finish({timeout:true}),12000);
+  auth.onAuthStateChanged(user=>finish({user}),error=>finish({error}));
+});
 
 let selectedPlan=null;
 function makePlanCard(plan){
@@ -255,7 +260,7 @@ async function sendPolicePaymentRequest(){
 let freeCbtState = null;
 let freeCbtTimer = null;
 function goToStudentLoginForFreeTest(){
-  const selected = new URLSearchParams(window.location.search).get('freeTest');
+  const selected = getPendingPoliceFreeTest();
   const target = 'police-bharti.html' + (selected ? '?freeTest='+encodeURIComponent(selected) : '') + '#free-tests';
   const returnTo = encodeURIComponent(target);
   window.location.href = 'index.html?returnTo='+returnTo+'#studentAuthPanel';
@@ -274,6 +279,13 @@ async function startPoliceFreeTest(testNumber){
   testNumber=Number(testNumber);
   if(!(testNumber>=1 && testNumber<=10)) return;
 
+  const statusEl=document.getElementById('freeSeriesStatus');
+  if(statusEl) statusEl.textContent='Login session तपासत आहोत...';
+  const session=await policeFreeAuthReady;
+  if(session.timeout || session.error){
+    if(statusEl) statusEl.textContent='Login session तपासता आली नाही. इंटरनेट तपासून पेज Refresh करा.';
+    return;
+  }
   const user=auth.currentUser;
 
   // Login नसल्यास निवडलेली टेस्ट दोन ठिकाणी सुरक्षित ठेवा.
@@ -418,7 +430,7 @@ function watchPoliceApproval(user){
 }
 // Firebase Auth listener फक्त LOCAL persistence पूर्ण झाल्यानंतर जोडा.
 // यामुळे redirect नंतर सुरुवातीचा null user callback चुकीने हाताळला जाणार नाही.
-auth.onAuthStateChanged(async user=>{
+policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const pendingFreeTest=getPendingPoliceFreeTest();
@@ -449,6 +461,10 @@ auth.onAuthStateChanged(async user=>{
   console.error('Police Firebase Auth listener failed:',e);
   const status=document.getElementById('freeSeriesStatus');
   if(status) status.textContent='Login session तपासता आली नाही. पेज Refresh करून पुन्हा प्रयत्न करा.';
+})).catch(e=>{
+  console.error('Police Auth persistence/listener setup failed:',e);
+  const status=document.getElementById('freeSeriesStatus');
+  if(status) status.textContent='Login session सुरू करता आली नाही. कृपया पेज Refresh करा.';
 });
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
 window.addEventListener('pageshow',()=>{
@@ -465,19 +481,12 @@ window.addEventListener('load',()=>{
       .catch(e=>console.error('Pending Police Plan Auth setup failed:',e));
   }
 });
-// Show a recovery option if Firebase never finishes restoring the session.
-window.addEventListener('load',()=>{
-  setTimeout(()=>{
-    const status=document.getElementById('freeSeriesStatus');
-    const n=getPendingPoliceFreeTest();
-    if(!n || !status || freeCbtState || auth.currentUser) return;
-    if(status.querySelector('button')) return;
-    status.textContent='Login session उपलब्ध नाही. ';
-    const retry=document.createElement('button');
-    retry.type='button';retry.textContent='Student Login करा';
-    retry.addEventListener('click',()=>goToStudentLoginForFreeTest());
-    status.appendChild(retry);
-  },5000);
+policeFreeAuthReady.then(session=>{
+  const status=document.getElementById('freeSeriesStatus');
+  if(!status || !getPendingPoliceFreeTest() || freeCbtState) return;
+  if(session.timeout || session.error){
+    status.textContent='Login session तपासता आली नाही. इंटरनेट तपासून पेज Refresh करा.';
+  }
 });
 loadPolicePlans();
 </script>
