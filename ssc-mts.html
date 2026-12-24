@@ -35,12 +35,28 @@ async function restorePlan(user){const params=new URLSearchParams(location.searc
 async function loadFreeTests(){
  const status=document.getElementById('freeTestStatus'),grid=document.getElementById('freeTestGrid');
  try{
-  const snap=await db.collection('mcqQuestions').where('exam','==','SSC MTS').get();
-  const counts=new Map();
-  snap.forEach(doc=>{const d=doc.data()||{};const type=String(d.testType||d.category||d.type||'free').trim().toLowerCase();const no=Number(d.testNumber||d.testNo||d.test||0);if(type==='free'&&no>=1&&no<=10&&Number.isInteger(no)&&d.active!==false)counts.set(no,(counts.get(no)||0)+1);});
+  // Admin Panel Test Series Management saves the test metadata in testSeries.
+  // SSC MTS is stored with the exact exam value 'SSC - MTS'.
+  const snap=await db.collection('testSeries').where('exam','==','SSC - MTS').get();
+  const tests=[];
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   const type=String(d.testType||d.category||'').trim().toLowerCase();
+   const no=Number(d.testNumber||0);
+   if(type==='free' && no>=1 && no<=5 && Number.isInteger(no) && d.active!==false){
+    tests.push({id:doc.id,testNumber:no,title:d.title||('SSC MTS Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0});
+   }
+  });
+  tests.sort((a,b)=>a.testNumber-b.testNumber);
   grid.innerHTML='';
-  [...counts.keys()].sort((a,b)=>a-b).forEach(no=>{const card=document.createElement('article');card.className='test-card';const h=document.createElement('h3');h.textContent='मोफत टेस्ट '+no;const p=document.createElement('p');p.textContent=counts.get(no)+' प्रश्न उपलब्ध';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?test='+no;card.append(h,p,b);grid.appendChild(card);});
-  status.textContent=counts.size?'एकूण '+counts.size+' मोफत टेस्ट उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
+  tests.forEach(t=>{
+   const card=document.createElement('article');card.className='test-card';
+   const h=document.createElement('h3');h.textContent=t.title;
+   const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+   const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?test='+t.testNumber;
+   card.append(h,p,b);grid.appendChild(card);
+  });
+  status.textContent=tests.length?'एकूण '+tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
  }catch(e){status.textContent='Free Tests लोड करता आले नाहीत: '+(e.message||e);}
 }
 async function loadPaidTests(){
