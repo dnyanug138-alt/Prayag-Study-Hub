@@ -363,9 +363,20 @@ async function loadRailwayPapers(){
    const item=document.createElement('p'),label=document.createElement('strong'),a=document.createElement('a');label.textContent=d.title||'Railway प्रश्नपत्रिका';a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='📄 PDF उघडा';a.style.cssText='display:inline-block;margin-left:12px;color:#1769aa;font-weight:700';item.append(label,a);box.append(item);
   });
   if(!box.childNodes.length)box.textContent='सध्या प्रश्नपत्रिकेची लिंक उपलब्ध नाही.';
- }catch(e){box.textContent='प्रश्नपत्रिका लोड करता आली नाही.';console.warn('Railway papers:',e);}
+ }catch(e){box.textContent='प्रश्नपत्रिका लोड करता आली नाही. त्रुटी: '+(e.code||e.message||e);console.warn('Railway papers:',e);}
 }
-loadRailwayPapers();
+examAuth.onAuthStateChanged(user=>{
+ const box=document.getElementById('railwayPaperList');
+ if(!user){
+  box.textContent='प्रश्नपत्रिका पाहण्यासाठी Student Login करा. ';
+  const a=document.createElement('a');
+  const login=new URL('index.html',location.href);
+  login.searchParams.set('returnTo',new URL('railway.html#railwayPreviousPaper',location.href).href);
+  login.hash='studentAuthPanel';a.href=login.href;a.textContent='Student Login';box.append(a);
+  return;
+ }
+ loadRailwayPapers();
+});
 </script>
 </body>
 </html>
