@@ -80,7 +80,7 @@ header p{font-size:14px;color:#dce8f7;margin:0;line-height:1.6}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:800;text-align:center;min-height:42px}
 .pdf{background:#edf4fc;color:#14558e;border:1px solid #d9e8f8}
 .apply{background:#087d58;color:#fff;border:1px solid #087d58}
-.empty{background:#fff;padding:30px 16px;text-align:center;border:1px dashed #cbd7e5;border-radius:14px;color:#718096;line-height:1.8}
+.details-toggle{margin-top:2px;border:1px solid #cfe0f2;background:#f2f7fd;color:#14558e;padding:11px 15px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer}.details-panel{display:none;margin-top:14px}.details-panel.open{display:block}.pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 8px}.page-btn{border:1px solid #d7e2ef;background:#fff;color:#174d80;padding:9px 13px;border-radius:9px;font-weight:700;cursor:pointer}.page-btn.active{background:#14558e;color:#fff;border-color:#14558e}.page-btn:disabled{opacity:.4;cursor:not-allowed}.page-status{font-size:12px;color:#64748b;padding:0 5px}.empty{background:#fff;padding:30px 16px;text-align:center;border:1px dashed #cbd7e5;border-radius:14px;color:#718096;line-height:1.8}
 footer{background:#071d3b;color:#dce8f7;text-align:center;padding:23px 12px;font-size:13px;margin-top:30px}
 footer p{margin:7px 0;color:#aebfd4}
 @media(max-width:560px){header{padding:25px 14px 28px}.container{width:calc(100% - 20px);margin:16px auto}.intro{padding:17px}.intro h2{font-size:18px}.card{padding:16px}.card-head{display:block}.card-tag{display:inline-block;margin-top:9px}.card h3{font-size:18px}.info,.extra-grid{grid-template-columns:1fr}.buttons a{flex:1 1 100%}.nav-links a{flex:1 1 calc(50% - 9px)}}
@@ -156,19 +156,30 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 let allBharti = [];
+let currentPage = 1;
+const PAGE_SIZE = 10;
+let currentBhartiData = [];
 
 function showBharti(data){
   const list = document.getElementById("bhartiList");
   const count = document.getElementById("bhartiCount");
-  list.innerHTML = "";
-  count.textContent = "एकूण " + data.length + " भरती उपलब्ध";
+  currentBhartiData = data;
+  const total = data.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if(currentPage > totalPages) currentPage = totalPages;
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = data.slice(startIndex, startIndex + PAGE_SIZE);
 
-  if(data.length === 0){
+  list.innerHTML = "";
+  count.textContent = "एकूण " + total + " भरती उपलब्ध" +
+    (total > PAGE_SIZE ? " • " + (startIndex + 1) + " ते " + Math.min(startIndex + PAGE_SIZE, total) + " दाखवत आहोत" : "");
+
+  if(total === 0){
     list.innerHTML = '<div class="empty">🔎 शोधाशी जुळणारी भरती सापडली नाही.<br>शोधातील शब्द बदलून पुन्हा प्रयत्न करा.</div>';
     return;
   }
 
-  data.forEach(b => {
+  pageItems.forEach(b => {
     const card = document.createElement("article");
     card.className = "card";
 
@@ -194,10 +205,19 @@ function showBharti(data){
     info.appendChild(date);
     card.appendChild(info);
 
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "details-toggle";
+    toggle.textContent = "सविस्तर माहिती पहा ＋";
+    card.appendChild(toggle);
+
+    const panel = document.createElement("div");
+    panel.className = "details-panel";
+
     const details = document.createElement("div");
     details.className = "details";
     details.textContent = b.details || "सविस्तर माहिती उपलब्ध नाही.";
-    card.appendChild(details);
+    panel.appendChild(details);
 
     const extraFields = [
       ["🎓 शैक्षणिक पात्रता", b.qualification],
@@ -222,7 +242,7 @@ function showBharti(data){
         box.appendChild(value);
         grid.appendChild(box);
       });
-      card.appendChild(grid);
+      panel.appendChild(grid);
     }
 
     const buttons = document.createElement("div");
@@ -245,9 +265,63 @@ function showBharti(data){
       apply.textContent = "➡️ अर्ज करण्यासाठी येथे क्लिक करा";
       buttons.appendChild(apply);
     }
-    if(b.pdf || b.apply) card.appendChild(buttons);
+    if(b.pdf || b.apply) panel.appendChild(buttons);
+
+    toggle.addEventListener("click", () => {
+      const isOpen = panel.classList.toggle("open");
+      toggle.textContent = isOpen ? "माहिती बंद करा −" : "सविस्तर माहिती पहा ＋";
+    });
+
+    card.appendChild(panel);
     list.appendChild(card);
   });
+
+  if(totalPages > 1){
+    const pager = document.createElement("nav");
+    pager.className = "pagination";
+    pager.setAttribute("aria-label", "भरती पेज क्रमांक");
+
+    const prev = document.createElement("button");
+    prev.className = "page-btn";
+    prev.textContent = "← मागील";
+    prev.disabled = currentPage === 1;
+    prev.addEventListener("click", () => {
+      currentPage--;
+      showBharti(currentBhartiData);
+      window.scrollTo({top: document.querySelector(".count").offsetTop - 12, behavior:"smooth"});
+    });
+    pager.appendChild(prev);
+
+    for(let page = 1; page <= totalPages; page++){
+      const pageButton = document.createElement("button");
+      pageButton.className = "page-btn" + (page === currentPage ? " active" : "");
+      pageButton.textContent = page;
+      pageButton.setAttribute("aria-label", "पेज " + page);
+      pageButton.addEventListener("click", () => {
+        currentPage = page;
+        showBharti(currentBhartiData);
+        window.scrollTo({top: document.querySelector(".count").offsetTop - 12, behavior:"smooth"});
+      });
+      pager.appendChild(pageButton);
+    }
+
+    const next = document.createElement("button");
+    next.className = "page-btn";
+    next.textContent = "पुढील →";
+    next.disabled = currentPage === totalPages;
+    next.addEventListener("click", () => {
+      currentPage++;
+      showBharti(currentBhartiData);
+      window.scrollTo({top: document.querySelector(".count").offsetTop - 12, behavior:"smooth"});
+    });
+    pager.appendChild(next);
+
+    const status = document.createElement("span");
+    status.className = "page-status";
+    status.textContent = "पेज " + currentPage + " / " + totalPages;
+    pager.appendChild(status);
+    list.appendChild(pager);
+  }
 }
 
 function loadBharti(){
@@ -281,6 +355,7 @@ document.getElementById("searchBharti")
 .addEventListener("input",function(){
 
   const value = this.value.toLowerCase().trim();
+  currentPage = 1;
 
   const filtered = allBharti.filter(b => {
     const searchable = [b.title,b.posts,b.lastDate,b.details,b.qualification,b.ageLimit,b.fee,b.selectionProcess,b.startDate,b.source]
