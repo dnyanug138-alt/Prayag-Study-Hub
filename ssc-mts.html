@@ -20,7 +20,6 @@
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
 <section class="panel"><h2>📚 SSC MTS तयारी</h2><div class="info-grid"><div class="info"><b>गणित</b><span>अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>English</b><span>Grammar, Vocabulary व Comprehension</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div></div></section>
 <section class="panel"><h2>🆓 SSC MTS मोफत टेस्ट</h2><p>Admin Panel मधील Published Free Tests येथे दिसतील.</p><div id="freeTestStatus" class="status">Free Tests लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
-<section class="panel"><h2>💳 SSC MTS Paid Test Series</h2><p>Active Paid Test Series येथे दिसतील. टेस्ट सुरू करताना विद्यमान Student Login आणि Plan तपासणी लागू राहील.</p><div id="paidTestStatus" class="status">Paid Tests लोड होत आहेत...</div><div id="paidTestGrid" class="grid"></div></section>
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
 <script>
 const cfg={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
@@ -59,21 +58,10 @@ async function loadFreeTests(){
   status.textContent=tests.length?'एकूण '+tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
  }catch(e){status.textContent='Free Tests लोड करता आले नाहीत: '+(e.message||e);}
 }
-async function loadPaidTests(){
- const status=document.getElementById('paidTestStatus'),grid=document.getElementById('paidTestGrid');
- try{
-  const snap=await db.collection('testSeries').where('exam','==','SSC MTS').get();const tests=[];
-  snap.forEach(doc=>{const d=doc.data()||{};const type=String(d.testType||d.category||'').trim().toLowerCase();if(d.active===false||type!=='paid')return;tests.push({id:doc.id,...d});});
-  tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));grid.innerHTML='';
-  tests.forEach(t=>{const card=document.createElement('article');card.className='test-card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'SSC MTS Paid Test');const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ Paid Test सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?seriesId='+encodeURIComponent(t.id);card.append(h,p,b);grid.appendChild(card);});
-  status.textContent=tests.length?tests.length+' Published Paid Test उपलब्ध.':'सध्या Published Paid Test उपलब्ध नाही.';
- }catch(e){status.textContent='Paid Tests लोड करता आले नाहीत: '+(e.message||e);}
-}
 async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'sscmts',examName:'SSC MTS',exam:'SSC MTS',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'sscmts',examKey:'sscmts',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
 loadPlans();
 loadFreeTests();
-loadPaidTests();
 </script>
 </body></html>
