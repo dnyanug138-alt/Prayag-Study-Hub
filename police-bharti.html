@@ -259,11 +259,47 @@ async function sendPolicePaymentRequest(){
 // 10 कायमस्वरूपी Free Tests. प्रश्न Admin Panel मधील mcqQuestions collection मधून घेतले जातात.
 let freeCbtState = null;
 let freeCbtTimer = null;
-function goToStudentLoginForFreeTest(){
-  const selected = getPendingPoliceFreeTest();
-  const target = 'police-bharti.html' + (selected ? '?freeTest='+encodeURIComponent(selected) : '') + '#free-tests';
-  const returnTo = encodeURIComponent(target);
-  window.location.href = 'index.html?returnTo='+returnTo+(selected ? '&pendingFreeTest='+encodeURIComponent(selected) : '')+'#studentAuthPanel';
+let freeLoginInProgress=false;
+function goToStudentLoginForFreeTest(testNumber){
+  const n=Number(testNumber)||getPendingPoliceFreeTest();
+  if(!Number.isInteger(n)||n<1||n>10)return;
+  const url=new URL(location.href);
+  url.searchParams.set('freeTest',String(n));
+  url.hash='free-tests';
+  history.replaceState(null,'',url.pathname+url.search+url.hash);
+  const status=document.getElementById('freeSeriesStatus');
+  if(!status)return;
+  status.innerHTML='';
+  const form=document.createElement('form');
+  const heading=document.createElement('h3');
+  heading.textContent='मोफत टेस्ट '+n+' — Student Login';
+  const email=document.createElement('input');
+  email.type='email';email.placeholder='Email';email.required=true;email.autocomplete='username';
+  const pass=document.createElement('input');
+  pass.type='password';pass.placeholder='Password';pass.required=true;pass.autocomplete='current-password';
+  for(const el of [email,pass]){el.style.cssText='display:block;padding:10px;margin:8px 0;width:100%;max-width:360px';}
+  const submit=document.createElement('button');submit.type='submit';submit.textContent='Login करून टेस्ट सुरू करा';
+  const msg=document.createElement('p');msg.setAttribute('role','status');
+  const register=document.createElement('a');register.textContent='नवीन खाते तयार करा';
+  const target='police-bharti.html?freeTest='+n+'#free-tests';
+  register.href='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+n+'#studentAuthPanel';
+  form.append(heading,email,pass,submit,msg,register);
+  status.appendChild(form);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(freeLoginInProgress)return;
+    freeLoginInProgress=true;submit.disabled=true;msg.textContent='Login तपासत आहोत...';
+    try{
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      await auth.signInWithEmailAndPassword(email.value.trim(),pass.value);
+      pass.value='';
+      policeFreeAutoStartHandled=true;
+      await startPoliceFreeTest(n);
+    }catch(err){
+      msg.textContent='Login झाले नाही: '+(err.code||err.message);
+      submit.disabled=false;
+    }finally{freeLoginInProgress=false;}
+  });
+  status.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function buildFreeTestCards(){
   const grid=document.getElementById('freeTestSeriesGrid'); if(!grid)return; grid.innerHTML='';
@@ -291,14 +327,7 @@ async function startPoliceFreeTest(testNumber){
   // Login नसल्यास निवडलेली टेस्ट दोन ठिकाणी सुरक्षित ठेवा.
   // Login झाल्यावर index.html निवडलेली टेस्ट परत उघडेल.
   if(!user){
-    try{
-      localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
-      sessionStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
-    }catch(e){}
-    const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
-    const loginUrl='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+encodeURIComponent(testNumber)+'#studentAuthPanel';
-    // Keep the selected test in both browser stores while moving to Student Login.
-    window.location.href=loginUrl;
+    goToStudentLoginForFreeTest(testNumber);
     return;
   }
 
@@ -401,7 +430,7 @@ function getPendingPoliceFreeTest(){
   return Number.isInteger(n)&&n>=1&&n<=10?n:0;
 }
 function autoStartPendingPoliceFreeTest(){
-  if(policeFreeAutoStartHandled || !auth.currentUser) return;
+  if(freeLoginInProgress || policeFreeAutoStartHandled || !auth.currentUser) return;
   const n=getPendingPoliceFreeTest();
   if(!(n>=1&&n<=10)) return;
   policeFreeAutoStartHandled=true;
@@ -441,7 +470,7 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
     retry.type='button';
     retry.textContent='Student Login करा';
      retry.style.cssText='display:inline-block;margin:8px;padding:12px 18px;background:#1769aa;color:white;border:0;border-radius:8px;cursor:pointer';
-    retry.addEventListener('click',()=>goToStudentLoginForFreeTest());
+    retry.addEventListener('click',()=>goToStudentLoginForFreeTest(pendingFreeTest));
     status.appendChild(retry);
   } else if(status && !(user && pendingFreeTest)) {
     status.textContent='';
