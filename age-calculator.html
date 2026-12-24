@@ -1,105 +1,39 @@
-<!DOCTYPE html>
-<html lang="mr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Age Calculator in Marathi – वय कॅल्क्युलेटर | Prayag Study Hub</title>
-<meta name="description" content="मोफत Age Calculator in Marathi वापरून जन्मतारखेवरून अचूक वर्षे, महिने आणि दिवसांमध्ये वय काढा. सरकारी भरतीसाठी दिलेल्या तारखेवरील वयही तपासा.">
-<meta name="keywords" content="Age Calculator Marathi, वय कॅल्क्युलेटर, age calculator online, age calculator for government jobs, calculate age by date of birth, Prayag Study Hub">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="author" content="Prayag Study Hub">
-<link rel="canonical" href="https://prayagstudyhub.in/age-calculator.html">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Age Calculator in Marathi | Prayag Study Hub">
-<meta property="og:description" content="Calculate your exact age in years, months and days from your date of birth. Free Marathi and English age calculator.">
-<meta property="og:url" content="https://prayagstudyhub.in/age-calculator.html">
-<meta property="og:site_name" content="Prayag Study Hub">
-<meta name="theme-color" content="#102b50">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Age Calculator in Marathi - Prayag Study Hub","url":"https://prayagstudyhub.in/age-calculator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["mr","en"],"isAccessibleForFree":true,"description":"Free age calculator to calculate age in years, months and days from date of birth."}
-</script>
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Age Calculator – Prayag Study Hub</title><meta name="description" content="Calculate age in years, months and days using this free age calculator.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://prayagstudyhub.in/age-calculator.html">
+<meta property="og:title" content="Age Calculator – Prayag Study Hub"><meta property="og:description" content="Free online age calculator for students.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Age Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://prayagstudyhub.in/age-calculator.html"}</script>
 <style>
-:root{--navy:#102b50;--blue:#1769aa;--ink:#183153;--muted:#64748b;--bg:#f3f6fc;--line:#dbe4ef}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Devanagari",sans-serif;line-height:1.6}
-header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;padding:20px 16px}
-.top{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;font-size:19px}.brand small{display:block;font-size:12px;font-weight:400}
-nav{display:flex;gap:15px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-weight:700;font-size:14px}
-main{max-width:900px;margin:26px auto;padding:0 15px 40px}.heading{text-align:center;margin-bottom:20px}.heading h1{font-size:clamp(26px,5vw,36px);color:var(--navy);margin:0 0 5px}.heading p{margin:0;color:var(--muted)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 6px 22px rgba(15,35,65,.06)}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;font-weight:700;margin-bottom:6px}input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;color:var(--ink);background:#fff}
-button{border:0;background:var(--blue);color:white;border-radius:9px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;margin-top:17px}button:hover{background:var(--navy)}button.secondary{background:#e8eef6;color:var(--navy);margin-left:7px}
-.hint{font-size:13px;color:var(--muted);margin:7px 0 0}.error{color:#b42318;font-weight:700;margin-top:12px;min-height:22px}
-.result{display:none;margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:13px;padding:18px}.result h2{margin:0 0 12px;color:var(--navy);font-size:20px}
-.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.num{background:white;border-radius:10px;padding:13px;text-align:center;border:1px solid #dbeafe}.num strong{display:block;font-size:27px;color:var(--blue)}.num span{font-size:13px;color:var(--muted)}
-.extra{margin-top:13px;font-weight:700}
-.content{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.content h2{font-size:20px;color:var(--navy);margin:0 0 8px}.content p{margin:8px 0;color:#475569}
-footer{text-align:center;padding:20px;color:var(--muted);font-size:13px;background:#fff;border-top:1px solid var(--line)}
-@media(max-width:600px){.top{justify-content:center;text-align:center}nav{justify-content:center}.form-grid{grid-template-columns:1fr}.panel{padding:17px}.numbers{gap:7px}.num{padding:10px 5px}.num strong{font-size:23px}.num span{font-size:12px}}
-</style>
-</head>
-<body>
-<header><div class="top"><div class="brand">📚 PRAYAG STUDY HUB<small>महाराष्ट्रातील विद्यार्थ्यांसाठी अभ्यास व्यासपीठ</small></div><nav><a href="tools.html">सर्व टूल्स / All Tools</a><a href="index.html">मुख्य पेज / Home</a></nav></div></header>
-<main>
-<section class="heading"><h1>वय कॅल्क्युलेटर | Age Calculator</h1><p>जन्मतारखेवरून अचूक वय वर्षे, महिने आणि दिवसांमध्ये मोजा.</p></section>
-<section class="panel" aria-label="Age calculator">
- <div class="form-grid">
-  <div><label for="dob">जन्मतारीख / Date of Birth</label><input type="date" id="dob" autocomplete="bday"></div>
-  <div><label for="asof">वय कोणत्या तारखेपर्यंत मोजायचे? / Calculate Age At</label><input type="date" id="asof"></div>
- </div>
- <p class="hint">आजची तारीख आपोआप निवडली आहे. सरकारी भरतीसाठी जाहिरातीत दिलेली वय मोजण्याची तारीख निवडा.</p>
- <button type="button" id="calculate">वय मोजा / Calculate Age</button><button type="button" class="secondary" id="reset">रीसेट / Reset</button>
- <div class="error" id="error" role="alert" aria-live="polite"></div>
- <section class="result" id="result" aria-live="polite">
-  <h2>तुमचे वय / Your Age</h2>
-  <div class="numbers">
-   <div class="num"><strong id="years">0</strong><span>वर्षे / Years</span></div>
-   <div class="num"><strong id="months">0</strong><span>महिने / Months</span></div>
-   <div class="num"><strong id="days">0</strong><span>दिवस / Days</span></div>
-  </div>
-  <div class="extra" id="total"></div>
-  <div class="extra" id="birthday"></div>
- </section>
-</section>
-<section class="content">
- <h2>Age Calculator कसा वापरावा? / How to Use</h2>
- <p>१. तुमची जन्मतारीख निवडा. २. आजपर्यंतचे वय हवे असल्यास आजची तारीख तशीच ठेवा. ३. विशिष्ट तारखेवरील वय हवे असल्यास ती तारीख निवडा. ४. “वय मोजा” बटण दाबा.</p>
- <p>Select your date of birth and the date on which you want to calculate your age. The calculator displays your age in completed years, months and days.</p>
- <h2>सरकारी भरतीसाठी महत्त्वाची सूचना / Important Note</h2>
- <p>सरकारी भरतीमध्ये वयाची पात्रता ठरवताना अधिकृत जाहिरातीत दिलेली cut-off date, जन्मतारखेची मर्यादा आणि आरक्षणानुसार सवलतीचे नियम तपासा. हा कॅल्क्युलेटर फक्त वयाची गणना करतो; पात्रतेचा अंतिम निर्णय संबंधित भरती प्राधिकरणाच्या नियमांनुसार होतो.</p>
-</section>
-</main>
-<footer>© 2026 Prayag Study Hub · Learn Today • Lead Tomorrow</footer>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f3f6fb;font-family:Arial,sans-serif;color:#182235}
+main{max-width:650px;margin:24px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 5px 22px #142d4d12}
+h1{color:#164c7c;margin-top:0}label{display:block;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{margin-top:18px;padding:12px 18px;border:0;border-radius:8px;background:#1769aa;color:white;font-size:16px;cursor:pointer}
+#result{margin-top:20px;padding:16px;background:#eef6ff;border-radius:10px;line-height:1.8}
+a{color:#1769aa}small{color:#5d6878}
+</style></head><body><main><a href="tools.html">← सर्व Tools</a><h1>Age Calculator / वय कॅल्क्युलेटर</h1>
+<p>तुमची जन्मतारीख निवडा आणि वय मोजा. Enter your date of birth to calculate your age.</p>
+<label for="dob">जन्मतारीख / Date of Birth</label><input type="date" id="dob">
+<label for="asof">या तारखेपर्यंत / Calculate Age As Of</label><input type="date" id="asof">
+<button id="calc">Calculate Age / वय मोजा</button><div id="result" aria-live="polite">निकाल येथे दिसेल.</div>
+<p><small>टीप: सरकारी भरतीसाठी वयोमर्यादा मोजताना संबंधित जाहिरातीतील अधिकृत cutoff date आणि नियम तपासा.</small></p></main>
 <script>
-(function(){
- const dob=document.getElementById('dob'), asof=document.getElementById('asof');
- const error=document.getElementById('error'), result=document.getElementById('result');
- const today=new Date(); today.setHours(0,0,0,0);
- const iso=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;};
- asof.value=iso(today); asof.max=iso(today);
- function parseDate(v){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return null;const [y,m,d]=v.split('-').map(Number);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x:null;}
- function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
- function calculate(){
-  error.textContent='';result.style.display='none';
-  const birth=parseDate(dob.value), end=parseDate(asof.value);
-  if(!birth||!end){error.textContent='कृपया दोन्ही योग्य तारखा निवडा. / Please enter valid dates.';return;}
-  if(birth>end){error.textContent='जन्मतारीख ही मोजणीच्या तारखेपेक्षा पुढील असू शकत नाही. / Date of birth cannot be after the calculation date.';return;}
-  let y=end.getFullYear()-birth.getFullYear(), m=end.getMonth()-birth.getMonth(), d=end.getDate()-birth.getDate();
-  if(d<0){m--;const pm=(end.getMonth()+11)%12, py=end.getFullYear()-(end.getMonth()===0?1:0);d+=daysInMonth(py,pm);}
-  if(m<0){y--;m+=12;}
-  document.getElementById('years').textContent=y;
-  document.getElementById('months').textContent=m;
-  document.getElementById('days').textContent=d;
-  const totalDays=Math.floor((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(birth.getFullYear(),birth.getMonth(),birth.getDate()))/86400000);
-  document.getElementById('total').textContent='एकूण दिवस / Total days: '+totalDays.toLocaleString('en-IN');
-  let next=new Date(end.getFullYear(),birth.getMonth(),birth.getDate());
-  if(next<end)next.setFullYear(end.getFullYear()+1);
-  const until=Math.round((Date.UTC(next.getFullYear(),next.getMonth(),next.getDate())-Date.UTC(end.getFullYear(),end.getMonth(),end.getDate()))/86400000);
-  document.getElementById('birthday').textContent=until===0?'आज वाढदिवस आहे! / Birthday is today!':'पुढील वाढदिवसाला '+until+' दिवस / Days until next birthday: '+until;
-  result.style.display='block';
- }
- document.getElementById('calculate').addEventListener('click',calculate);
- document.getElementById('reset').addEventListener('click',()=>{dob.value='';asof.value=iso(today);error.textContent='';result.style.display='none';});
-})();
-</script>
-</body>
-</html>
+const dob=document.getElementById('dob'),asof=document.getElementById('asof'),out=document.getElementById('result');
+const today=new Date();const localDate=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+asof.value=localDate(today);asof.max=localDate(today);
+document.getElementById('calc').addEventListener('click',()=>{
+ if(!dob.value||!asof.value){out.textContent='कृपया दोन्ही तारखा निवडा.';return}
+ const [y,m,d]=dob.value.split('-').map(Number),[Y,M,D]=asof.value.split('-').map(Number);
+ const birth=new Date(y,m-1,d),end=new Date(Y,M-1,D);
+ if(birth>end){out.textContent='जन्मतारीख ही गणना तारखेपेक्षा पुढील असू शकत नाही.';return}
+ let years=Y-y,months=M-m,days=D-d;
+ if(days<0){months--;days+=new Date(Y,M-1,0).getDate()}
+ if(months<0){years--;months+=12}
+ const total=Math.floor((end-birth)/86400000);
+ let next=new Date(Y,y?m-1:0,d);next.setFullYear(Y);
+ if(next<=end){next.setFullYear(Y+1)}
+ const until=Math.ceil((next-end)/86400000);
+ out.innerHTML='<strong>तुमचे वय / Your age:</strong><br>'+years+' वर्षे, '+months+' महिने, '+days+' दिवस<br><strong>एकूण दिवस / Total days:</strong> '+total+'<br><strong>पुढील वाढदिवसासाठी दिवस:</strong> '+until;
+});
+</script></body></html>
