@@ -20,7 +20,6 @@
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
 <section class="panel"><h2>📚 SSC CHSL तयारी</h2><div class="info-grid"><div class="info"><b>गणित</b><span>अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>English</b><span>Grammar, Vocabulary व Comprehension</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div></div></section>
 <section id="free-tests" class="panel"><h2>📝 SSC CHSL • मोफत CBT टेस्ट</h2><p>Admin Panel मधून Published Free Test उपलब्ध असल्यास येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="testStatus" class="status">मोफत टेस्ट लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
-<section id="paid-tests" class="panel"><h2>🔒 SSC CHSL • Paid Test Series</h2><p>Active CHSL Plan असलेल्या विद्यार्थ्यांसाठी प्रकाशित टेस्ट येथे दिसतील.</p><div id="paidTestStatus" class="status">Paid टेस्ट लोड होत आहेत...</div><div id="paidTestGrid" class="grid"></div></section>
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
 <script>
 const cfg={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
@@ -91,6 +90,6 @@ async function loadPaidTests(){
 }
 loadPlans();
 loadFreeTests();
-loadPaidTests();
+
 </script>
 </body></html>
