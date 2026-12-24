@@ -13,7 +13,7 @@
 <header><h1>🏥 आरोग्य सेवक अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
 <nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="index.html#studentAuthPanel">विद्यार्थी लॉगिन</a><a href="result.html">निकाल</a></nav>
-<section class="panel"><h2>🎯 आरोग्य सेवक Test Series Plans</h2><p>Admin Panel मधील आरोग्य सेवक Study Center चे Active Plans येथे दिसतील.</p><div id="healthPlanStatus" class="status">Plans लोड होत आहेत...</div><div id="healthPlanGrid" class="grid"></div></section>
+<section class="panel"><h2>🎯 आरोग्य सेवक Test Series Plans</h2><div id="healthPlanStatus" class="status">Plans लोड होत आहेत...</div><div id="healthPlanGrid" class="grid"></div></section>
 <section id="healthPurchaseBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="healthChosenPlan"></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="healthTxnId">Payment Transaction ID / UTR नंबर</label><input id="healthTxnId" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="healthSendRequest" type="button" onclick="sendHealthPaymentRequest()">Payment केले – Request पाठवा</button> <button id="healthCancelPayment" type="button" onclick="closeHealthPayment()" style="background:#64748b;margin-left:6px">Cancel</button><p id="healthPaymentMessage" role="status"></p></section>
 <section id="healthFree" class="panel"><h2>📝 आरोग्य सेवक • मोफत CBT टेस्ट</h2><p>Admin Panel मधून Published Free Test उपलब्ध असल्यास येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="healthFreeStatus" class="status" role="status">मोफत टेस्ट लोड होत आहेत...</div><div id="healthFreeList" class="grid"></div></section>
 <section id="healthPaid" class="panel" hidden><h2>🔒 आरोग्य सेवक • Paid Test Series</h2><p>Active आरोग्य सेवक Plan असलेल्या विद्यार्थ्यांसाठी प्रकाशित टेस्ट येथे दिसतील.</p><div id="healthPaidStatus" class="status"></div><div id="healthPaidList" class="grid"></div></section>
@@ -48,7 +48,7 @@ async function loadHealthPlans(){
     plans.sort((a,b)=>a.price-b.price);
     if(!plans.length){status.textContent='सध्या कोणताही Active Plan उपलब्ध नाही. Admin Panel मधून आरोग्य सेवक Plan तयार करून Active करा.';return;}
     plans.forEach(plan=>grid.appendChild(createHealthPlanCard(plan)));
-    status.textContent=plans.length+' Active Plans उपलब्ध. किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
+    status.textContent='';status.style.display='none';
   }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
 function closeHealthPayment(){if(healthPaymentTimer){clearTimeout(healthPaymentTimer);healthPaymentTimer=null;}selectedHealthPlan=null;document.getElementById('healthPurchaseBox').style.display='none';document.getElementById('healthTxnId').value='';try{localStorage.removeItem('prayagPendingHealthSelectedPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}const clean=new URL(location.href);clean.searchParams.delete('pendingPlanId');if(clean.hash==='#healthPurchaseBox')clean.hash='';history.replaceState({},document.title,clean.href);}
