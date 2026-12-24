@@ -16,9 +16,9 @@
 <header><h1>📝 SSC CGL अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
 <nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="result.html">निकाल</a></nav>
+<section id="free-tests" class="panel"><h2>📝 SSC CGL • मोफत CBT टेस्ट</h2><p>SSC CGL साठी मोफत सराव टेस्ट. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div class="grid"><article class="plan"><span class="tag">FREE TEST</span><h3>SSC CGL Free Test 1</h3><p class="muted">60 मिनिटे • 200 गुण</p><a class="btn" href="ssc-cgl-cbt.html?test=1">Test सुरू करा →</a></article></div></section>
 <section class="panel"><h2>🎯 SSC CGL Test Series Plans</h2><p>Admin Panel मधील SSC CGL Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
-
 
 
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
@@ -36,7 +36,5 @@ async function sendRequest(){const user=auth.currentUser,txn=document.getElement
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
 loadPlans();
-
-
 </script>
 </body></html>
