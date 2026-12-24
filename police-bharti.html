@@ -340,29 +340,12 @@ async function startPoliceFreeTest(testNumber){
       box.scrollIntoView({behavior:'smooth',block:'start'});
       return;
     }
-    if(questions.length!==100){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>ही टेस्ट सुरू करण्यासाठी नेमके 100 प्रश्न आवश्यक आहेत. सध्या '+questions.length+' प्रश्न उपलब्ध आहेत. Admin Panel मध्ये पूर्ण प्रश्नसंच Publish करा.</p>';
-      status.textContent='Test '+testNumber+' मध्ये 100 प्रश्न पूर्ण नाहीत.';
-      box.scrollIntoView({behavior:'smooth',block:'start'});
-      return;
-    }
-    const subjectCounts={maths:0,gk:0,reasoning:0,marathi:0};
-    questions.forEach(q=>{const subject=String(q.subject||'').trim().toLowerCase();if(Object.prototype.hasOwnProperty.call(subjectCounts,subject))subjectCounts[subject]++;});
-    const subjectLabels={maths:'अंकगणित',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-    const wrongSubjects=Object.entries(subjectCounts).filter(([key,count])=>count!==25);
-    if(wrongSubjects.length){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>प्रत्येक विषयाचे नेमके 25 प्रश्न आवश्यक आहेत. सध्याची संख्या: '+Object.entries(subjectCounts).map(([key,count])=>subjectLabels[key]+' '+count).join(', ')+'. कृपया Admin Panel मध्ये विषय तपासा.</p>';
-      status.textContent='Test '+testNumber+' चा विषयानुसार प्रश्नवाटप अपूर्ण आहे.';
-      return;
-    }
-
-    if(!questions.length){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मधून जोडलेले किंवा Publish केलेले नाहीत. कृपया Admin Panel मध्ये Test '+testNumber+' चे प्रश्न तपासा.</p>';
-      status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत.';
-      return;
-    }
-
+    // Free test: start with the available questions for this test number.
+    // Do not block an existing test on subject distribution or exact count.
+    // Admin validation for new question sets remains unchanged.
     launchPoliceFreeCBT(testNumber,questions);
+    const currentUrl=new URL(window.location.href);
+    if(currentUrl.searchParams.has('freeTest')){currentUrl.searchParams.delete('freeTest');window.history.replaceState(null,'',currentUrl.pathname+currentUrl.search+currentUrl.hash);}
     status.textContent='Test '+testNumber+' सुरू झाली आहे.';
   }catch(e){
     box.innerHTML='<p>प्रश्न लोड करता आले नाहीत: '+escapeFreeText(e.message||e)+'</p>';
@@ -409,14 +392,8 @@ async function submitPoliceFreeCBT(autoSubmit){
 buildFreeTestCards();
 let policeFreeAutoStartHandled=false;
 function getPendingPoliceFreeTest(){
-  let n=Number(new URLSearchParams(window.location.search).get('freeTest'));
-  if(!(n>=1&&n<=10)){
-    try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}
-  }
-  if(!(n>=1&&n<=10)){
-    try{n=Number(sessionStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}
-  }
-  return (n>=1&&n<=10)?n:0;
+  const n=Number(new URLSearchParams(window.location.search).get('freeTest'));
+  return Number.isInteger(n)&&n>=1&&n<=10?n:0;
 }
 function autoStartPendingPoliceFreeTest(){
   if(policeFreeAutoStartHandled || !auth.currentUser) return;
