@@ -122,15 +122,8 @@ const auth=firebase.auth();
 const db=firebase.firestore();
 // index.html प्रमाणे LOCAL persistence पूर्ण झाल्यावरच Auth listener सुरू करा.
 // अन्यथा सुरुवातीचा onAuthStateChanged callback चुकीने NO USER देऊ शकतो.
-const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-  .catch(e=>{
-    // Persistence setup अपयशी झाले तरी Auth listener जोडणे आवश्यक आहे.
-    // अन्यथा Login नंतर परत आलेल्या विद्यार्थ्याची session तपासणी कायम अडकू शकते.
-    console.warn('Firebase LOCAL persistence setup failed; continuing with Auth listener:',e);
-    const status=document.getElementById('freeSeriesStatus');
-    if(status) status.textContent='Login session तपासत आहोत. कृपया थोडा वेळ थांबा...';
-    return false;
-  });
+// Restore the existing Firebase session directly via the auth listener.
+const policeAuthPersistenceReady=Promise.resolve();
 
 let selectedPlan=null;
 function makePlanCard(plan){
@@ -425,7 +418,7 @@ function watchPoliceApproval(user){
 }
 // Firebase Auth listener फक्त LOCAL persistence पूर्ण झाल्यानंतर जोडा.
 // यामुळे redirect नंतर सुरुवातीचा null user callback चुकीने हाताळला जाणार नाही.
-policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
+auth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const pendingFreeTest=getPendingPoliceFreeTest();
@@ -456,10 +449,6 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   console.error('Police Firebase Auth listener failed:',e);
   const status=document.getElementById('freeSeriesStatus');
   if(status) status.textContent='Login session तपासता आली नाही. पेज Refresh करून पुन्हा प्रयत्न करा.';
-})).catch(e=>{
-  console.error('Police Auth persistence/listener setup failed:',e);
-  const status=document.getElementById('freeSeriesStatus');
-  if(status) status.textContent='Login session सुरू करता आली नाही. कृपया पेज Refresh करा.';
 });
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
 window.addEventListener('pageshow',()=>{
