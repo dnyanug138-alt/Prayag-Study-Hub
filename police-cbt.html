@@ -77,8 +77,8 @@ function renderPoliceFreeCBT(){
 async function submitPoliceFreeCBT(autoSubmit){
   const s=freeCbtState;if(!s||s.submitted)return;s.submitted=true;if(freeCbtTimer)clearInterval(freeCbtTimer);
   let score=0; s.questions.forEach((q,i)=>{const answer=String(q.answer??q.correctAnswer??'').trim().toUpperCase();const chosen=String(s.answers[i]||'').trim().toUpperCase();if(answer && (answer===chosen || answer===String((q.options||{})[chosen]||'').trim().toUpperCase()))score++;});
-  const total=s.questions.length,box=document.getElementById('freeCbtBox');
-  box.style.display='block';box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="police-bharti.html#free-tests">10 टेस्टच्या यादीत परत जा</a>';
+  const total=s.questions.length,answered=Object.keys(s.answers).length,wrong=answered-score,box=document.getElementById('freeCbtBox');
+  box.style.display='block';box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • चुकीची उत्तरे: '+wrong+' • अनुत्तरित: '+(total-answered)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="police-bharti.html#free-tests">10 टेस्टच्या यादीत परत जा</a>';
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Police Bharti',examKey:'police',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
