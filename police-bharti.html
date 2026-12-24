@@ -431,7 +431,12 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   const pendingFreeTest=getPendingPoliceFreeTest();
   const status=document.getElementById('freeSeriesStatus');
   if(status && pendingFreeTest && !user) {
-    status.textContent='तुमची मोफत टेस्ट निवड जतन झाली आहे. Student Login session तपासत आहोत...';
+    status.textContent='Student Login session उपलब्ध नाही. ';
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.textContent='Student Login करा';
+    retry.addEventListener('click',()=>goToStudentLoginForFreeTest());
+    status.appendChild(retry);
   } else if(status && !(user && pendingFreeTest)) {
     status.textContent='';
   }
@@ -470,6 +475,20 @@ window.addEventListener('load',()=>{
     policeAuthPersistenceReady.then(()=>setTimeout(()=>restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan load retry:',e)),1200))
       .catch(e=>console.error('Pending Police Plan Auth setup failed:',e));
   }
+});
+// Show a recovery option if Firebase never finishes restoring the session.
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    const status=document.getElementById('freeSeriesStatus');
+    const n=getPendingPoliceFreeTest();
+    if(!n || !status || freeCbtState || auth.currentUser) return;
+    if(status.querySelector('button')) return;
+    status.textContent='Login session उपलब्ध नाही. ';
+    const retry=document.createElement('button');
+    retry.type='button';retry.textContent='Student Login करा';
+    retry.addEventListener('click',()=>goToStudentLoginForFreeTest());
+    status.appendChild(retry);
+  },5000);
 });
 loadPolicePlans();
 </script>
