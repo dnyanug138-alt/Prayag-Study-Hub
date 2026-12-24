@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Average Calculator – Prayag Study Hub</title>
+<meta name="description" content="Free Average Calculator: calculate the sum, count and average of numbers online in Marathi and English.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://prayagstudyhub.in/average-calculator.html">
+<meta property="og:title" content="Average Calculator – Prayag Study Hub">
+<meta property="og:description" content="Calculate the average of numbers quickly and easily.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Average Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://prayagstudyhub.in/average-calculator.html"}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f3f6fb;font-family:Arial,sans-serif;color:#182235}
+main{max-width:700px;margin:24px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 5px 22px #142d4d12}
+h1{color:#164c7c;margin:18px 0 8px}p{line-height:1.6;color:#536176}label{display:block;font-weight:bold;margin:18px 0 8px}
+textarea{width:100%;min-height:150px;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font:16px Arial,sans-serif;resize:vertical}
+.hint{font-size:14px;color:#64748b;margin-top:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer}.go{background:#1769aa;color:#fff}.reset{background:#e8eef5;color:#24364b}
+.result{margin-top:18px;padding:16px;background:#eef6ff;border-radius:9px;line-height:1.8;min-height:54px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}.stat{background:#fff;border:1px solid #d9e6f5;border-radius:9px;padding:12px}.stat strong{display:block;color:#164c7c;font-size:20px;margin-top:5px}
+a{color:#1769aa}
+</style></head>
+<body><main>
+<a href="tools.html">← सर्व Tools / All Tools</a>
+<h1>Average Calculator / सरासरी कॅल्क्युलेटर</h1>
+<p>खाली संख्या टाका. स्वल्पविराम, स्पेस किंवा नवीन ओळ वापरून अनेक संख्या वेगळ्या लिहू शकता.</p>
+<label for="numbers">संख्या / Enter Numbers</label>
+<textarea id="numbers" placeholder="उदा. 45, 60, 75, 80"></textarea>
+<div class="hint">उदा. 10, 20, 30 किंवा प्रत्येक संख्या नवीन ओळीत लिहा. दशांश संख्या देखील चालतील.</div>
+<div class="actions"><button class="go" id="calculate">Calculate Average</button><button class="reset" id="reset" type="button">Reset</button></div>
+<div class="result" id="result" aria-live="polite">निकाल येथे दिसेल.</div>
+</main>
+<script>
+const input=document.getElementById('numbers');
+const output=document.getElementById('result');
+document.getElementById('calculate').addEventListener('click',()=>{
+ const raw=input.value.trim();
+ if(!raw){output.textContent='कृपया किमान एक संख्या टाका.';return;}
+ const tokens=raw.split(/[\s,;]+/).filter(Boolean);
+ const values=tokens.map(v=>Number(v));
+ if(values.some(v=>!Number.isFinite(v))){output.textContent='कृपया फक्त वैध संख्या टाका. उदाहरण: 12, 25, 36.5';return;}
+ const sum=values.reduce((a,b)=>a+b,0);
+ const average=sum/values.length;
+ const fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:6}).format(n);
+ output.innerHTML='<strong>गणनेचा निकाल / Calculation Result</strong><div class="stats"><div class="stat">एकूण संख्या / Count<strong>'+values.length+'</strong></div><div class="stat">बेरीज / Sum<strong>'+fmt(sum)+'</strong></div><div class="stat">सरासरी / Average<strong>'+fmt(average)+'</strong></div></div>';
+});
+document.getElementById('reset').addEventListener('click',()=>{input.value='';output.textContent='निकाल येथे दिसेल.';input.focus();});
+</script></body></html>
