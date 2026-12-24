@@ -440,6 +440,7 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
     const retry=document.createElement('button');
     retry.type='button';
     retry.textContent='Student Login करा';
+     retry.style.cssText='display:inline-block;margin:8px;padding:12px 18px;background:#1769aa;color:white;border:0;border-radius:8px;cursor:pointer';
     retry.addEventListener('click',()=>goToStudentLoginForFreeTest());
     status.appendChild(retry);
   } else if(status && !(user && pendingFreeTest)) {
