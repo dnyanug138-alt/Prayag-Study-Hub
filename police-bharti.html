@@ -335,56 +335,7 @@ async function startPoliceFreeTest(testNumber){
   try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
   try{ sessionStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
 
-  const box=document.getElementById('freeCbtBox');
-  const status=document.getElementById('freeSeriesStatus');
-  if(!box || !status) return;
-
-  box.style.display='block';
-  box.innerHTML='<p>मोफत टेस्ट '+testNumber+' चे प्रश्न लोड होत आहेत...</p>';
-  box.scrollIntoView({behavior:'smooth',block:'start'});
-  status.textContent='Student Login यशस्वी. टेस्ट '+testNumber+' सुरू करण्यासाठी प्रश्न लोड होत आहेत...';
-
-  try{
-    const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
-    const questions=[];
-
-    snap.forEach(doc=>{
-      const d=doc.data()||{};
-      const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
-      const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
-
-      // Admin Panel मधून तयार केलेल्या Free Police Test क्रमांकानुसार प्रश्न निवडा.
-      if(
-        savedType==='free' &&
-        savedTestNumber===testNumber &&
-        d.active!==false
-      ){
-        questions.push({...d,_id:doc.id});
-      }
-    });
-
-    questions.sort((a,b)=>
-      (Number(a.questionNumber)||Number(a.order)||Number(a.questionNo)||0) -
-      (Number(b.questionNumber)||Number(b.order)||Number(b.questionNo)||0)
-    );
-
-    if(questions.length===0){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून उपलब्ध नाहीत. कृपया नंतर पुन्हा तपासा.</p>';
-      status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत.';
-      box.scrollIntoView({behavior:'smooth',block:'start'});
-      return;
-    }
-    // Free test: start with the available questions for this test number.
-    // Do not block an existing test on subject distribution or exact count.
-    // Admin validation for new question sets remains unchanged.
-    launchPoliceFreeCBT(testNumber,questions);
-    const currentUrl=new URL(window.location.href);
-    if(currentUrl.searchParams.has('freeTest')){currentUrl.searchParams.delete('freeTest');window.history.replaceState(null,'',currentUrl.pathname+currentUrl.search+currentUrl.hash);}
-    status.textContent='Test '+testNumber+' सुरू झाली आहे.';
-  }catch(e){
-    box.innerHTML='<p>प्रश्न लोड करता आले नाहीत: '+escapeFreeText(e.message||e)+'</p>';
-    status.textContent='Firestore मधील mcqQuestions वाचण्याची परवानगी तपासा.';
-  }
+  window.location.href='police-cbt.html?test='+encodeURIComponent(testNumber);
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function launchPoliceFreeCBT(testNumber,questions){
