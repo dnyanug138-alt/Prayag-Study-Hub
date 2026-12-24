@@ -20,6 +20,9 @@
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
 
 
+<section id="free-tests" class="panel"><h2>📝 SSC CGL • मोफत CBT टेस्ट</h2><p>Admin Panel मधून Published Free Test उपलब्ध असल्यास येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="testStatus" class="status">मोफत टेस्ट लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
+<section id="paid-tests" class="panel"><h2>🔒 SSC CGL • Paid Test Series</h2><p>Active SSC CGL Plan असलेल्या विद्यार्थ्यांसाठी प्रकाशित टेस्ट येथे दिसतील.</p><div id="paidTestStatus" class="status">Paid टेस्ट लोड होत आहेत...</div><div id="paidTestGrid" class="grid"></div></section>
+
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
 <script>
 const cfg={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
@@ -34,6 +37,57 @@ async function restorePlan(user){const params=new URLSearchParams(location.searc
 async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'ssccgl',examName:'SSC CGL',exam:'SSC CGL',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'ssccgl',examKey:'ssccgl',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
+async function loadFreeTests(){
+ const status=document.getElementById('testStatus'),grid=document.getElementById('freeTestGrid');
+ try{
+  const snap=await db.collection('mcqQuestions').where('exam','==','SSC CGL').get();
+  const tests=new Map();
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   const type=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
+   const no=Number(d.testNumber||d.testNo||d.test||0);
+   if(type!=='free'||!Number.isInteger(no)||no<1||no>10||d.active===false)return;
+   tests.set(no,(tests.get(no)||0)+1);
+  });
+  grid.innerHTML='';
+  [...tests.keys()].sort((a,b)=>a-b).forEach(no=>{
+   const card=document.createElement('article');card.className='plan';
+   const tag=document.createElement('span');tag.className='tag';tag.textContent='FREE TEST';
+   const h=document.createElement('h3');h.textContent='मोफत टेस्ट '+no;
+   const count=document.createElement('p');count.className='muted';count.textContent=tests.get(no)+' प्रश्न उपलब्ध';
+   const a=document.createElement('a');a.className='btn';a.href='ssc-cgl-cbt.html?test='+no;a.textContent='Start Test →';
+   card.append(tag,h,count,a);grid.appendChild(card);
+  });
+  status.textContent=tests.size?tests.size+' मोफत टेस्ट उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही. Admin Panel मधून SSC CGL चे प्रश्न प्रकाशित करा.';
+ }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e)}
+}
+
+async function loadPaidTests(){
+ const status=document.getElementById('paidTestStatus'),grid=document.getElementById('paidTestGrid');
+ try{
+  const snap=await db.collection('testSeries').where('exam','==','SSC CGL').get();
+  const series=[];
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   const type=String(d.testType||d.category||'').trim().toLowerCase();
+   if(d.active===false||type!=='paid')return;
+   series.push({id:doc.id,...d});
+  });
+  series.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  grid.innerHTML='';
+  series.forEach(s=>{
+   const card=document.createElement('article');card.className='plan';
+   const tag=document.createElement('span');tag.className='tag';tag.textContent='PAID TEST';
+   const h=document.createElement('h3');h.textContent=s.title||s.name||('SSC CGL Test '+(s.testNumber||''));
+   const meta=document.createElement('p');meta.className='muted';meta.textContent=(s.questionCount?String(s.questionCount)+' प्रश्न':'प्रश्नसंख्या उपलब्ध')+' • '+(s.duration||90)+' मिनिटे';
+   const b=document.createElement('a');b.className='btn';b.href='ssc-cgl-cbt.html?seriesId='+encodeURIComponent(s.id);b.textContent='Paid Test सुरू करा →';
+   card.append(tag,h,meta,b);grid.appendChild(card);
+  });
+  status.textContent=series.length?series.length+' Published Paid Test उपलब्ध. सुरू करण्यासाठी Active SSC CGL Plan आवश्यक आहे.':'सध्या Published Paid Test उपलब्ध नाही. Admin Panel मधून SSC CGL Paid Test Series प्रकाशित करा.';
+ }catch(e){status.textContent='Paid Test लोड करता आल्या नाहीत: '+(e.message||e)}
+}
 loadPlans();
+loadFreeTests();
+loadPaidTests();
 </script>
 </body></html>
