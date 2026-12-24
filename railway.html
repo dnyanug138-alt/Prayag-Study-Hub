@@ -130,7 +130,8 @@ html,body{max-width:100%;overflow-x:hidden}
 
     <section class="plan-panel"><div class="plan-heading"><h2>🚆 Railway भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>Admin Panel मधून <strong>Railway</strong> साठी Active केलेले Plans येथे आपोआप दिसतील. इतर Exam चे Plans येथे दिसणार नाहीत.</p><div id="examPlanStatus" class="plan-status">Railway Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
     <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
-    <section class="plan-panel" id="railwayPaidAccessPanel"><div class="plan-heading"><h2>🎯 तुमच्या Plan मधील Railway Test Series</h2><span class="live-label">PAID TEST ACCESS</span></div><div id="railwayPaidTests" class="exam-plan-grid"><div class="plan-status">Login केल्यावर तुमचा Railway Paid Plan तपासला जाईल.</div></div></section>
+    <section class="plan-panel" id="railwayFreeTestsPanel"><div class="plan-heading"><h2>📝 Railway • मोफत CBT टेस्ट</h2></div><p>Admin Panel मधील Published Free Test येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="railwayFreeTestStatus" class="plan-status">मोफत टेस्ट लोड होत आहेत...</div><div id="railwayFreeTestGrid" class="exam-plan-grid"></div></section>
+    <section class="plan-panel" id="railwayPaidTestsPanel"><div class="plan-heading"><h2>🔒 Railway • Paid Test Series</h2></div><p>Admin Panel मधील Published Paid Test Series येथे दिसतील. टेस्ट सुरू करण्यासाठी संबंधित Active Plan आवश्यक आहे.</p><div id="railwayPaidTestStatus" class="plan-status">Paid Test लोड होत आहेत...</div><div id="railwayPaidTestGrid" class="exam-plan-grid"></div></section>
     <section class="feature-panel"><h2>✨ Railway Test Series मध्ये काय मिळेल?</h2><div class="exam-info-grid"><div class="exam-info-tile"><strong>🚆 RRB NTPC</strong><span>NTPC परीक्षेच्या तयारीसाठी सराव</span></div><div class="exam-info-tile"><strong>🛤️ RRB Group D</strong><span>Group D भरतीसाठी Mock Tests</span></div><div class="exam-info-tile"><strong>⚙️ ALP / Technician</strong><span>इतर Railway पदांसाठी अभ्यास</span></div><div class="exam-info-tile"><strong>📊 Performance Analysis</strong><span>निकाल व कामगिरीचा आढावा</span></div></div></section>
   </div>
   <section class="panel">
@@ -325,29 +326,61 @@ async function restorePendingExamPlan(authUser){
     console.warn('Pending Railway Plan restore failed:',e);
   }
 }
-async function loadRailwayPaidTests(){
-  const box=document.getElementById('railwayPaidTests');if(!box)return;
-  box.innerHTML='';
-  const user=examAuth.currentUser;
-  if(!user){box.innerHTML='<div class="plan-status">Paid Test Series पाहण्यासाठी Student Login करा.</div>';return;}
+async function loadRailwayFreeTests(){
+  const status=document.getElementById('railwayFreeTestStatus');
+  const grid=document.getElementById('railwayFreeTestGrid');
+  if(!status||!grid)return;
   try{
-    const snap=await examDb.collection('students').doc(user.uid).get();
-    const memberships=(snap.exists?(snap.data()||{}).memberships:null)||{};
-    const activePlanIds=new Set(Object.entries(memberships).filter(([key,m])=>key==='railway'||key.startsWith('railway_')).filter(([,m])=>railwayMembershipIsCurrent(m)).map(([,m])=>String(m.planId||'')).filter(Boolean));
-    if(!activePlanIds.size){box.innerHTML='<div class="plan-status">Payment Admin ने मंजूर केल्यानंतर येथे Railway Paid Test Series दिसतील.</div>';return;}
-    const testsSnap=await examDb.collection('testSeries').get();
-    const tests=[];testsSnap.forEach(doc=>{const d=doc.data()||{};const savedExam=String(d.exam||'').trim();if(!(savedExam==='Railway'||savedExam.startsWith('Railway -')))return;if(d.active===false)return;if(String(d.testType||'').toLowerCase()!=='paid')return;if(!d.planId||!activePlanIds.has(String(d.planId)))return;tests.push({id:doc.id,...d});});
-    tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-    if(!tests.length){box.innerHTML='<div class="plan-status">तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.</div>';return;}
-    tests.forEach(t=>{
-      const card=document.createElement('article');card.className='exam-plan-card';
-      const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Railway Test');
-      const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-      const b=document.createElement('button');b.type='button';b.className='exam-pay-button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>window.location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=railway';
-      card.append(h,p,b);box.appendChild(card);
+    const snap=await examDb.collection('testSeries').get();
+    const tests=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const savedExam=String(d.exam||'').trim();
+      const type=String(d.testType||d.category||'').trim().toLowerCase();
+      const no=Number(d.testNumber||d.testNo||d.test||0);
+      if(!(/^Railway($|\s*-)/i.test(savedExam))||type!=='free'||!Number.isInteger(no)||no<1||d.active===false)return;
+      tests.push({id:doc.id,...d,testNumber:no});
     });
-  }catch(e){box.innerHTML='<div class="plan-status">Test Series लोड करता आली नाही: '+(e.message||e)+'</div>';}
+    tests.sort((a,b)=>a.testNumber-b.testNumber);
+    grid.innerHTML='';
+    tests.forEach(test=>{
+      const card=document.createElement('article');card.className='exam-plan-card';
+      const tag=document.createElement('span');tag.className='live-label';tag.textContent='FREE TEST';
+      const h=document.createElement('h3');h.textContent=test.title||test.name||('Railway Test '+test.testNumber);
+      const p=document.createElement('p');p.textContent=(Number(test.questionCount)>0?Number(test.questionCount)+' प्रश्न':'प्रश्न अद्याप जोडलेले नाहीत')+' • '+(Number(test.duration)||90)+' मिनिटे';
+      const a=document.createElement('a');a.className='exam-pay-button';a.href='railway-cbt.html?test='+test.testNumber+'&exam='+encodeURIComponent(test.exam||'Railway');a.textContent='▶️ मोफत टेस्ट सुरू करा';
+      card.append(tag,h,p,a);grid.appendChild(card);
+    });
+    status.textContent=tests.length?tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही. Admin Panel मधून Railway Free Test Publish करा.';
+  }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e);}
 }
+async function loadRailwayPaidTests(){
+  const status=document.getElementById('railwayPaidTestStatus');
+  const grid=document.getElementById('railwayPaidTestGrid');
+  if(!status||!grid)return;
+  try{
+    const snap=await examDb.collection('testSeries').get();
+    const tests=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const savedExam=String(d.exam||'').trim();
+      if(!(/^Railway($|\s*-)/i.test(savedExam))||d.active===false||String(d.testType||d.category||'').trim().toLowerCase()!=='paid')return;
+      tests.push({id:doc.id,...d});
+    });
+    tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+    grid.innerHTML='';
+    tests.forEach(test=>{
+      const card=document.createElement('article');card.className='exam-plan-card';
+      const tag=document.createElement('span');tag.className='live-label';tag.textContent='PAID TEST';
+      const h=document.createElement('h3');h.textContent=test.title||test.name||('Railway Test '+(test.testNumber||''));
+      const p=document.createElement('p');p.textContent=(Number(test.questionCount)||0)+' प्रश्न • '+(Number(test.duration)||90)+' मिनिटे • '+(Number(test.marks)||0)+' गुण';
+      const a=document.createElement('a');a.className='exam-pay-button';a.href='railway-cbt.html?seriesId='+encodeURIComponent(test.id);a.textContent='▶️ Paid Test सुरू करा';
+      card.append(tag,h,p,a);grid.appendChild(card);
+    });
+    status.textContent=tests.length?tests.length+' Published Paid Test उपलब्ध. सुरू करण्यासाठी संबंधित Active Railway Plan आवश्यक आहे.':'सध्या Published Paid Test उपलब्ध नाही. Admin Panel मधून Railway Paid Test Series प्रकाशित करा.';
+  }catch(e){status.textContent='Paid Test लोड करता आल्या नाहीत: '+(e.message||e);}
+}
+
 async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
 function watchRailwayApproval(user){
   if(!user)return;
@@ -373,6 +406,8 @@ window.addEventListener('load',()=>{
   }
 });
 loadExamPlans();
+loadRailwayFreeTests();
+loadRailwayPaidTests();
 </script>
 </body>
 </html>
