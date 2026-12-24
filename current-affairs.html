@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Current Affairs | Prayag Study Hub</title>
+<meta name="description" content="Prayag Study Hub वर दररोजचे मोफत चालू घडामोडी MCQ, योग्य उत्तरे आणि सविस्तर विश्लेषण वाचा.">
+<meta name="theme-color" content="#102b50">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#183153}
+header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;padding:25px 15px;text-align:center}
+header h1{margin:0 0 8px;font-size:27px}header p{margin:0;color:#e7f2ff;line-height:1.5}
+nav{background:#fff;padding:11px 14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.06)}nav a{color:#14558d;text-decoration:none;font-weight:700;font-size:14px;padding:7px 10px;border-radius:7px}nav a:hover{background:#edf5ff}
+.container{max-width:950px;margin:auto;padding:20px 13px}.intro,.controls,.question,.result,.notice{background:#fff;border:1px solid #e0e8f2;border-radius:14px;padding:17px;margin:13px 0;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.intro h2{margin:0 0 7px;color:#123b66}.intro p{margin:0;line-height:1.6}.free{display:inline-block;background:#e6f7ee;color:#087443;padding:5px 10px;border-radius:20px;font-weight:700;font-size:12px;margin-bottom:8px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.controls label{font-weight:700}.controls select{padding:10px;border:1px solid #cbd6e4;border-radius:8px;font-size:15px;min-width:180px;background:#fff}
+.question h3{font-size:17px;line-height:1.55;margin:0 0 12px;color:#173d66}.qmeta{font-size:12px;color:#64748b;margin-bottom:8px}.option{display:flex;gap:9px;align-items:flex-start;padding:11px;margin:7px 0;border:1px solid #dbe5ef;border-radius:9px;background:#fff;cursor:pointer;line-height:1.45}.option:hover{background:#f3f8fd}.option input{margin-top:3px;accent-color:#1769aa}.option.correct{border-color:#087d58;background:#eefaf4}.option.wrong{border-color:#b91c1c;background:#fff2f2}.explanation{display:none;background:#fff8e7;border-left:4px solid #e69a25;padding:12px;border-radius:7px;margin-top:12px;line-height:1.6}.actions{text-align:center;margin:18px 0}.btn{background:#1769aa;color:#fff;padding:12px 22px;border:0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}.btn:hover{background:#09264b}.btn:disabled{opacity:.55;cursor:not-allowed}.result{display:none;text-align:center;background:#eefaf4;border-color:#b7e2cb}.result h2{margin:3px 0 8px;color:#087443}.notice{text-align:center;color:#52657b;line-height:1.6}footer{text-align:center;color:#64748b;padding:22px 12px;font-size:13px}
+@media(max-width:600px){header h1{font-size:23px}.container{padding:14px 10px}.question{padding:14px}.controls{align-items:stretch}.controls select{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 PRAYAG STUDY HUB</h1>
+  <p>Special Current Affairs<br>स्पर्धा परीक्षांसाठी दररोजच्या चालू घडामोडी</p>
+</header>
+<nav>
+  <a href="index.html">🏠 मुख्यपृष्ठ</a>
+  <a href="bharti.html">📢 वर्तमान भरती</a>
+  <a href="police-bharti.html">👮 Police Bharti</a>
+  <a href="railway.html">🚆 Railway</a>
+  <a href="ssc.html">📝 SSC</a>
+</nav>
+<main class="container">
+  <section class="intro">
+    <span class="free">सर्व विद्यार्थ्यांसाठी मोफत</span>
+    <h2>📰 Daily Current Affairs – MCQ</h2>
+    <p>दररोजचे महत्त्वाचे प्रश्न सोडवा. उत्तर तपासल्यानंतर योग्य पर्याय आणि त्याचे विश्लेषण वाचा. मागील दिवसांच्या प्रश्नांची Revision देखील करा.</p>
+  </section>
+  <section class="controls">
+    <label for="caDate">📅 तारीख निवडा:</label>
+    <select id="caDate"><option value="">प्रश्न लोड होत आहेत...</option></select>
+    <span id="caCount" aria-live="polite"></span>
+  </section>
+  <div id="caQuestions"><section class="notice">⏳ चालू घडामोडी लोड होत आहेत...</section></div>
+  <div class="actions"><button class="btn" id="caSubmit" type="button" style="display:none">✅ उत्तरे तपासा</button></div>
+  <section class="result" id="caResult" aria-live="polite"></section>
+  <section class="notice" id="caNotice">नवीन प्रश्न Admin Panel मधून Publish झाल्यावर येथे दिसतील.</section>
+</main>
+<footer>© Prayag Study Hub • महाराष्ट्रातील विद्यार्थ्यांसाठी अभ्यास व्यासपीठ</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const dateSelect=document.getElementById('caDate');
+const questionsBox=document.getElementById('caQuestions');
+const countBox=document.getElementById('caCount');
+const submitBtn=document.getElementById('caSubmit');
+const resultBox=document.getElementById('caResult');
+let allQuestions=[];
+function todayIndia(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function addText(parent,tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;}
+function renderDate(date){
+  const qs=allQuestions.filter(q=>q.date===date).sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+  questionsBox.innerHTML='';resultBox.style.display='none';resultBox.innerHTML='';
+  countBox.textContent=qs.length+' प्रश्न';
+  if(!qs.length){addText(questionsBox,'section','या तारखेसाठी प्रश्न उपलब्ध नाहीत.','notice');submitBtn.style.display='none';return;}
+  qs.forEach((q,index)=>{
+    const card=document.createElement('section');card.className='question';card.dataset.id=q.id;
+    addText(card,'div',(q.exam&&q.exam!=='all'?q.exam+' • ':'')+'प्रश्न '+(q.questionNumber||index+1),'qmeta');
+    addText(card,'h3',(index+1)+'. '+(q.question||''));
+    ['A','B','C','D'].forEach(key=>{
+      const label=document.createElement('label');label.className='option';
+      const input=document.createElement('input');input.type='radio';input.name='answer_'+q.id;input.value=key;
+      label.appendChild(input);label.appendChild(document.createTextNode(key+') '+((q.options||{})[key]||'')));card.appendChild(label);
+    });
+    const exp=document.createElement('div');exp.className='explanation';exp.textContent='योग्य उत्तर: '+q.answer+'\nविश्लेषण: '+(q.explanation||'विश्लेषण उपलब्ध नाही.');card.appendChild(exp);questionsBox.appendChild(card);
+  });
+  submitBtn.style.display='inline-block';
+}
+async function loadCurrentAffairs(){
+  try{
+    const snap=await db.collection('dailyCurrentAffairs').where('published','==',true).get();
+    allQuestions=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.date&&d.question&&d.options&&['A','B','C','D'].every(k=>d.options[k])&&['A','B','C','D'].includes(d.answer))allQuestions.push({id:doc.id,...d});});
+    allQuestions.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    const dates=[...new Set(allQuestions.map(q=>q.date))].sort((a,b)=>b.localeCompare(a));
+    dateSelect.innerHTML='';
+    if(!dates.length){dateSelect.innerHTML='<option value="">प्रश्न उपलब्ध नाहीत</option>';questionsBox.innerHTML='';addText(questionsBox,'section','अजून Current Affairs प्रश्न Publish झालेले नाहीत.','notice');countBox.textContent='';submitBtn.style.display='none';return;}
+    dates.forEach(date=>{const opt=document.createElement('option');opt.value=date;opt.textContent=(date===todayIndia()?'आज – ':'')+date;dateSelect.appendChild(opt);});
+    dateSelect.value=dates.includes(todayIndia())?todayIndia():dates[0];renderDate(dateSelect.value);
+  }catch(e){questionsBox.innerHTML='';addText(questionsBox,'section','प्रश्न लोड करता आले नाहीत: '+e.message,'notice');submitBtn.style.display='none';}
+}
+dateSelect.addEventListener('change',()=>renderDate(dateSelect.value));
+submitBtn.addEventListener('click',()=>{
+  const qs=allQuestions.filter(q=>q.date===dateSelect.value).sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+  let score=0,attempted=0;
+  qs.forEach(q=>{
+    const card=questionsBox.querySelector('[data-id="'+q.id+'"]');if(!card)return;
+    const selected=card.querySelector('input:checked');const labels=card.querySelectorAll('.option');
+    labels.forEach(label=>{label.classList.remove('correct','wrong');const input=label.querySelector('input');if(input&&input.value===q.answer)label.classList.add('correct');});
+    if(selected){attempted++;if(selected.value===q.answer)score++;else selected.parentElement.classList.add('wrong');}
+    card.querySelector('.explanation').style.display='block';
+    card.querySelectorAll('input').forEach(input=>input.disabled=true);
+  });
+  const percent=qs.length?Math.round(score/qs.length*100):0;
+  resultBox.innerHTML='';addText(resultBox,'h2','🎯 तुमचा निकाल');addText(resultBox,'p',score+' / '+qs.length+' बरोबर');addText(resultBox,'p','गुण: '+percent+'% • सोडवलेले: '+attempted+'/'+qs.length);resultBox.style.display='block';submitBtn.disabled=true;resultBox.scrollIntoView({behavior:'smooth',block:'center'});
+});
+loadCurrentAffairs();
+</script>
+</body>
+</html>
