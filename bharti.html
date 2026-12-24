@@ -62,7 +62,7 @@ header p{font-size:14px;color:#dce8f7;margin:0;line-height:1.6}
 .search{width:100%;padding:15px 16px 15px 44px;border:1px solid #d8e1ed;border-radius:12px;font-size:15px;outline:none;background:#fff;color:var(--ink);box-shadow:0 4px 14px #102b5008}
 .search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
 .search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:17px;color:#718096;pointer-events:none}
-.count{display:flex;align-items:center;gap:8px;font-size:13px;color:#52657d;margin:14px 2px 12px;font-weight:700}
+.latest-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eaf4ff;border:1px solid #cfe2f7;color:#174d80;border-radius:12px;padding:12px 15px;margin:0 0 15px;font-size:13px;line-height:1.55}.latest-strip strong{color:#0d477c}.filter-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 12px}.filter-label{font-size:12px;font-weight:700;color:#52657d}.filter-select{min-width:145px;flex:1;padding:10px 11px;border:1px solid #d8e1ed;border-radius:9px;background:#fff;color:var(--ink);font-size:13px;outline:none}.filter-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}.status-tag{display:inline-flex;align-items:center;gap:5px;margin:0 0 12px;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:800}.status-open{background:#e8f7ef;color:#087348;border:1px solid #c8ead8}.status-closed{background:#fff0ef;color:#b42318;border:1px solid #f4d0cc}.status-unknown{background:#f1f4f8;color:#64748b;border:1px solid #e0e6ee}.deadline-note{font-size:12px;color:#9a5b08;margin:-5px 0 13px}.count{display:flex;align-items:center;gap:8px;font-size:13px;color:#52657d;margin:14px 2px 12px;font-weight:700}
 .count:before{content:"";width:8px;height:8px;border-radius:50%;background:#18a36b;display:inline-block}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px;margin:0 0 17px;box-shadow:0 7px 22px #102b500c;overflow:hidden}
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -83,7 +83,7 @@ header p{font-size:14px;color:#dce8f7;margin:0;line-height:1.6}
 .details-toggle{margin-top:2px;border:1px solid #cfe0f2;background:#f2f7fd;color:#14558e;padding:11px 15px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer}.details-panel{display:none;margin-top:14px}.details-panel.open{display:block}.pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 8px}.page-btn{border:1px solid #d7e2ef;background:#fff;color:#174d80;padding:9px 13px;border-radius:9px;font-weight:700;cursor:pointer}.page-btn.active{background:#14558e;color:#fff;border-color:#14558e}.page-btn:disabled{opacity:.4;cursor:not-allowed}.page-status{font-size:12px;color:#64748b;padding:0 5px}.empty{background:#fff;padding:30px 16px;text-align:center;border:1px dashed #cbd7e5;border-radius:14px;color:#718096;line-height:1.8}
 footer{background:#071d3b;color:#dce8f7;text-align:center;padding:23px 12px;font-size:13px;margin-top:30px}
 footer p{margin:7px 0;color:#aebfd4}
-@media(max-width:560px){header{padding:25px 14px 28px}.container{width:calc(100% - 20px);margin:16px auto}.intro{padding:17px}.intro h2{font-size:18px}.card{padding:16px}.card-head{display:block}.card-tag{display:inline-block;margin-top:9px}.card h3{font-size:18px}.info,.extra-grid{grid-template-columns:1fr}.buttons a{flex:1 1 100%}.nav-links a{flex:1 1 calc(50% - 9px)}}
+@media(max-width:560px){header{padding:25px 14px 28px}.filter-row{align-items:stretch}.filter-label{flex:1 1 100%}.filter-select{flex:1 1 100%;min-width:0}.container{width:calc(100% - 20px);margin:16px auto}.intro{padding:17px}.intro h2{font-size:18px}.card{padding:16px}.card-head{display:block}.card-tag{display:inline-block;margin-top:9px}.card h3{font-size:18px}.info,.extra-grid{grid-template-columns:1fr}.buttons a{flex:1 1 100%}.nav-links a{flex:1 1 calc(50% - 9px)}}
 </style>
 
 <style id="responsive-layout-audit-fix">*,*::before,*::after{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}img,iframe{max-width:100%;height:auto}.container{width:calc(100% - 24px)!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important}input,select,textarea,button{max-width:100%}@media(max-width:700px){.container{padding-left:10px;padding-right:10px}.grid,.cards{grid-template-columns:minmax(0,1fr)}h1{font-size:clamp(21px,6vw,30px)}}</style>
@@ -123,9 +123,29 @@ footer p{margin:7px 0;color:#aebfd4}
     <a href="result.html" style="text-decoration:none;background:#edf4fc;color:#14558e;padding:9px 12px;border-radius:8px;font-weight:bold;font-size:13px;">🏆 निकाल</a>
   </nav>
 
+  <section class="latest-strip" id="latestStrip" aria-live="polite">
+    <strong>✨ नवीनतम भरती</strong>
+    <span id="latestText">नवीन भरतीची माहिती लोड होत आहे...</span>
+  </section>
+
   <div class="search-wrap">
     <span class="search-icon" aria-hidden="true">🔍</span>
     <input type="search" id="searchBharti" class="search" placeholder="भरतीचे नाव, पद किंवा पात्रता शोधा..." aria-label="भरती शोधा">
+  </div>
+  <div class="filter-row">
+    <label class="filter-label" for="statusFilter">अर्जाची स्थिती</label>
+    <select id="statusFilter" class="filter-select" aria-label="अर्जाच्या स्थितीनुसार फिल्टर">
+      <option value="all">सर्व भरती</option>
+      <option value="open">अर्ज सुरू</option>
+      <option value="closed">अर्ज बंद</option>
+      <option value="unknown">तारीख उपलब्ध नाही</option>
+    </select>
+    <label class="filter-label" for="sortFilter">क्रमवारी</label>
+    <select id="sortFilter" class="filter-select" aria-label="भरती क्रमवारी">
+      <option value="newest">नवीनतम प्रथम</option>
+      <option value="deadline">शेवटची तारीख जवळ</option>
+      <option value="posts">पदसंख्या जास्त</option>
+    </select>
   </div>
 
   <div class="count" id="bhartiCount">भरती माहिती Loading...</div>
@@ -160,15 +180,63 @@ let currentPage = 1;
 const PAGE_SIZE = 10;
 let currentBhartiData = [];
 
+function parseBhartiDate(value){
+  if(!value) return null;
+  if(value.toDate && typeof value.toDate === "function") return value.toDate();
+  if(value.seconds) return new Date(value.seconds * 1000);
+  const text = String(value).trim();
+  let match = text.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  if(match) return new Date(Number(match[3]), Number(match[2])-1, Number(match[1]));
+  match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(match) return new Date(Number(match[1]), Number(match[2])-1, Number(match[3]));
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+function getApplicationStatus(b){
+  const deadline = parseBhartiDate(b.lastDate);
+  if(!deadline) return "unknown";
+  deadline.setHours(23,59,59,999);
+  return deadline >= new Date() ? "open" : "closed";
+}
+function getCreatedTime(b){
+  const value = b._createdAt;
+  if(value && value.toDate) return value.toDate().getTime();
+  if(value && value.seconds) return value.seconds * 1000;
+  const parsed = value ? new Date(value).getTime() : 0;
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+function sortBharti(data){
+  const mode = document.getElementById("sortFilter").value;
+  const sorted = data.slice();
+  if(mode === "deadline") sorted.sort((a,b) => {
+    const da=parseBhartiDate(a.lastDate), db=parseBhartiDate(b.lastDate);
+    return (da ? da.getTime() : Infinity) - (db ? db.getTime() : Infinity);
+  });
+  else if(mode === "posts") sorted.sort((a,b) => {
+    const pa=parseInt(String(a.posts||"").replace(/[^0-9]/g,""),10)||0;
+    const pb=parseInt(String(b.posts||"").replace(/[^0-9]/g,""),10)||0;
+    return pb-pa;
+  });
+  else sorted.sort((a,b) => getCreatedTime(b)-getCreatedTime(a));
+  return sorted;
+}
+function updateLatestStrip(){
+  const latest = sortBharti(allBharti)[0];
+  const text = document.getElementById("latestText");
+  text.textContent = latest ? ((latest.title || "नवीन भरती") + (latest.lastDate ? " • अर्जाची शेवटची तारीख: " + latest.lastDate : "")) : "सध्या भरतीची माहिती उपलब्ध नाही.";
+}
 function showBharti(data){
   const list = document.getElementById("bhartiList");
   const count = document.getElementById("bhartiCount");
   currentBhartiData = data;
-  const total = data.length;
+  const statusMode = document.getElementById("statusFilter").value;
+  const statusFiltered = data.filter(b => statusMode === "all" || getApplicationStatus(b) === statusMode);
+  const sortedData = sortBharti(statusFiltered);
+  const total = sortedData.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if(currentPage > totalPages) currentPage = totalPages;
   const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = data.slice(startIndex, startIndex + PAGE_SIZE);
+  const pageItems = sortedData.slice(startIndex, startIndex + PAGE_SIZE);
 
   list.innerHTML = "";
   count.textContent = "एकूण " + total + " भरती उपलब्ध" +
@@ -193,6 +261,23 @@ function showBharti(data){
     tag.textContent = "📌 भरती सूचना";
     head.appendChild(tag);
     card.appendChild(head);
+
+    const status = getApplicationStatus(b);
+    const statusTag = document.createElement("div");
+    statusTag.className = "status-tag " + (status === "open" ? "status-open" : status === "closed" ? "status-closed" : "status-unknown");
+    statusTag.textContent = status === "open" ? "● अर्ज सुरू आहेत" : status === "closed" ? "● अर्जाची मुदत संपली" : "● तारीख उपलब्ध नाही";
+    card.appendChild(statusTag);
+
+    const deadlineDate = parseBhartiDate(b.lastDate);
+    if(status === "open" && deadlineDate){
+      const daysLeft = Math.ceil((new Date(deadlineDate.getFullYear(),deadlineDate.getMonth(),deadlineDate.getDate(),23,59,59,999)-new Date())/86400000);
+      if(daysLeft >= 0 && daysLeft <= 7){
+        const note = document.createElement("div");
+        note.className = "deadline-note";
+        note.textContent = daysLeft === 0 ? "⚠️ अर्जाची शेवटची तारीख आज आहे." : "⚠️ अर्जाची शेवटची तारीख जवळ आहे • " + daysLeft + " दिवस शिल्लक";
+        card.appendChild(note);
+      }
+    }
 
     const info = document.createElement("div");
     info.className = "info";
@@ -334,9 +419,12 @@ function loadBharti(){
       allBharti = [];
 
       snapshot.forEach(doc => {
-        allBharti.push(doc.data());
+        const item = doc.data();
+        item._createdAt = item.createdAt || null;
+        allBharti.push(item);
       });
 
+      updateLatestStrip();
       showBharti(allBharti);
 
     })
@@ -364,6 +452,15 @@ document.getElementById("searchBharti")
   });
 
   showBharti(filtered);
+});
+
+document.getElementById("statusFilter").addEventListener("change", () => {
+  currentPage = 1;
+  document.getElementById("searchBharti").dispatchEvent(new Event("input"));
+});
+document.getElementById("sortFilter").addEventListener("change", () => {
+  currentPage = 1;
+  document.getElementById("searchBharti").dispatchEvent(new Event("input"));
 });
 
 loadBharti();
