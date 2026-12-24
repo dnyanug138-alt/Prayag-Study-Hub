@@ -43,9 +43,9 @@ async function init(){
  }catch(e){msg.textContent='प्रश्न लोड झाले नाहीत: '+e.message;}
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function launchPoliceFreeCBT(testNumber,questions){
+function launchPoliceFreeCBT(testNumber,questions,practice=false){
   if(freeCbtTimer)clearInterval(freeCbtTimer);
-  freeCbtState={testNumber,questions,answers:{},review:{},index:0,seconds:90*60,submitted:false};
+  freeCbtState={testNumber,questions,practice,answers:{},review:{},index:0,seconds:90*60,submitted:false};
   renderPoliceFreeCBT();
   freeCbtTimer=setInterval(()=>{if(!freeCbtState||freeCbtState.submitted)return;freeCbtState.seconds--;const timer=document.getElementById('freeCbtTimer');if(timer)timer.textContent=formatFreeTime(freeCbtState.seconds);if(freeCbtState.seconds<=0)submitPoliceFreeCBT(true);},1000);
   document.getElementById('freeCbtBox').scrollIntoView({behavior:'smooth',block:'start'});
@@ -57,7 +57,7 @@ function renderPoliceFreeCBT(){
   const keys=['A','B','C','D'].filter(k=>opts[k]!==undefined && opts[k]!==null && String(opts[k]).trim()!=='');
   box.innerHTML='';
   const top=document.createElement('div');top.className='cbt-free-top';
-  const progress=document.createElement('strong');progress.textContent='SSC MTS • मोफत टेस्ट '+s.testNumber+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
+  const progress=document.createElement('strong');progress.textContent=(s.practice?'चुकीच्या प्रश्नांचा सराव':'SSC MTS • मोफत टेस्ट '+s.testNumber)+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
   const timer=document.createElement('strong');timer.id='freeCbtTimer';timer.textContent=formatFreeTime(s.seconds);top.append(progress,timer);box.appendChild(top);
   const palette=document.createElement('div');palette.className='free-series-grid';
   s.questions.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.style.padding='8px 3px';b.style.border='1px solid #cbd5e1';b.style.borderRadius='7px';b.style.background=s.index===i?'#bfdbfe':(s.review[i]?'#fde68a':(s.answers[i]?'#bbf7d0':'#fff'));b.style.color='#172554';b.addEventListener('click',()=>{s.index=i;renderPoliceFreeCBT();});palette.appendChild(b);});const panel=document.createElement('aside');panel.className='palette-panel';
@@ -76,9 +76,36 @@ function renderPoliceFreeCBT(){
 }
 async function submitPoliceFreeCBT(autoSubmit){
   const s=freeCbtState;if(!s||s.submitted)return;s.submitted=true;if(freeCbtTimer)clearInterval(freeCbtTimer);
-  let score=0; s.questions.forEach((q,i)=>{const answer=String(q.answer??q.correctAnswer??'').trim().toUpperCase();const chosen=String(s.answers[i]||'').trim().toUpperCase();if(answer && (answer===chosen || answer===String((q.options||{})[chosen]||'').trim().toUpperCase()))score++;});
-  const total=s.questions.length,box=document.getElementById('freeCbtBox');
-  box.style.display='block';box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="ssc-mts.html">SSC MTS टेस्टच्या यादीत परत जा</a>';
+  let score=0;
+  const bySubject=new Map();
+  const wrongQuestions=[];
+  s.questions.forEach((q,i)=>{
+    const subject=typeof q.subject==='string' && q.subject.trim()?q.subject.trim():'विषय नोंदलेला नाही';
+    if(!bySubject.has(subject))bySubject.set(subject,{total:0,correct:0,wrong:0,unanswered:0});
+    const group=bySubject.get(subject);group.total++;
+    const answer=String(q.answer??q.correctAnswer??'').trim().toUpperCase();
+    const chosen=String(s.answers[i]||'').trim().toUpperCase();
+    if(!chosen){group.unanswered++;return;}
+    if(answer && (answer===chosen || answer===String((q.options||{})[chosen]||'').trim().toUpperCase())){score++;group.correct++;}
+    else {group.wrong++;wrongQuestions.push(q);}
+  });
+  const total=s.questions.length,answered=Object.keys(s.answers).length,wrong=answered-score,box=document.getElementById('freeCbtBox');
+  box.style.display='block';box.innerHTML='<h2>🎉 '+(s.practice?'सराव पूर्ण झाला!':'टेस्ट पूर्ण झाली!')+'</h2><p>'+(s.practice?'चुकीच्या प्रश्नांचा सराव • टेस्ट ':'मोफत टेस्ट ')+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • चुकीची उत्तरे: '+wrong+' • अनुत्तरित: '+(total-answered)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="ssc-mts.html#free-tests">10 टेस्टच्या यादीत परत जा</a>';
+  const subjectSection=document.createElement('section');
+  subjectSection.style.cssText='background:white;border:1px solid #cbd5e1;border-radius:6px;padding:14px;margin:14px 0;';
+  const subjectTitle=document.createElement('h3');subjectTitle.textContent='विषयानुसार निकाल';subjectSection.appendChild(subjectTitle);
+  bySubject.forEach((g,name)=>{
+    const line=document.createElement('p');line.textContent=name+' • गुण: '+g.correct+'/'+g.total+' • बरोबर: '+g.correct+' • चुकीची: '+g.wrong+' • अनुत्तरित: '+g.unanswered;
+    subjectSection.appendChild(line);
+  });
+  box.insertBefore(subjectSection,box.querySelector('a'));
+  if(wrongQuestions.length){
+    const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.style.cssText='display:block;margin:14px 0;border:0;cursor:pointer;';
+    retry.textContent='चुकीचे प्रश्न पुन्हा सोडवा ('+wrongQuestions.length+')';
+    retry.addEventListener('click',()=>launchPoliceFreeCBT(s.testNumber,wrongQuestions,true));
+    box.insertBefore(retry,box.querySelector('a'));
+  }
+  if(s.practice)return;
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'SSC MTS',examKey:'ssc_mts',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
