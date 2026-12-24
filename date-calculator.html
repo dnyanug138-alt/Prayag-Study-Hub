@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Date Calculator – Prayag Study Hub</title>
+<meta name="description" content="Calculate days between two dates or add and subtract days from a date with this free date calculator.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://prayagstudyhub.in/date-calculator.html">
+<meta property="og:title" content="Date Calculator – Prayag Study Hub">
+<meta property="og:description" content="Free online date calculator for students.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Date Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://prayagstudyhub.in/date-calculator.html"}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f3f6fb;font-family:Arial,sans-serif;color:#182235}
+main{max-width:700px;margin:24px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 5px 22px #142d4d12}
+h1{color:#164c7c;margin-top:0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{padding:10px 13px;border:1px solid #1769aa;background:#fff;color:#1769aa;border-radius:8px;cursor:pointer}
+.tabs button.active,.go{background:#1769aa;color:#fff}
+.panel{display:none}.panel.active{display:block}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:#fff}
+.go{margin-top:18px;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+.result{margin-top:16px;padding:15px;background:#eef6ff;border-radius:9px;line-height:1.7;min-height:48px}
+a{color:#1769aa}
+</style>
+</head>
+<body>
+<main>
+<a href="tools.html">← सर्व Tools / All Tools</a>
+<h1>Date Calculator / तारीख कॅल्क्युलेटर</h1>
+<p>दोन तारखांमधील अंतर मोजा किंवा दिलेल्या तारखेत दिवस जोडा/वजा करा.</p>
+<div class="tabs">
+<button class="active" data-tab="between">दोन तारखांमधील अंतर</button>
+<button data-tab="add">दिवस जोडा / वजा करा</button>
+</div>
+<section class="panel active" id="between">
+<label for="startDate">सुरुवातीची तारीख / Start Date</label>
+<input type="date" id="startDate">
+<label for="endDate">शेवटची तारीख / End Date</label>
+<input type="date" id="endDate">
+<button class="go" id="betweenBtn">Calculate Difference</button>
+<div class="result" id="betweenResult" aria-live="polite">निकाल येथे दिसेल.</div>
+</section>
+<section class="panel" id="add">
+<label for="baseDate">तारीख / Date</label>
+<input type="date" id="baseDate">
+<label for="dayCount">दिवसांची संख्या / Number of Days</label>
+<input type="number" id="dayCount" min="0" step="1" placeholder="उदा. 30">
+<label for="operation">कृती / Operation</label>
+<select id="operation"><option value="add">दिवस जोडा / Add days</option><option value="subtract">दिवस वजा करा / Subtract days</option></select>
+<button class="go" id="addBtn">Calculate Date</button>
+<div class="result" id="addResult" aria-live="polite">निकाल येथे दिसेल.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function parseDate(value){
+ if(!value) return null;
+ const [y,m,d]=value.split('-').map(Number);
+ const date=new Date(Date.UTC(y,m-1,d));
+ return Number.isNaN(date.getTime())?null:date;
+}
+function formatDate(date){
+ return new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'}).format(date);
+}
+document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ button.classList.add('active');$(button.dataset.tab).classList.add('active');
+}));
+$('betweenBtn').addEventListener('click',()=>{
+ const a=parseDate($('startDate').value),b=parseDate($('endDate').value),out=$('betweenResult');
+ if(!a||!b){out.textContent='कृपया दोन्ही तारखा निवडा.';return}
+ const diff=Math.abs(b-a),days=Math.round(diff/86400000);
+ const years=Math.floor(days/365.2425),months=Math.floor((days-years*365.2425)/30.436875);
+ out.innerHTML='<strong>एकूण अंतर / Total difference:</strong><br>'+days+' दिवस / days<br><strong>अंदाजे कालावधी / Approximate duration:</strong> '+years+' वर्षे आणि '+months+' महिने';
+});
+$('addBtn').addEventListener('click',()=>{
+ const date=parseDate($('baseDate').value),raw=$('dayCount').value,out=$('addResult');
+ if(!date||raw.trim()===''){out.textContent='कृपया तारीख आणि दिवसांची संख्या भरा.';return}
+ const count=Number(raw);
+ if(!Number.isSafeInteger(count)||count<0){out.textContent='दिवसांची संख्या शून्य किंवा त्यापेक्षा जास्त पूर्णांक असावी.';return}
+ const sign=$('operation').value==='add'?1:-1;
+ date.setUTCDate(date.getUTCDate()+sign*count);
+ out.innerHTML='<strong>निकाल / Result:</strong><br>'+formatDate(date)+'<br><small>'+date.toISOString().slice(0,10)+'</small>';
+});
+const now=new Date();const today=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())).toISOString().slice(0,10);
+$('startDate').value=today;$('endDate').value=today;$('baseDate').value=today;
+</script>
+</body></html>
