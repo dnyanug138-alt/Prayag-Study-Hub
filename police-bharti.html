@@ -263,7 +263,7 @@ function goToStudentLoginForFreeTest(){
   const selected = getPendingPoliceFreeTest();
   const target = 'police-bharti.html' + (selected ? '?freeTest='+encodeURIComponent(selected) : '') + '#free-tests';
   const returnTo = encodeURIComponent(target);
-  window.location.href = 'index.html?returnTo='+returnTo+'#studentAuthPanel';
+  window.location.href = 'index.html?returnTo='+returnTo+(selected ? '&pendingFreeTest='+encodeURIComponent(selected) : '')+'#studentAuthPanel';
 }
 function buildFreeTestCards(){
   const grid=document.getElementById('freeTestSeriesGrid'); if(!grid)return; grid.innerHTML='';
