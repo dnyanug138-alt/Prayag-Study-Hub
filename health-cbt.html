@@ -24,11 +24,27 @@ async function init(){
  if(!user){const ok=await openHealthLogin();if(!ok)return;user=auth.currentUser;}
  if(!user){msg.textContent='Login झाले नाही. पुन्हा प्रयत्न करा.';return;}
  const doc=await db.collection('testSeries').doc(seriesId).get();if(!doc.exists){msg.textContent='टेस्ट सापडली नाही.';return;}
- const series=doc.data();if(series.exam!=='Saralseva - Health Worker'||series.testType!=='free'||series.active===false){msg.textContent='ही मोफत टेस्ट उपलब्ध नाही.';return;}
- const snap=await db.collection('mcqQuestions').where('exam','==',series.exam).get();const questions=[];
- snap.forEach(d=>{const q=d.data();if(q.active===false||String(q.testType||q.category||q.type||'').toLowerCase()!=='free'||Number(q.testNumber||q.testNo||q.test)!==Number(series.testNumber)||(q.testMode||'full_mock')!==(series.testMode||'full_mock'))return;questions.push(q);});
+ const series=doc.data();
+ const healthExamNames=['Health Worker','Saralseva - Health Worker'];
+ const seriesExam=String(series.exam||'').trim();
+ if(!healthExamNames.includes(seriesExam)||String(series.testType||'').toLowerCase()!=='free'||series.active===false){msg.textContent='ही मोफत टेस्ट उपलब्ध नाही. Admin मधील Exam आणि Test Type तपासा.';return;}
+ // Admin मध्ये Health Worker आणि Saralseva - Health Worker अशी दोन्ही exam labels वापरली जाऊ शकतात.
+ // Series च्या exam label पेक्षा वेगळ्या label ने प्रश्न save झाले असले तरी दोन्ही labels मधून Test 1 चे प्रश्न शोधा.
+ const examSnapshots=await Promise.all(healthExamNames.map(name=>db.collection('mcqQuestions').where('exam','==',name).get()));
+ const questions=[],seenQuestionIds=new Set();
+ const wantedTestNumber=Number(series.testNumber);
+ const wantedMode=String(series.testMode||'full_mock').toLowerCase();
+ examSnapshots.forEach(snap=>snap.forEach(d=>{
+   if(seenQuestionIds.has(d.id))return;
+   const q=d.data()||{};
+   const qType=String(q.testType||q.category||q.type||'').toLowerCase();
+   const qNumber=Number(q.testNumber??q.testNo??q.test);
+   const qMode=String(q.testMode||'full_mock').toLowerCase();
+   if(q.active===false||qType!=='free'||qNumber!==wantedTestNumber||qMode!==wantedMode)return;
+   seenQuestionIds.add(d.id);questions.push(q);
+ }));
  questions.sort((a,b)=>Number(a.questionNumber||a.order||a.questionNo||0)-Number(b.questionNumber||b.order||b.questionNo||0));
- if(!questions.length){msg.textContent='या टेस्टचे प्रश्न उपलब्ध नाहीत. Admin मधून प्रश्न जोडा.';return;}
+ if(!questions.length){msg.textContent='या टेस्टचे प्रश्न सापडले नाहीत. Admin मध्ये Study Center = Health, Exam = Health Worker / Saralseva - Health Worker, Test Type = Free, Test Number = '+wantedTestNumber+' आणि Published तपासा.';return;}
  healthDuration=Number(series.duration)>0?Number(series.duration):10;msg.hidden=true;document.getElementById('freeCbtBox').hidden=false;launchPoliceFreeCBT(Number(series.testNumber),questions);
  }catch(e){msg.textContent='टेस्ट लोड झाली नाही: '+e.message;}
 }
