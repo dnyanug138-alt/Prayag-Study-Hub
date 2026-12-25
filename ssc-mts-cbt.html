@@ -95,7 +95,7 @@ async function submitPoliceFreeCBT(autoSubmit){
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'SSC MTS',examKey:'ssc_mts',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
-if(!paidSeriesId)init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
+if(!paidSeriesId)document.addEventListener('DOMContentLoaded',()=>init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;}));
 </script><script>
 
 /* firebase config supplied by this CBT page */
