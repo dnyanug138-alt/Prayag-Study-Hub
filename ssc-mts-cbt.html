@@ -1,171 +1,37 @@
 <!doctype html><html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SSC MTS CBT | Prayag Study Hub</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#202a37;font:16px/1.5 Arial,sans-serif}header{background:#164779;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}header a{color:white}main{max-width:1300px;margin:16px auto;padding:0 12px}#freeCbtBox{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}#freeCbtBox[hidden]{display:none}.cbt-free-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:white;border:1px solid #cbd5e1;padding:12px 16px;border-radius:6px}.cbt-free-top strong:last-child{color:#a32323;white-space:nowrap;font-variant-numeric:tabular-nums}.cbt-free-question{grid-column:1;grid-row:2;background:white;border:1px solid #cbd5e1;border-radius:6px;min-height:300px;padding:20px}.cbt-free-question h3{margin:0 0 14px;border-bottom:1px solid #ddd;padding-bottom:10px}.cbt-free-question p{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.cbt-free-option{display:block;width:100%;text-align:left;background:white;border:1px solid #d2dae4;border-radius:5px;padding:12px;margin:10px 0;font-size:16px;cursor:pointer}.cbt-free-option.selected{border:2px solid #1769aa;background:#eaf3ff}.palette-panel{grid-column:2;grid-row:2/4;background:white;border:1px solid #cbd5e1;border-radius:6px;padding:14px}.palette-panel h3{margin:0 0 10px}.free-series-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:48vh;overflow:auto}.free-series-grid button{cursor:pointer;min-height:36px}.cbt-free-actions{grid-column:1;display:flex;gap:8px;flex-wrap:wrap;background:white;padding:12px;border:1px solid #cbd5e1;border-radius:6px}.cbt-free-actions button,.primary{border:0;border-radius:5px;padding:11px 14px;background:#1769aa;color:white;font-weight:700;cursor:pointer;text-decoration:none}.cbt-free-actions button.secondary{background:#475569}.cbt-free-actions button:disabled{opacity:.5}.legend{font-size:13px;margin-top:12px}.legend span{display:inline-block;margin:3px 7px 3px 0}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #aaa;margin-right:4px}.submit-area{grid-column:1/-1}.submit-area button{width:100%;margin-top:12px}.palette-panel .primary{background:#1769aa}#message{padding:8px}#message[hidden]{display:none}@media(max-width:740px){#freeCbtBox{grid-template-columns:1fr}.cbt-free-question,.palette-panel,.cbt-free-actions{grid-column:1;grid-row:auto}.cbt-free-question{min-height:0}.cbt-free-top{flex-wrap:wrap}.palette-panel{grid-row:auto;order:3}.cbt-free-actions{order:2}.free-series-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:180px}.cbt-free-actions{position:sticky;bottom:0;z-index:1}.cbt-free-actions button{flex:1;font-size:13px}header{font-size:14px;padding:10px}}
-
-*{box-sizing:border-box}.top{position:sticky;top:0;z-index:10;background:#0b2447;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center}.top h1{font-size:18px;margin:0}.timer{background:#fff;color:#b42318;padding:8px 12px;border-radius:9px;font-weight:900}.wrap{max-width:1200px;margin:18px auto;padding:0 14px}.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.panel{background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:18px}.question-no{font-weight:900;color:#155b96;margin-bottom:10px}.qtext{font-size:19px;line-height:1.65;margin:0 0 18px}.option{display:block;width:100%;text-align:left;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:13px;margin:9px 0;font-size:16px;cursor:pointer}.option.selected{border:2px solid #1769aa;background:#edf6ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:800;cursor:pointer}.primary{background:#1769aa;color:#fff}.secondary{background:#e9eef5;color:#17385c}.danger{background:#b42318;color:#fff}.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.pal{border:1px solid #cbd5e1;background:#fff;border-radius:7px;padding:8px;cursor:pointer;font-weight:800}.pal.answered{background:#dff5e7}.pal.review{background:#fff1bf}.pal.current{outline:2px solid #1769aa}.legend{font-size:12px;color:#64748b;line-height:1.6;margin-top:12px}.result{max-width:1000px;margin:28px auto;padding:0 14px}.result-card{background:#fff;border:1px solid #dbe5f0;border-radius:16px;padding:20px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#f6f9fc;border:1px solid #e0e8f0;border-radius:12px;padding:13px}.stat strong{display:block;font-size:24px;color:#155b96}.review-item{border-top:1px solid #e2e8f0;padding:15px 0}.correct{color:#087d58;font-weight:800}.wrong{color:#b42318;font-weight:800}.muted{color:#64748b}@media(max-width:800px){.exam-layout{grid-template-columns:1fr}.top{position:relative}.qtext{font-size:17px}}
-
-.top{position:static;background:#164779}.wrap{max-width:1300px;margin:16px auto}.exam-layout{grid-template-columns:minmax(0,1fr) 290px;align-items:start}.panel{border:1px solid #cbd5e1;border-radius:6px;padding:20px}.exam-layout main{min-height:300px}.question-no{border-bottom:1px solid #ddd;padding-bottom:10px;color:#202a37}.qtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}.option{border-radius:5px}.palette{max-height:48vh;overflow:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.pal{border-radius:5px;min-height:36px}.btn{border-radius:5px}.timer{color:#a32323;font-variant-numeric:tabular-nums}.actions{padding:12px;background:white;border:1px solid #cbd5e1;border-radius:6px}.exam-layout aside h3{margin:0 0 10px}.exam-layout aside #submitBtn{width:100%;margin-top:14px}.pal.current{outline:2px solid #1769aa}.pal.answered{background:#dff5e7}.pal.review{background:#fff1bf}@media(max-width:800px){.exam-layout{grid-template-columns:1fr}.exam-layout main{min-height:0}.palette{grid-template-columns:repeat(8,minmax(0,1fr));max-height:180px}.actions{position:sticky;bottom:0;z-index:2}.actions .btn{flex:1;font-size:13px}.top{flex-wrap:wrap}.panel{padding:14px}}
-
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<style id="prayag-student-login-theme">
-/* Prayag Study Hub - Modern Blue + subtle glass student login */
-#mtsLogin {
-  box-sizing: border-box !important;
-  width: min(92vw, 410px) !important;
-  max-width: 410px !important;
-  max-height: 90vh !important;
-  margin: auto !important;
-  padding: 28px 25px 22px !important;
-  border: 1px solid rgba(255,255,255,.78) !important;
-  border-radius: 24px !important;
-  color: #172b4d !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
-  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
-  backdrop-filter: blur(18px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
-  overflow: auto !important;
-}
-#mtsLogin::backdrop {
-  background: rgba(10, 25, 55, .58);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-#mtsLogin #mtsLoginForm { margin: 0; }
-#mtsLogin h2 {
-  margin: 0 0 7px !important;
-  text-align: center !important;
-  color: #173f7a !important;
-  font-size: 25px !important;
-  line-height: 1.25 !important;
-  font-weight: 800 !important;
-  letter-spacing: -.45px !important;
-}
-#mtsLogin h2::before {
-  content: "📚";
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 12px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
-  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
-  font-size: 29px;
-}
-#mtsLogin h2::after {
-  content: "Prayag Study Hub मध्ये लॉगिन करा";
-  display: block;
-  margin-top: 7px;
-  color: #71829d;
-  font-size: 12px;
-  line-height: 1.5;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-#mtsLogin label {
-  display: block !important;
-  margin: 17px 0 0 !important;
-  color: #344b6b !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-}
-#mtsLogin input {
-  box-sizing: border-box !important;
-  width: 100% !important;
-  min-height: 48px !important;
-  margin: 7px 0 0 !important;
-  padding: 12px 14px !important;
-  border: 1px solid #d7e2f1 !important;
-  border-radius: 12px !important;
-  outline: none !important;
-  background: rgba(255,255,255,.9) !important;
-  color: #172b4d !important;
-  font-size: 15px !important;
-  transition: border-color .18s ease, box-shadow .18s ease !important;
-}
-#mtsLogin input:focus {
-  border-color: #3978d5 !important;
-  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
-}
-#mtsLogin #mtsLoginMsg {
-  min-height: 18px;
-  margin: 12px 0 8px !important;
-  color: #b42318;
-  font-size: 12px;
-  line-height: 1.45;
-}
-#mtsLogin #mtsLoginBtn,
-#mtsLogin #mtsCancel {
-  box-sizing: border-box !important;
-  min-height: 46px !important;
-  border-radius: 12px !important;
-  padding: 11px 18px !important;
-  font-size: 14px !important;
-  font-weight: 750 !important;
-  cursor: pointer !important;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
-}
-#mtsLogin #mtsLoginBtn {
-  width: 100% !important;
-  display: block !important;
-  border: 0 !important;
-  color: #fff !important;
-  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
-  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
-}
-#mtsLogin #mtsLoginBtn:hover {
-  background: linear-gradient(110deg, #194582, #286bc4) !important;
-  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
-}
-#mtsLogin #mtsLoginBtn:disabled { opacity: .65; cursor: wait !important; }
-#mtsLogin #mtsCancel {
-  width: 100% !important;
-  display: block !important;
-  margin: 9px 0 0 !important;
-  border: 1px solid #d6e1f0 !important;
-  color: #50627e !important;
-  background: rgba(255,255,255,.72) !important;
-}
-#mtsLogin #mtsCancel:hover { background: #edf4ff !important; }
-#mtsLogin button:active { transform: scale(.985); }
-@media (max-width: 420px) {
-  #mtsLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
-  #mtsLogin h2 { font-size: 23px !important; }
-}
-</style>
-
-</head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="ssc-mts.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
-<header class="top"><h1 id="paidExamTitle">Online Exam</h1><div class="timer" id="paidTimer">--:--</div></header>
-<div class="wrap"><div class="exam-layout"><main class="panel"><div class="question-no" id="paidQuestionNo"></div><p class="qtext" id="paidQuestionText"></p><div id="paidOptions"></div><div class="actions"><button class="btn secondary" id="paidPrevBtn">← Previous</button><button class="btn secondary" id="paidReviewBtn">Mark for Review</button><button class="btn primary" id="paidNextBtn">Save & Next →</button></div></main><aside class="panel"><h3>Question Palette</h3><div id="paidPalette" class="palette"></div><div class="legend">🟢 Attempted<br>🟡 Marked for Review<br>⬜ Not Attempted<br>नीळा outline = सध्याचा प्रश्न</div><button class="btn danger" id="paidSubmitBtn">Submit Exam</button></aside></div></div>
-</div>
-<div id="paidLoading" class="wrap" style="display:none"><div class="panel">Exam लोड होत आहे...</div></div>
-<div id="paidResult" class="result" style="display:none"></div><script>const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="ssc-mts.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><script>const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
 
 let freeCbtState=null,freeCbtTimer=null;
-const cbtParams=new URLSearchParams(location.search);
-const paidSeriesId=cbtParams.get('seriesId');
-
-const n=Number(cbtParams.get('test'));
+const n=Number(new URLSearchParams(location.search).get('test'));
 const msg=document.getElementById('message');
 async function init(){
  if(!Number.isInteger(n)||n<1||n>10){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
  const user=await new Promise((resolve,reject)=>auth.onAuthStateChanged(resolve,reject));
- if(!user){if(!await mtsLoginPopup()){msg.textContent='टेस्टसाठी Student Login आवश्यक आहे. पुन्हा प्रयत्न करा.';return;} return init();}
+ if(!user){const target='ssc-mts-cbt.html?test='+n;location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');return;}
  try{
  const testNumber=n;
-    const snap=await db.collection('mcqQuestions').where('exam','==','SSC MTS').get();
+    // Admin Panel मध्ये SSC MTS चे अधिकृत exam value 'SSC - MTS' आहे.
+    // जुने 'SSC MTS' records देखील compatibility साठी स्वीकारले आहेत.
+    const snap=await db.collection('mcqQuestions').get();
     const questions=[];
 
     snap.forEach(doc=>{
       const d=doc.data()||{};
+      const savedExam=String(d.exam||'').trim().toLowerCase();
       const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
       const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
+      const savedMode=String(d.testMode||'full_mock').trim().toLowerCase();
+      const centerMatches=!d.studyCenterKey || d.studyCenterKey==='ssc_center';
 
-      // Admin Panel मधून तयार केलेल्या SSC MTS Free Test क्रमांकानुसार प्रश्न निवडा.
+      // SSC MTS Free Full Mock Test 1 ते 10 मधील प्रकाशित प्रश्न निवडा.
       if(
+        (savedExam==='ssc - mts' || savedExam==='ssc mts') &&
+        centerMatches &&
         savedType==='free' &&
+        savedMode==='full_mock' &&
         savedTestNumber===testNumber &&
         d.active!==false
       ){
@@ -224,40 +90,5 @@ async function submitPoliceFreeCBT(autoSubmit){
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'SSC MTS',examKey:'ssc_mts',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
-if(!paidSeriesId)document.addEventListener('DOMContentLoaded',()=>init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;}));
-</script><script>
-
-/* firebase config supplied by this CBT page */
-const paidExam='ssc_mts';
-const paidExamName='SSC MTS';
-const paidMembershipKeys=["ssc_mts", "sscmts", "ssc-mts"];
-let paidSeries=null,paidQuestions=[],paidState={index:0,answers:{},review:{},seconds:0,submitted:false},paidTimerId=null,paidAttemptStorageKey='';
-function paidFmt(sec){sec=Math.max(0,sec);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
-function paidMembershipIsCurrent(m){if(!m||m.active!==true)return false;const exp=m.expiresAt;if(!exp)return true;const ms=typeof exp.toMillis==='function'?exp.toMillis():(typeof exp.seconds==='number'?exp.seconds*1000:new Date(exp).getTime());return !Number.isFinite(ms)||ms>Date.now();}
-function paidAccessAllowed(student,seriesData){const d=student||{};if(paidExam==='police'&&String(seriesData.testType||'').toLowerCase()==='trial'){return !!(d.tryTestAccess&&d.tryTestAccess.police&&d.tryTestAccess.police.active===true);}const memberships=d.memberships||{};const m=paidMembershipKeys.map(k=>memberships[k]).find(x=>x&&x.active===true);if(!paidMembershipIsCurrent(m))return false;if(seriesData.planId&&m.planId&&seriesData.planId!==m.planId)return false;return true;}
-function paidSaveAttempt(){if(!paidAttemptStorageKey||paidState.submitted)return;try{localStorage.setItem(paidAttemptStorageKey,JSON.stringify({index:paidState.index,answers:paidState.answers,review:paidState.review,deadlineAt:paidState.deadlineAt,updatedAt:Date.now()}));}catch(e){console.warn('Attempt save failed',e);}}
-function paidRestoreAttempt(){try{const raw=localStorage.getItem(paidAttemptStorageKey);if(!raw)return false;const d=JSON.parse(raw);if(!d||!d.deadlineAt)return false;paidState.index=Math.max(0,Math.min(paidQuestions.length-1,Number(d.index)||0));paidState.answers=d.answers||{};paidState.review=d.review||{};paidState.deadlineAt=d.deadlineAt;paidState.seconds=Math.max(0,Math.ceil((paidState.deadlineAt-Date.now())/1000));return true;}catch(e){return false;}}
-async function paidInit(){
- const user=auth.currentUser;if(!user){return;}
- if(!paidSeriesId){throw new Error('Test Series ID सापडला नाही.');}
- const [seriesSnap,studentSnap]=await Promise.all([db.collection('testSeries').doc(paidSeriesId).get(),db.collection('students').doc(user.uid).get()]);
- if(!seriesSnap.exists)throw new Error('Test Series सापडली नाही.');paidSeries={id:seriesSnap.id,...seriesSnap.data()};if(paidSeries.active===false)throw new Error('ही Test Series सध्या Published नाही.');if(!paidAccessAllowed(studentSnap.exists?studentSnap.data():{},paidSeries))throw new Error('या Test Series साठी तुमचा Access Active नाही.');
- const qSnap=await db.collection('mcqQuestions').where('exam','==',paidSeries.exam).get();const mode=paidSeries.testMode||'full_mock';qSnap.forEach(doc=>{const q=doc.data()||{};if(q.active===false)return;if(String(q.testType||q.category||'').toLowerCase()!==String(paidSeries.testType||'').toLowerCase())return;if((q.testMode||'full_mock')!==mode)return;if(mode==='sectional'&&(q.subject||'')!==(paidSeries.subject||''))return;if(Number(q.testNumber)!==Number(paidSeries.testNumber))return;if(paidSeries.planId&&mode==='sectional'&&(q.planId||'')!==paidSeries.planId)return;if(paidSeries.planId&&mode!=='sectional'&&q.planId&&q.planId!==paidSeries.planId)return;paidQuestions.push({id:doc.id,...q});});
- paidQuestions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));if(!paidQuestions.length)throw new Error('या Test Series चे प्रश्न अजून उपलब्ध नाहीत.');
- if(paidSeries.questionCount&&paidQuestions.length!==Number(paidSeries.questionCount))throw new Error('या टेस्टसाठी '+paidSeries.questionCount+' प्रश्न अपेक्षित आहेत; सध्या '+paidQuestions.length+' प्रश्न उपलब्ध आहेत.');
- paidAttemptStorageKey='prayag_attempt_'+user.uid+'_'+paidSeries.id;
- const restored=paidRestoreAttempt();if(!restored){paidState.seconds=Math.max(1,Number(paidSeries.duration||90))*60;paidState.deadlineAt=Date.now()+paidState.seconds*1000;paidSaveAttempt();}
- document.getElementById('paidExamTitle').textContent=(paidSeries.exam||'Exam')+' • '+(paidSeries.title||'Online Test');document.getElementById('paidLoading').style.display='none';document.getElementById('paidExamApp').style.display='block';paidRender();document.getElementById('paidTimer').textContent=paidFmt(paidState.seconds);if(paidState.seconds<=0){paidSubmitExam(true);return;}paidTimerId=setInterval(()=>{paidState.seconds=Math.max(0,Math.ceil((paidState.deadlineAt-Date.now())/1000));document.getElementById('paidTimer').textContent=paidFmt(paidState.seconds);paidSaveAttempt();if(paidState.seconds<=0)paidSubmitExam(true);},1000);
-}
-function paidRender(){const q=paidQuestions[paidState.index],opts=q.options||{};document.getElementById('paidQuestionNo').textContent='प्रश्न '+(paidState.index+1)+' / '+paidQuestions.length;document.getElementById('paidQuestionText').textContent=q.question||q.questionText||'प्रश्न उपलब्ध नाही';const box=document.getElementById('paidOptions');box.innerHTML='';['A','B','C','D'].forEach(k=>{const b=document.createElement('button');b.className='option'+(paidState.answers[paidState.index]===k?' selected':'');b.textContent=k+'. '+(opts[k]||'');b.onclick=()=>{paidState.answers[paidState.index]=k;paidSaveAttempt();paidRender();};box.appendChild(b);});document.getElementById('paidPrevBtn').disabled=paidState.index===0;document.getElementById('paidNextBtn').textContent=paidState.index===paidQuestions.length-1?'शेवटचा प्रश्न':'Save & Next →';document.getElementById('paidNextBtn').disabled=paidState.index===paidQuestions.length-1;document.getElementById('paidReviewBtn').textContent=paidState.review[paidState.index]?'Review काढा':'Mark for Review';const pal=document.getElementById('paidPalette');pal.innerHTML='';paidQuestions.forEach((_,i)=>{const b=document.createElement('button');b.className='pal'+(paidState.answers[i]?' answered ':'')+(paidState.review[i]?' review ':'')+(i===paidState.index?' current':'');b.textContent=i+1;b.onclick=()=>{paidState.index=i;paidSaveAttempt();paidRender();};pal.appendChild(b);});}
-function paidCalc(){let correct=0,wrong=0,unanswered=0;const details=paidQuestions.map((q,i)=>{const chosen=String(paidState.answers[i]||'').toUpperCase();const correctAnswer=String(q.answer||q.correctAnswer||'').toUpperCase();let result='unanswered';if(!chosen)unanswered++;else if(chosen===correctAnswer)correct++;else wrong++;return {q,i,chosen,correctAnswer,result:chosen?(chosen===correctAnswer?'correct':'wrong'):'unanswered'};});const negative=Number(paidSeries.negative||0);const score=correct-(wrong*negative);return {correct,wrong,unanswered,score,details};}
-async function paidSubmitExam(auto){if(paidState.submitted)return;if(!auto&&!confirm('Exam Submit करायची आहे का?'))return;paidState.submitted=true;if(paidTimerId)clearInterval(paidTimerId);if(paidAttemptStorageKey){try{localStorage.removeItem(paidAttemptStorageKey);}catch(e){}}const r=paidCalc(),user=auth.currentUser;try{await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:paidSeries.exam||paidExam,testSeriesId:paidSeries.id,testNumber:Number(paidSeries.testNumber||0),title:paidSeries.title||'',score:r.score,totalQuestions:paidQuestions.length,correct:r.correct,wrong:r.wrong,unanswered:r.unanswered,negative:Number(paidSeries.negative||0),answers:paidState.answers,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed:',e);}paidShowResult(r,auto);}
-function paidShowResult(r,auto){document.getElementById('paidExamApp').style.display='none';const box=document.getElementById('paidResult');box.style.display='block';let html='<div class="result-card"><h1>🎉 Exam पूर्ण झाली</h1><p class="muted">'+(auto?'वेळ संपल्यामुळे Exam Submit झाली.':'तुमची Exam यशस्वीपणे Submit झाली.')+'</p><div class="stats"><div class="stat"><span>Marks</span><strong>'+r.score+'</strong></div><div class="stat"><span>बरोबर</span><strong>'+r.correct+'</strong></div><div class="stat"><span>चुकीचे</span><strong>'+r.wrong+'</strong></div><div class="stat"><span>न सोडवलेले</span><strong>'+r.unanswered+'</strong></div></div><div class="actions"><button class="btn primary" onclick="location.href=\'ssc-mts.html\'">Test Series कडे जा</button><button class="btn secondary" onclick="location.href=\'index.html\'">मुख्यपृष्ठ</button></div><h2>प्रश्ननिहाय निकाल</h2>';
-r.details.forEach((x,n)=>{const q=x.q,opts=q.options||{};html+='<div class="review-item"><b>प्रश्न '+(n+1)+': </b>'+String(q.question||q.questionText||'')+'<p>तुमचे उत्तर: '+(x.chosen?x.chosen+'. '+(opts[x.chosen]||''):'न सोडवलेले')+'</p><p>योग्य उत्तर: '+x.correctAnswer+'. '+(opts[x.correctAnswer]||'')+'</p><p class="'+(x.result==='correct'?'correct':x.result==='wrong'?'wrong':'muted')+'">'+(x.result==='correct'?'✓ बरोबर':x.result==='wrong'?'✗ चुकीचे':'— अनुत्तरित')+'</p>'+(q.explanation?'<p><b>Explanation:</b> '+String(q.explanation)+'</p>':'')+'</div>';});html+='</div>';box.innerHTML=html;}
-document.getElementById('paidPrevBtn').onclick=()=>{if(paidState.index>0){paidState.index--;paidSaveAttempt();paidRender();}};document.getElementById('paidNextBtn').onclick=()=>{if(paidState.index<paidQuestions.length-1){paidState.index++;paidSaveAttempt();paidRender();}};document.getElementById('paidReviewBtn').onclick=()=>{paidState.review[paidState.index]=!paidState.review[paidState.index];paidSaveAttempt();paidRender();};document.getElementById('paidSubmitBtn').onclick=()=>paidSubmitExam(false);
-auth.onAuthStateChanged(user=>{if(!paidSeriesId)return;document.getElementById('message').hidden=true;document.getElementById('freeCbtBox').hidden=true;document.getElementById('paidLoading').style.display='block';if(user)paidInit().catch(e=>{document.getElementById('paidLoading').innerHTML='<div class="panel">❌ '+String(e.message||e)+'</div>';});else mtsLoginPopup().then(ok=>{if(!ok)document.getElementById('paidLoading').innerHTML='<button onclick="location.reload()">Login साठी पुन्हा प्रयत्न करा</button>';});});
-</script><dialog id="mtsLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="mtsLoginForm"><h2>Student Login</h2><label>Email<input id="mtsEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="mtsPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="mtsLoginMsg" role="status"></p><button type="submit" id="mtsLoginBtn">Login करा</button> <button type="button" id="mtsCancel">Cancel</button></form></dialog>
-<script>
-function mtsLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('mtsLogin'),f=document.getElementById('mtsLoginForm'),m=document.getElementById('mtsLoginMsg'),b=document.getElementById('mtsLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('mtsCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('mtsEmail').value.trim(),password=document.getElementById('mtsPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('SSC MTS login failed:',err)}finally{b.disabled=false}};d.showModal()})}
-</script>
-</body></html>
+init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
+</script></body></html>
