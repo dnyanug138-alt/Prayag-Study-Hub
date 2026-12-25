@@ -68,7 +68,132 @@ input,select,textarea,button{max-width:100%;font:inherit}
   gtag('config', 'G-SFPRZNGT3E');
 </script>
 
-</head>
+<style>#policeLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#policeLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#policeLogin #policeLoginForm { margin: 0; }
+#policeLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#policeLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#policeLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#policeLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#policeLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#policeLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#policeLogin #policeLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#policeLogin #policeLoginBtn,
+#policeLogin #policeCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#policeLogin #policeLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#policeLogin #policeLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#policeLogin #policeLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#policeLogin #policeCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#policeLogin #policeCancel:hover { background: #edf4ff !important; }
+#policeLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #policeLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #policeLogin h2 { font-size: 23px !important; }
+}
+
+</style></head>
 <body>
 <header class="header">
   <h1>👮 पोलीस भरती अभ्यास केंद्र</h1>
@@ -101,7 +226,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <label for="txnId">Payment Transaction ID / UTR नंबर</label>
     <input id="txnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off">
     <button id="sendRequest" class="primary" type="button" onclick="sendPolicePaymentRequest()">Payment केले – Request पाठवा</button>
-    <p id="paymentMessage" role="status"></p>
+    <button type="button" onclick="closePolicePayment()">Cancel</button><p id="paymentMessage" role="status"></p>
   </section>
   <section id="policePaidAccessPanel" class="plans-panel" style="display:none;">
     <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PAID TEST ACCESS</span></div>
@@ -157,27 +282,14 @@ async function loadPolicePlans(){
     status.textContent='पोलीस भरतीचे '+visiblePlans.length+' Active Plans उपलब्ध आहेत.';
   }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
 }
-function choosePlan(plan){
-  if(!auth.currentUser){
-    try{
-      const pendingUrl='police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox';
-      // Login नंतर Firestore fetch वर अवलंबून न राहता निवडलेला Plan जतन करा.
-      localStorage.setItem('prayagPendingPoliceSelectedPlan',JSON.stringify({
-        id:plan.id, planId:plan.planId||plan.id, name:plan.name,
-        price:Number(plan.price)||0, days:Number(plan.days)||0,
-        features:Array.isArray(plan.features)?plan.features:[],
-        requestType:plan.requestType||''
-      }));
-      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:pendingUrl}));
-    }catch(e){console.warn('Police plan could not be saved before login:',e)}
-    window.location.href='index.html?returnTo='+encodeURIComponent('police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox')+'#studentAuthPanel';
-    return;
-  }
-  selectedPlan=plan;
-  document.getElementById('chosenPlan').textContent=plan.name+' | ₹'+plan.price+(plan.days?' | '+plan.days+' दिवस':'');
-  document.getElementById('purchaseBox').style.display='block';
-  document.getElementById('paymentMessage').textContent='';
-  document.getElementById('purchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
+let policePaymentTimer;
+function closePolicePayment(){clearTimeout(policePaymentTimer);document.getElementById('purchaseBox').style.display='none';}
+async function choosePlan(plan){
+ if(!auth.currentUser && !await policeLoginPopup())return;
+ selectedPlan=plan;
+ document.getElementById('chosenPlan').textContent=plan.name+' | ₹'+plan.price+(plan.days?' | '+plan.days+' दिवस':'');
+ const box=document.getElementById('purchaseBox');box.style.display='block';
+ document.getElementById('paymentMessage').textContent='';clearTimeout(policePaymentTimer);policePaymentTimer=setTimeout(closePolicePayment,600000);box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function restorePendingPolicePlan(){
   // pendingPlanId असेल तर Login Session उपलब्ध नसली तरी निवडलेला Plan आणि Payment Box दाखवा.
@@ -267,46 +379,9 @@ async function sendPolicePaymentRequest(){
 let freeCbtState = null;
 let freeCbtTimer = null;
 let freeLoginInProgress=false;
-function goToStudentLoginForFreeTest(testNumber){
-  const n=Number(testNumber)||getPendingPoliceFreeTest();
-  if(!Number.isInteger(n)||n<1||n>10)return;
-  const url=new URL(location.href);
-  url.searchParams.set('freeTest',String(n));
-  url.hash='free-tests';
-  history.replaceState(null,'',url.pathname+url.search+url.hash);
-  const status=document.getElementById('freeSeriesStatus');
-  if(!status)return;
-  status.innerHTML='';
-  const form=document.createElement('form');
-  const heading=document.createElement('h3');
-  heading.textContent='मोफत टेस्ट '+n+' — Student Login';
-  const email=document.createElement('input');
-  email.type='email';email.placeholder='Email';email.required=true;email.autocomplete='username';
-  const pass=document.createElement('input');
-  pass.type='password';pass.placeholder='Password';pass.required=true;pass.autocomplete='current-password';
-  for(const el of [email,pass]){el.style.cssText='display:block;padding:10px;margin:8px 0;width:100%;max-width:360px';}
-  const submit=document.createElement('button');submit.type='submit';submit.textContent='Login करून टेस्ट सुरू करा';
-  const msg=document.createElement('p');msg.setAttribute('role','status');
-  const register=document.createElement('a');register.textContent='नवीन खाते तयार करा';
-  const target='police-bharti.html?freeTest='+n+'#free-tests';
-  register.href='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+n+'#studentAuthPanel';
-  form.append(heading,email,pass,submit,msg,register);
-  status.appendChild(form);
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();if(freeLoginInProgress)return;
-    freeLoginInProgress=true;submit.disabled=true;msg.textContent='Login तपासत आहोत...';
-    try{
-      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-      await auth.signInWithEmailAndPassword(email.value.trim(),pass.value);
-      pass.value='';
-      policeFreeAutoStartHandled=true;
-      await startPoliceFreeTest(n);
-    }catch(err){
-      msg.textContent='Login झाले नाही: '+(err.code||err.message);
-      submit.disabled=false;
-    }finally{freeLoginInProgress=false;}
-  });
-  status.scrollIntoView({behavior:'smooth',block:'center'});
+async function goToStudentLoginForFreeTest(testNumber){
+ const n=Number(testNumber)||getPendingPoliceFreeTest();if(!Number.isInteger(n)||n<1||n>10)return;
+ if(auth.currentUser || await policeLoginPopup()){policeFreeAutoStartHandled=true;await startPoliceFreeTest(n);}
 }
 function buildFreeTestCards(){
   const grid=document.getElementById('freeTestSeriesGrid'); if(!grid)return; grid.innerHTML='';
@@ -478,5 +553,8 @@ policeFreeAuthReady.then(session=>{
 });
 loadPolicePlans();
 </script>
-</body>
+<dialog id="policeLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="policeLoginForm"><h2>Student Login</h2><label>Email<input id="policeEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="policePass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="policeLoginMsg" role="status"></p><button type="submit" id="policeLoginBtn">Login करा</button> <button type="button" id="policeCancel">Cancel</button></form></dialog>
+<script>
+function policeLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('policeLogin'),f=document.getElementById('policeLoginForm'),m=document.getElementById('policeLoginMsg'),b=document.getElementById('policeLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('policeCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('policeEmail').value.trim(),password=document.getElementById('policePass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('Police login failed:',err)}finally{b.disabled=false}};d.showModal()})}
+</script></body>
 </html>
