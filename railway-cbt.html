@@ -4,7 +4,132 @@
 
 .top{position:static;background:#164779}.wrap{max-width:1300px;margin:16px auto}.exam-layout{grid-template-columns:minmax(0,1fr) 290px;align-items:start}.panel{border:1px solid #cbd5e1;border-radius:6px;padding:20px}.exam-layout main{min-height:300px}.question-no{border-bottom:1px solid #ddd;padding-bottom:10px;color:#202a37}.qtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}.option{border-radius:5px}.palette{max-height:48vh;overflow:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.pal{border-radius:5px;min-height:36px}.btn{border-radius:5px}.timer{color:#a32323;font-variant-numeric:tabular-nums}.actions{padding:12px;background:white;border:1px solid #cbd5e1;border-radius:6px}.exam-layout aside h3{margin:0 0 10px}.exam-layout aside #submitBtn{width:100%;margin-top:14px}.pal.current{outline:2px solid #1769aa}.pal.answered{background:#dff5e7}.pal.review{background:#fff1bf}@media(max-width:800px){.exam-layout{grid-template-columns:1fr}.exam-layout main{min-height:0}.palette{grid-template-columns:repeat(8,minmax(0,1fr));max-height:180px}.actions{position:sticky;bottom:0;z-index:2}.actions .btn{flex:1;font-size:13px}.top{flex-wrap:wrap}.panel{padding:14px}}
 
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="railway.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><style>#railLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#railLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#railLogin #railLoginForm { margin: 0; }
+#railLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#railLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#railLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#railLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#railLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#railLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#railLogin #railLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#railLogin #railLoginBtn,
+#railLogin #railCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#railLogin #railLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#railLogin #railLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#railLogin #railLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#railLogin #railCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#railLogin #railCancel:hover { background: #edf4ff !important; }
+#railLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #railLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #railLogin h2 { font-size: 23px !important; }
+}
+
+</style></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="railway.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
 <header class="top"><h1 id="paidExamTitle">Online Exam</h1><div class="timer" id="paidTimer">--:--</div></header>
 <div class="wrap"><div class="exam-layout"><main class="panel"><div class="question-no" id="paidQuestionNo"></div><p class="qtext" id="paidQuestionText"></p><div id="paidOptions"></div><div class="actions"><button class="btn secondary" id="paidPrevBtn">← Previous</button><button class="btn secondary" id="paidReviewBtn">Mark for Review</button><button class="btn primary" id="paidNextBtn">Save & Next →</button></div></main><aside class="panel"><h3>Question Palette</h3><div id="paidPalette" class="palette"></div><div class="legend">🟢 Attempted<br>🟡 Marked for Review<br>⬜ Not Attempted<br>नीळा outline = सध्याचा प्रश्न</div><button class="btn danger" id="paidSubmitBtn">Submit Exam</button></aside></div></div>
 </div>
@@ -24,7 +149,7 @@ const msg=document.getElementById('message');
 async function init(){
  if(!Number.isInteger(n)||n<1||n>10){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
  const user=await new Promise((resolve,reject)=>auth.onAuthStateChanged(resolve,reject));
- if(!user){if(!await railwayLoginPopup()){msg.textContent='टेस्टसाठी Student Login आवश्यक आहे. पुन्हा प्रयत्न करा.';return;} return init();}
+ if(!user && !await railLoginPopup()){msg.textContent='Student Login आवश्यक आहे.';return;}
  try{
  const testNumber=n;
     const snap=await db.collection('mcqQuestions').where('exam','==',freeExam).get();
@@ -104,7 +229,7 @@ async function submitPoliceFreeCBT(autoSubmit){
     else {group.wrong++;wrongQuestions.push(q);}
   });
   const total=s.questions.length,answered=Object.keys(s.answers).length,wrong=answered-score,box=document.getElementById('freeCbtBox');
-  box.style.display='block';box.innerHTML='<h2>🎉 '+(s.practice?'सराव पूर्ण झाला!':'टेस्ट पूर्ण झाली!')+'</h2><p>'+(s.practice?'चुकीच्या प्रश्नांचा सराव • टेस्ट ':'मोफत टेस्ट ')+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • चुकीची उत्तरे: '+wrong+' • अनुत्तरित: '+(total-answered)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="railway.html">टेस्ट यादीत परत जा</a>';
+  box.style.display='block';box.innerHTML='<h2>🎉 '+(s.practice?'सराव पूर्ण झाला!':'टेस्ट पूर्ण झाली!')+'</h2><p>'+(s.practice?'चुकीच्या प्रश्नांचा सराव • टेस्ट ':'मोफत टेस्ट ')+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • चुकीची उत्तरे: '+wrong+' • अनुत्तरित: '+(total-answered)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="railway.html">10 टेस्टच्या यादीत परत जा</a>';
   const subjectSection=document.createElement('section');
   subjectSection.style.cssText='background:white;border:1px solid #cbd5e1;border-radius:6px;padding:14px;margin:14px 0;';
   const subjectTitle=document.createElement('h3');subjectTitle.textContent='विषयानुसार निकाल';subjectSection.appendChild(subjectTitle);
@@ -137,7 +262,7 @@ function paidAccessAllowed(student,seriesData){const d=student||{};if(paidExam==
 function paidSaveAttempt(){if(!paidAttemptStorageKey||paidState.submitted)return;try{localStorage.setItem(paidAttemptStorageKey,JSON.stringify({index:paidState.index,answers:paidState.answers,review:paidState.review,deadlineAt:paidState.deadlineAt,updatedAt:Date.now()}));}catch(e){console.warn('Attempt save failed',e);}}
 function paidRestoreAttempt(){try{const raw=localStorage.getItem(paidAttemptStorageKey);if(!raw)return false;const d=JSON.parse(raw);if(!d||!d.deadlineAt)return false;paidState.index=Math.max(0,Math.min(paidQuestions.length-1,Number(d.index)||0));paidState.answers=d.answers||{};paidState.review=d.review||{};paidState.deadlineAt=d.deadlineAt;paidState.seconds=Math.max(0,Math.ceil((paidState.deadlineAt-Date.now())/1000));return true;}catch(e){return false;}}
 async function paidInit(){
- const user=auth.currentUser;if(!user){if(!await railwayLoginPopup()){document.getElementById('paidLoading').innerHTML='<button onclick="location.reload()">Login साठी पुन्हा प्रयत्न करा</button>';return;} return paidInit();}
+ if(!auth.currentUser && !await railLoginPopup())return;const user=auth.currentUser;
  if(!paidSeriesId){throw new Error('Test Series ID सापडला नाही.');}
  const [seriesSnap,studentSnap]=await Promise.all([db.collection('testSeries').doc(paidSeriesId).get(),db.collection('students').doc(user.uid).get()]);
  if(!seriesSnap.exists)throw new Error('Test Series सापडली नाही.');paidSeries={id:seriesSnap.id,...seriesSnap.data()};if(paidSeries.active===false)throw new Error('ही Test Series सध्या Published नाही.');if(!paidAccessAllowed(studentSnap.exists?studentSnap.data():{},paidSeries))throw new Error('या Test Series साठी तुमचा Access Active नाही.');
@@ -154,10 +279,8 @@ async function paidSubmitExam(auto){if(paidState.submitted)return;if(!auto&&!con
 function paidShowResult(r,auto){document.getElementById('paidExamApp').style.display='none';const box=document.getElementById('paidResult');box.style.display='block';let html='<div class="result-card"><h1>🎉 Exam पूर्ण झाली</h1><p class="muted">'+(auto?'वेळ संपल्यामुळे Exam Submit झाली.':'तुमची Exam यशस्वीपणे Submit झाली.')+'</p><div class="stats"><div class="stat"><span>Marks</span><strong>'+r.score+'</strong></div><div class="stat"><span>बरोबर</span><strong>'+r.correct+'</strong></div><div class="stat"><span>चुकीचे</span><strong>'+r.wrong+'</strong></div><div class="stat"><span>न सोडवलेले</span><strong>'+r.unanswered+'</strong></div></div><div class="actions"><button class="btn primary" onclick="location.href=\'railway.html\'">Test Series कडे जा</button><button class="btn secondary" onclick="location.href=\'index.html\'">मुख्यपृष्ठ</button></div><h2>प्रश्ननिहाय निकाल</h2>';
 r.details.forEach((x,n)=>{const q=x.q,opts=q.options||{};html+='<div class="review-item"><b>प्रश्न '+(n+1)+': </b>'+String(q.question||q.questionText||'')+'<p>तुमचे उत्तर: '+(x.chosen?x.chosen+'. '+(opts[x.chosen]||''):'न सोडवलेले')+'</p><p>योग्य उत्तर: '+x.correctAnswer+'. '+(opts[x.correctAnswer]||'')+'</p><p class="'+(x.result==='correct'?'correct':x.result==='wrong'?'wrong':'muted')+'">'+(x.result==='correct'?'✓ बरोबर':x.result==='wrong'?'✗ चुकीचे':'— अनुत्तरित')+'</p>'+(q.explanation?'<p><b>Explanation:</b> '+String(q.explanation)+'</p>':'')+'</div>';});html+='</div>';box.innerHTML=html;}
 document.getElementById('paidPrevBtn').onclick=()=>{if(paidState.index>0){paidState.index--;paidSaveAttempt();paidRender();}};document.getElementById('paidNextBtn').onclick=()=>{if(paidState.index<paidQuestions.length-1){paidState.index++;paidSaveAttempt();paidRender();}};document.getElementById('paidReviewBtn').onclick=()=>{paidState.review[paidState.index]=!paidState.review[paidState.index];paidSaveAttempt();paidRender();};document.getElementById('paidSubmitBtn').onclick=()=>paidSubmitExam(false);
-auth.onAuthStateChanged(user=>{if(!paidSeriesId)return;document.getElementById('message').hidden=true;document.getElementById('freeCbtBox').hidden=true;document.getElementById('paidLoading').style.display='block';if(user)paidInit().catch(e=>{document.getElementById('paidLoading').innerHTML='<div class="panel">❌ '+String(e.message||e)+'</div>';});else railwayLoginPopup().then(ok=>{if(ok)paidInit().catch(e=>{document.getElementById('paidLoading').innerHTML='<div class="panel">❌ '+String(e.message||e)+'</div>';});else document.getElementById('paidLoading').innerHTML='<button onclick="location.reload()">Login साठी पुन्हा प्रयत्न करा</button>';});});
-</script>
-<dialog id="railwayLogin" style="border:1px solid #cbd5e1;border-radius:18px;padding:24px;width:min(90vw,390px);color:#172033;background:rgba(255,255,255,.97);box-shadow:0 22px 70px rgba(15,35,65,.28);backdrop-filter:blur(10px)"><form id="railwayLoginForm"><div style="text-align:center;margin-bottom:16px"><div style="font-size:32px">📚</div><h2 style="margin:6px 0;color:#164779">Student Login</h2><p style="margin:0;color:#64748b;font-size:13px">Prayag Study Hub</p></div><label style="display:block;font-weight:700">Email<input id="railwayEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:9px"></label><label style="display:block;font-weight:700">Password<input id="railwayPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;margin:7px 0 10px;border:1px solid #cbd5e1;border-radius:9px"></label><p id="railwayLoginMsg" role="status" style="color:#b42318;min-height:22px;font-size:13px"></p><div style="display:flex;gap:10px"><button type="submit" id="railwayLoginBtn" style="flex:1;background:#1769aa;color:white;border:0;border-radius:9px;padding:12px;font-weight:800">Login करा</button><button type="button" id="railwayCancel" style="background:#e9eef5;color:#17385c;border:0;border-radius:9px;padding:12px;font-weight:800">Cancel</button></div></form></dialog>
+auth.onAuthStateChanged(user=>{if(!paidSeriesId)return;document.getElementById('message').hidden=true;document.getElementById('freeCbtBox').hidden=true;document.getElementById('paidLoading').style.display='block';if(user)paidInit().catch(e=>{document.getElementById('paidLoading').innerHTML='<div class="panel">❌ '+String(e.message||e)+'</div>';});else paidInit().catch(e=>{document.getElementById('paidLoading').textContent=e.message||'Login आवश्यक आहे.';});});
+</script><dialog id="railLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="railLoginForm"><h2>Student Login</h2><label>Email<input id="railEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="railPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="railLoginMsg" role="status"></p><button type="submit" id="railLoginBtn">Login करा</button> <button type="button" id="railCancel">Cancel</button></form></dialog>
 <script>
-function railwayLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('railwayLogin'),f=document.getElementById('railwayLoginForm'),m=document.getElementById('railwayLoginMsg'),b=document.getElementById('railwayLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('railwayCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('railwayEmail').value.trim(),password=document.getElementById('railwayPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('Railway login failed:',err)}finally{b.disabled=false}};d.showModal()})}
-</script>
-</body></html>
+function railLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('railLogin'),f=document.getElementById('railLoginForm'),m=document.getElementById('railLoginMsg'),b=document.getElementById('railLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('railCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('railEmail').value.trim(),password=document.getElementById('railPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('Police login failed:',err)}finally{b.disabled=false}};d.showModal()})}
+</script></body></html>
