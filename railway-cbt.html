@@ -9,7 +9,8 @@
 <div class="wrap"><div class="exam-layout"><main class="panel"><div class="question-no" id="paidQuestionNo"></div><p class="qtext" id="paidQuestionText"></p><div id="paidOptions"></div><div class="actions"><button class="btn secondary" id="paidPrevBtn">← Previous</button><button class="btn secondary" id="paidReviewBtn">Mark for Review</button><button class="btn primary" id="paidNextBtn">Save & Next →</button></div></main><aside class="panel"><h3>Question Palette</h3><div id="paidPalette" class="palette"></div><div class="legend">🟢 Attempted<br>🟡 Marked for Review<br>⬜ Not Attempted<br>नीळा outline = सध्याचा प्रश्न</div><button class="btn danger" id="paidSubmitBtn">Submit Exam</button></aside></div></div>
 </div>
 <div id="paidLoading" class="wrap" style="display:none"><div class="panel">Exam लोड होत आहे...</div></div>
-<div id="paidResult" class="result" style="display:none"></div><script>const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+<div id="paidResult" class="result" style="display:none"></div><dialog id="railwayLogin" style="border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:0;width:min(92vw,390px);color:#172033;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);box-shadow:0 24px 70px rgba(15,45,90,.30)"><form id="railwayLoginForm" style="padding:26px;background:linear-gradient(145deg,rgba(239,247,255,.98),rgba(255,255,255,.94))"><div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#155eaa,#3187df);color:white;display:grid;place-items:center;font-size:27px;margin-bottom:14px">📚</div><h2 style="margin:0 0 5px;color:#123b68">Student Login</h2><p style="margin:0 0 18px;color:#64748b;font-size:14px">Prayag Study Hub मध्ये लॉगिन करा</p><label style="display:block;font-weight:700;font-size:13px">Email<input id="railwayEmail" type="email" required autocomplete="email" placeholder="तुमचा Email" style="display:block;width:100%;box-sizing:border-box;padding:13px 14px;margin:7px 0 14px;border:1px solid #cbd9e8;border-radius:12px;background:white;font-size:15px"></label><label style="display:block;font-weight:700;font-size:13px">Password<input id="railwayPass" type="password" required autocomplete="current-password" placeholder="Password" style="display:block;width:100%;box-sizing:border-box;padding:13px 14px;margin:7px 0 10px;border:1px solid #cbd9e8;border-radius:12px;background:white;font-size:15px"></label><p id="railwayLoginMsg" role="status" style="min-height:20px;color:#b42318;font-size:13px"></p><button type="submit" id="railwayLoginBtn" style="width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#155eaa,#287bd0);color:white;font-weight:800;font-size:15px">Login करा</button><button type="button" id="railwayCancel" style="width:100%;margin-top:9px;border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#fff;color:#334155;font-weight:700">Cancel</button></form></dialog>
+<script>const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
@@ -24,23 +25,28 @@ const msg=document.getElementById('message');
 async function init(){
  if(!Number.isInteger(n)||n<1||n>10){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
  const user=await new Promise((resolve,reject)=>auth.onAuthStateChanged(resolve,reject));
- if(!user){const target='railway-cbt.html?test='+n+'&exam='+encodeURIComponent(freeExam);location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');return;}
+ if(!user){
+   const ok=await railwayLoginPopup();
+   if(!ok){msg.textContent='टेस्टसाठी Student Login आवश्यक आहे. पुन्हा प्रयत्न करा.';return;}
+   return init();
+ }
  try{
  const testNumber=n;
-    const snap=await db.collection('mcqQuestions').where('exam','==',freeExam).get();
+    // Admin मधील Railway exam नावांमध्ये Railway / Railway - Group D अशा नोंदी असू शकतात.
+    // म्हणून exam नाव व Study Center तपासून सर्व matching प्रश्न आणतो.
+    const snap=await db.collection('mcqQuestions').get();
     const questions=[];
-
+    const normalizeExam=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const wantedExam=normalizeExam(freeExam);
     snap.forEach(doc=>{
       const d=doc.data()||{};
+      const savedExam=normalizeExam(d.exam);
+      const savedCenter=String(d.studyCenterKey||'').trim().toLowerCase();
       const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
       const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
-
-      // Admin Panel मधून तयार केलेल्या Railway Free Test क्रमांकानुसार प्रश्न निवडा.
-      if(
-        savedType==='free' &&
-        savedTestNumber===testNumber &&
-        d.active!==false
-      ){
+      const examMatches=savedExam===wantedExam;
+      if(examMatches && (!savedCenter || savedCenter==='railway_center') &&
+        savedType==='free' && savedTestNumber===testNumber && d.active!==false){
         questions.push({...d,_id:doc.id});
       }
     });
@@ -123,6 +129,7 @@ async function submitPoliceFreeCBT(autoSubmit){
   try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Railway',examKey:'railway',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
+function railwayLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('railwayLogin'),f=document.getElementById('railwayLoginForm'),m=document.getElementById('railwayLoginMsg'),b=document.getElementById('railwayLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('railwayCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('railwayEmail').value.trim(),password=document.getElementById('railwayPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('Railway login failed:',err)}finally{b.disabled=false}};d.showModal()})}
 if(!paidSeriesId)init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
 </script><script>
 
