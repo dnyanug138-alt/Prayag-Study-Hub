@@ -53,7 +53,7 @@ async function loadFreeTests(){
    const card=document.createElement('article');card.className='test-card';
    const h=document.createElement('h3');h.textContent=t.title;
    const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-   const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?test='+t.testNumber;
+   const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=async()=>{b.disabled=true;try{const user=await new Promise((resolve,reject)=>{const off=auth.onAuthStateChanged(u=>{off();resolve(u)},reject)});if(!user&&!await mtsLoginPopup())return;location.href='ssc-mts-cbt.html?test='+t.testNumber;}finally{b.disabled=false}};
    card.append(h,p,b);grid.appendChild(card);
   });
   status.textContent=tests.length?'एकूण '+tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
