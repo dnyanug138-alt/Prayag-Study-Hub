@@ -4,7 +4,135 @@
 
 .top{position:static;background:#164779}.wrap{max-width:1300px;margin:16px auto}.exam-layout{grid-template-columns:minmax(0,1fr) 290px;align-items:start}.panel{border:1px solid #cbd5e1;border-radius:6px;padding:20px}.exam-layout main{min-height:300px}.question-no{border-bottom:1px solid #ddd;padding-bottom:10px;color:#202a37}.qtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}.option{border-radius:5px}.palette{max-height:48vh;overflow:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.pal{border-radius:5px;min-height:36px}.btn{border-radius:5px}.timer{color:#a32323;font-variant-numeric:tabular-nums}.actions{padding:12px;background:white;border:1px solid #cbd5e1;border-radius:6px}.exam-layout aside h3{margin:0 0 10px}.exam-layout aside #submitBtn{width:100%;margin-top:14px}.pal.current{outline:2px solid #1769aa}.pal.answered{background:#dff5e7}.pal.review{background:#fff1bf}@media(max-width:800px){.exam-layout{grid-template-columns:1fr}.exam-layout main{min-height:0}.palette{grid-template-columns:repeat(8,minmax(0,1fr));max-height:180px}.actions{position:sticky;bottom:0;z-index:2}.actions .btn{flex:1;font-size:13px}.top{flex-wrap:wrap}.panel{padding:14px}}
 
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="ssc-gd.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><style>
+/* Prayag Study Hub - Modern Blue + subtle glass student login */
+#gdLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#gdLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#gdLogin #gdLoginForm { margin: 0; }
+#gdLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#gdLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#gdLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#gdLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#gdLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#gdLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#gdLogin #gdLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#gdLogin #gdLoginBtn,
+#gdLogin #gdCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#gdLogin #gdLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#gdLogin #gdLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#gdLogin #gdLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#gdLogin #gdCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#gdLogin #gdCancel:hover { background: #edf4ff !important; }
+#gdLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #gdLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #gdLogin h2 { font-size: 23px !important; }
+}
+
+
+</style></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="ssc-gd.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
 <header class="top"><h1 id="paidExamTitle">Online Exam</h1><div class="timer" id="paidTimer">--:--</div></header>
 <div class="wrap"><div class="exam-layout"><main class="panel"><div class="question-no" id="paidQuestionNo"></div><p class="qtext" id="paidQuestionText"></p><div id="paidOptions"></div><div class="actions"><button class="btn secondary" id="paidPrevBtn">← Previous</button><button class="btn secondary" id="paidReviewBtn">Mark for Review</button><button class="btn primary" id="paidNextBtn">Save & Next →</button></div></main><aside class="panel"><h3>Question Palette</h3><div id="paidPalette" class="palette"></div><div class="legend">🟢 Attempted<br>🟡 Marked for Review<br>⬜ Not Attempted<br>नीळा outline = सध्याचा प्रश्न</div><button class="btn danger" id="paidSubmitBtn">Submit Exam</button></aside></div></div>
 </div>
@@ -156,6 +284,6 @@ function paidShowResult(r,auto){document.getElementById('paidExamApp').style.dis
 r.details.forEach((x,n)=>{const q=x.q,opts=q.options||{};html+='<div class="review-item"><b>प्रश्न '+(n+1)+': </b>'+String(q.question||q.questionText||'')+'<p>तुमचे उत्तर: '+(x.chosen?x.chosen+'. '+(opts[x.chosen]||''):'न सोडवलेले')+'</p><p>योग्य उत्तर: '+x.correctAnswer+'. '+(opts[x.correctAnswer]||'')+'</p><p class="'+(x.result==='correct'?'correct':x.result==='wrong'?'wrong':'muted')+'">'+(x.result==='correct'?'✓ बरोबर':x.result==='wrong'?'✗ चुकीचे':'— अनुत्तरित')+'</p>'+(q.explanation?'<p><b>Explanation:</b> '+String(q.explanation)+'</p>':'')+'</div>';});html+='</div>';box.innerHTML=html;}
 document.getElementById('paidPrevBtn').onclick=()=>{if(paidState.index>0){paidState.index--;paidSaveAttempt();paidRender();}};document.getElementById('paidNextBtn').onclick=()=>{if(paidState.index<paidQuestions.length-1){paidState.index++;paidSaveAttempt();paidRender();}};document.getElementById('paidReviewBtn').onclick=()=>{paidState.review[paidState.index]=!paidState.review[paidState.index];paidSaveAttempt();paidRender();};document.getElementById('paidSubmitBtn').onclick=()=>paidSubmitExam(false);
 auth.onAuthStateChanged(user=>{if(!paidSeriesId)return;document.getElementById('message').hidden=true;document.getElementById('freeCbtBox').hidden=true;document.getElementById('paidLoading').style.display='block';if(user)paidInit().catch(e=>{document.getElementById('paidLoading').innerHTML='<div class="panel">❌ '+String(e.message||e)+'</div>';});else gdLoginPopup().then(ok=>{if(!ok)document.getElementById('paidLoading').innerHTML='<button onclick="location.reload()">Login साठी पुन्हा प्रयत्न करा</button>';});});
-</script><dialog id="gdLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="gdLoginForm"><h2>Student Login</h2><label>Email<input id="gdEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="gdPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="gdLoginMsg" role="status"></p><button type="submit" id="gdLoginBtn">Login करा</button> <button type="button" id="gdCancel">Cancel</button></form></dialog><script>
+</script><dialog id="gdLogin"><form id="gdLoginForm"><h2>Student Login</h2><label>Email<input id="gdEmail" type="email" required autocomplete="email"></label><label>Password<input id="gdPass" type="password" required autocomplete="current-password"></label><p id="gdLoginMsg" role="status"></p><button type="submit" id="gdLoginBtn">Login करा</button> <button type="button" id="gdCancel">Cancel</button></form></dialog><script>
 function gdLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('gdLogin'),f=document.getElementById('gdLoginForm'),m=document.getElementById('gdLoginMsg'),b=document.getElementById('gdLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('gdCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('gdEmail').value.trim(),password=document.getElementById('gdPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return;}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close();}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('SSC GD login failed:',err);}finally{b.disabled=false;}};d.showModal();});}
 </script></body></html>
