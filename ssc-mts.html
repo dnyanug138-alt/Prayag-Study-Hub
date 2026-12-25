@@ -158,24 +158,40 @@ const auth=firebase.auth(),db=firebase.firestore();
 let selectedPlan=null;
 function showPayment(plan){selectedPlan=plan;document.getElementById('chosenPlan').textContent=(plan.name||'SSC MTS Plan')+' • ₹'+plan.price+' • '+plan.days+' दिवस';const box=document.getElementById('paymentBox');box.style.display='block';document.getElementById('paymentMessage').textContent=auth.currentUser?'':'UTR Request पाठवण्यासाठी Student Login आवश्यक आहे.';setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100)}
 function planCard(p){const el=document.createElement('article');el.className='plan';const tag=document.createElement('span');tag.className='tag';tag.textContent='ACTIVE PLAN';const h=document.createElement('h3');h.textContent=p.name||p.planId||'SSC MTS Plan';const price=document.createElement('div');price.className='price';price.textContent='₹'+p.price;const days=document.createElement('div');days.className='muted';days.textContent=p.days+' दिवस वैधता';const ul=document.createElement('ul');(p.features.length?p.features:['SSC MTS ऑनलाइन टेस्ट सिरीज','Admin मंजुरीनंतर प्रवेश सुरू होईल']).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);ul.appendChild(li)});const b=document.createElement('button');b.textContent='हा Plan निवडा';b.onclick=()=>choosePlan(p);el.append(tag,h,price,days,ul,b);return el}
-async function loadPlans(){const status=document.getElementById('planStatus'),grid=document.getElementById('planGrid');try{const snap=await db.collection('examStudyCenterPlans').where('examKey','==','sscmts').get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:'sscmts',planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'})});plans.sort((a,b)=>a.price-b.price);plans.forEach(p=>grid.appendChild(planCard(p)));status.textContent=plans.length?plans.length+' Active SSC MTS Plan उपलब्ध.':'SSC MTS साठी Active Plan उपलब्ध नाही. Admin Panel → Plans → SSC Study Center मध्ये SSC MTS Plan Active करा.'}catch(e){status.textContent='Plans लोड करता आले नाहीत: '+(e.message||e)}}
+async function loadPlans(){
+ const status=document.getElementById('planStatus'),grid=document.getElementById('planGrid');
+ grid.innerHTML='';
+ try{
+  // Admin Study Center saves SSC MTS plans with examKey='ssc_mts'. Keep the older key as a compatibility fallback.
+  const snaps=await Promise.all(['ssc_mts','sscmts'].map(key=>db.collection('examStudyCenterPlans').where('examKey','==',key).get()));
+  const plansById=new Map();
+  snaps.forEach((snap,index)=>snap.forEach(doc=>{
+   const d=doc.data()||{};if(d.active===false)return;
+   plansById.set(doc.id,{docId:doc.id,examKey:d.examKey||(['ssc_mts','sscmts'][index]),planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'});
+  }));
+  const plans=Array.from(plansById.values()).sort((a,b)=>a.price-b.price);
+  plans.forEach(p=>grid.appendChild(planCard(p)));
+  status.textContent=plans.length?plans.length+' Active SSC MTS Plan उपलब्ध.':'SSC MTS साठी Active Plan उपलब्ध नाही. Admin Panel → Plans → SSC Study Center मध्ये SSC MTS Plan Active करा.';
+ }catch(e){status.textContent='Plans लोड करता आले नाहीत: '+(e.message||e)}
+}
 async function choosePlan(p){if(!auth.currentUser){if(!await mtsLoginPopup())return;}showPayment(p)}
-async function restorePlan(user){const params=new URLSearchParams(location.search);let id=params.get('pendingPlanId');if(!id){try{const x=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(x&&x.url){const u=new URL(x.url,location.href);if(u.pathname.endsWith('/ssc-mts.html'))id=u.searchParams.get('pendingPlanId')}}catch(e){}}if(!id)return;let p=null;try{const saved=JSON.parse(localStorage.getItem('prayagPendingSSCMTSPlan')||'null');if(saved&&String(saved.docId)===String(id))p=saved}catch(e){}if(!p){const doc=await db.collection('examStudyCenterPlans').doc(id).get();if(!doc.exists){document.getElementById('paymentMessage').textContent='निवडलेला Plan सापडला नाही. पुन्हा Plan निवडा.';return}const d=doc.data()||{};p={docId:doc.id,examKey:'sscmts',planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'}}showPayment(p);if(user){try{localStorage.removeItem('prayagPendingSSCMTSPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}history.replaceState({},document.title,'ssc-mts.html#paymentBox')}}
+async function restorePlan(user){const params=new URLSearchParams(location.search);let id=params.get('pendingPlanId');if(!id){try{const x=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(x&&x.url){const u=new URL(x.url,location.href);if(u.pathname.endsWith('/ssc-mts.html'))id=u.searchParams.get('pendingPlanId')}}catch(e){}}if(!id)return;let p=null;try{const saved=JSON.parse(localStorage.getItem('prayagPendingSSCMTSPlan')||'null');if(saved&&String(saved.docId)===String(id))p=saved}catch(e){}if(!p){const doc=await db.collection('examStudyCenterPlans').doc(id).get();if(!doc.exists){document.getElementById('paymentMessage').textContent='निवडलेला Plan सापडला नाही. पुन्हा Plan निवडा.';return}const d=doc.data()||{};p={docId:doc.id,examKey:d.examKey||'ssc_mts',planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'}}showPayment(p);if(user){try{localStorage.removeItem('prayagPendingSSCMTSPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}history.replaceState({},document.title,'ssc-mts.html#paymentBox')}}
 async function loadFreeTests(){
  const status=document.getElementById('freeTestStatus'),grid=document.getElementById('freeTestGrid');
  try{
   // Admin Panel Test Series Management saves the test metadata in testSeries.
-  // SSC MTS is stored with the exact exam value 'SSC - MTS'.
-  const snap=await db.collection('testSeries').where('exam','==','SSC - MTS').get();
-  const tests=[];
-  snap.forEach(doc=>{
+  // Read the canonical Admin exam label and the older SSC MTS label for compatibility.
+  const snaps=await Promise.all(['SSC - MTS','SSC MTS'].map(exam=>db.collection('testSeries').where('exam','==',exam).get()));
+  const testsById=new Map();
+  snaps.forEach(snap=>snap.forEach(doc=>{
    const d=doc.data()||{};
    const type=String(d.testType||d.category||'').trim().toLowerCase();
    const no=Number(d.testNumber||0);
    if(type==='free' && no>=1 && no<=5 && Number.isInteger(no) && d.active!==false){
-    tests.push({id:doc.id,testNumber:no,title:d.title||('SSC MTS Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0});
+    testsById.set(doc.id,{id:doc.id,testNumber:no,title:d.title||('SSC MTS Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0});
    }
-  });
+  }));
+  const tests=Array.from(testsById.values());
   tests.sort((a,b)=>a.testNumber-b.testNumber);
   grid.innerHTML='';
   tests.forEach(t=>{
@@ -188,7 +204,7 @@ async function loadFreeTests(){
   status.textContent=tests.length?'एकूण '+tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
  }catch(e){status.textContent='Free Tests लोड करता आले नाहीत: '+(e.message||e);}
 }
-async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'sscmts',examName:'SSC MTS',exam:'SSC MTS',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'sscmts',examKey:'sscmts',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
+async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedPlan.examKey||'ssc_mts',examName:'SSC MTS',exam:'SSC MTS',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'ssc_mts',examKey:selectedPlan.examKey||'ssc_mts',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
 loadPlans();
