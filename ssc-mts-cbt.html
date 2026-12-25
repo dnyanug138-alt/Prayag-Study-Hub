@@ -4,7 +4,136 @@
 
 .top{position:static;background:#164779}.wrap{max-width:1300px;margin:16px auto}.exam-layout{grid-template-columns:minmax(0,1fr) 290px;align-items:start}.panel{border:1px solid #cbd5e1;border-radius:6px;padding:20px}.exam-layout main{min-height:300px}.question-no{border-bottom:1px solid #ddd;padding-bottom:10px;color:#202a37}.qtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}.option{border-radius:5px}.palette{max-height:48vh;overflow:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.pal{border-radius:5px;min-height:36px}.btn{border-radius:5px}.timer{color:#a32323;font-variant-numeric:tabular-nums}.actions{padding:12px;background:white;border:1px solid #cbd5e1;border-radius:6px}.exam-layout aside h3{margin:0 0 10px}.exam-layout aside #submitBtn{width:100%;margin-top:14px}.pal.current{outline:2px solid #1769aa}.pal.answered{background:#dff5e7}.pal.review{background:#fff1bf}@media(max-width:800px){.exam-layout{grid-template-columns:1fr}.exam-layout main{min-height:0}.palette{grid-template-columns:repeat(8,minmax(0,1fr));max-height:180px}.actions{position:sticky;bottom:0;z-index:2}.actions .btn{flex:1;font-size:13px}.top{flex-wrap:wrap}.panel{padding:14px}}
 
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="ssc-mts.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style id="prayag-student-login-theme">
+/* Prayag Study Hub - Modern Blue + subtle glass student login */
+#mtsLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#mtsLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#mtsLogin #mtsLoginForm { margin: 0; }
+#mtsLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#mtsLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#mtsLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#mtsLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#mtsLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#mtsLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#mtsLogin #mtsLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#mtsLogin #mtsLoginBtn,
+#mtsLogin #mtsCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#mtsLogin #mtsLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#mtsLogin #mtsLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#mtsLogin #mtsLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#mtsLogin #mtsCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#mtsLogin #mtsCancel:hover { background: #edf4ff !important; }
+#mtsLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #mtsLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #mtsLogin h2 { font-size: 23px !important; }
+}
+</style>
+
+</head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="ssc-mts.html">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><div id="paidExamApp" style="display:none">
 <header class="top"><h1 id="paidExamTitle">Online Exam</h1><div class="timer" id="paidTimer">--:--</div></header>
 <div class="wrap"><div class="exam-layout"><main class="panel"><div class="question-no" id="paidQuestionNo"></div><p class="qtext" id="paidQuestionText"></p><div id="paidOptions"></div><div class="actions"><button class="btn secondary" id="paidPrevBtn">← Previous</button><button class="btn secondary" id="paidReviewBtn">Mark for Review</button><button class="btn primary" id="paidNextBtn">Save & Next →</button></div></main><aside class="panel"><h3>Question Palette</h3><div id="paidPalette" class="palette"></div><div class="legend">🟢 Attempted<br>🟡 Marked for Review<br>⬜ Not Attempted<br>नीळा outline = सध्याचा प्रश्न</div><button class="btn danger" id="paidSubmitBtn">Submit Exam</button></aside></div></div>
 </div>
