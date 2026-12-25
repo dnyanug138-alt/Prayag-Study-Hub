@@ -11,7 +11,135 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#183153;font-family:Arial,sans-serif;line-height:1.65}header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;text-align:center;padding:38px 15px}header h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}main{max-width:1080px;margin:22px auto;padding:0 14px}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.nav a{background:#fff;border:1px solid #d6e3f2;border-radius:10px;padding:9px 12px;text-decoration:none;color:#174f87;font-weight:700}.panel{background:#fff;border:1px solid #dbe5f0;border-radius:17px;padding:20px;margin:15px 0;box-shadow:0 7px 22px #102b500b}.panel h2{margin:0 0 8px;color:#123d70}.status{padding:12px;background:#f3f7fc;border:1px solid #e2eaf3;border-radius:10px;margin-top:12px;color:#42556d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:15px}.plan{background:#fff;border:1px solid #d5e2ef;border-radius:15px;padding:17px;display:flex;flex-direction:column;min-height:225px}.plan h3{margin:7px 0;color:#123d70}.tag{font-size:11px;font-weight:800;color:#205b91;background:#edf5ff;border-radius:20px;padding:4px 9px;align-self:flex-start}.price{font-size:30px;font-weight:900;color:#087d58}.muted{font-size:13px;color:#64748b}.plan ul{padding-left:20px;flex:1}.btn,button{border:0;border-radius:10px;padding:12px 14px;background:#1769aa;color:white;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.plan button{width:100%;margin-top:auto}.pay{display:none;border:2px solid #1769aa;background:#f8fbff}.pay label{display:block;font-weight:700;margin:12px 0 5px}.pay input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.info{padding:13px;border:1px solid #e0eaf4;background:#f8fbff;border-radius:12px}.info b{display:block;color:#174f87}footer{text-align:center;color:#64748b;padding:24px}@media(max-width:600px){main{padding:0 10px}.panel{padding:15px}.grid{grid-template-columns:1fr}.nav a{font-size:13px}}
 </style>
-</head>
+<style>
+/* Prayag Study Hub - Modern Blue + subtle glass student login */
+#gdLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#gdLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#gdLogin #gdLoginForm { margin: 0; }
+#gdLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#gdLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#gdLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#gdLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#gdLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#gdLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#gdLogin #gdLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#gdLogin #gdLoginBtn,
+#gdLogin #gdCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#gdLogin #gdLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#gdLogin #gdLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#gdLogin #gdLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#gdLogin #gdCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#gdLogin #gdCancel:hover { background: #edf4ff !important; }
+#gdLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #gdLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #gdLogin h2 { font-size: 23px !important; }
+}
+
+
+</style></head>
 <body>
 <header><h1>📝 SSC GD अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
@@ -41,7 +169,7 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn(
 loadPlans();
 loadFreeTestSeries();
 </script>
-<dialog id="gdLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="gdLoginForm"><h2>Student Login</h2><label>Email<input id="gdEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="gdPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="gdLoginMsg" role="status"></p><button type="submit" id="gdLoginBtn">Login करा</button> <button type="button" id="gdCancel">Cancel</button></form></dialog><script>
+<dialog id="gdLogin"><form id="gdLoginForm"><h2>Student Login</h2><label>Email<input id="gdEmail" type="email" required autocomplete="email"></label><label>Password<input id="gdPass" type="password" required autocomplete="current-password"></label><p id="gdLoginMsg" role="status"></p><button type="submit" id="gdLoginBtn">Login करा</button> <button type="button" id="gdCancel">Cancel</button></form></dialog><script>
 function gdLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('gdLogin'),f=document.getElementById('gdLoginForm'),m=document.getElementById('gdLoginMsg'),b=document.getElementById('gdLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('gdCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('gdEmail').value.trim(),password=document.getElementById('gdPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return;}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close();}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('SSC GD login failed:',err);}finally{b.disabled=false;}};d.showModal();});}
 </script>
 </body></html>
