@@ -138,7 +138,7 @@ function paidAccessAllowed(student,seriesData){const d=student||{};if(paidExam==
 function paidSaveAttempt(){if(!paidAttemptStorageKey||paidState.submitted)return;try{localStorage.setItem(paidAttemptStorageKey,JSON.stringify({index:paidState.index,answers:paidState.answers,review:paidState.review,deadlineAt:paidState.deadlineAt,updatedAt:Date.now()}));}catch(e){console.warn('Attempt save failed',e);}}
 function paidRestoreAttempt(){try{const raw=localStorage.getItem(paidAttemptStorageKey);if(!raw)return false;const d=JSON.parse(raw);if(!d||!d.deadlineAt)return false;paidState.index=Math.max(0,Math.min(paidQuestions.length-1,Number(d.index)||0));paidState.answers=d.answers||{};paidState.review=d.review||{};paidState.deadlineAt=d.deadlineAt;paidState.seconds=Math.max(0,Math.ceil((paidState.deadlineAt-Date.now())/1000));return true;}catch(e){return false;}}
 async function paidInit(){
- const user=auth.currentUser;if(!user){location.replace('index.html?returnTo='+encodeURIComponent(location.pathname+location.search)+'#studentAuthPanel');return;}
+ const user=auth.currentUser;if(!user){throw new Error('Student Login आवश्यक आहे.');}
  if(!paidSeriesId){throw new Error('Test Series ID सापडला नाही.');}
  const [seriesSnap,studentSnap]=await Promise.all([db.collection('testSeries').doc(paidSeriesId).get(),db.collection('students').doc(user.uid).get()]);
  if(!seriesSnap.exists)throw new Error('Test Series सापडली नाही.');paidSeries={id:seriesSnap.id,...seriesSnap.data()};if(paidSeries.active===false)throw new Error('ही Test Series सध्या Published नाही.');if(!paidAccessAllowed(studentSnap.exists?studentSnap.data():{},paidSeries))throw new Error('या Test Series साठी तुमचा Access Active नाही.');
