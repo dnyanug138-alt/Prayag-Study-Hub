@@ -15,25 +15,84 @@
 <body>
 <header><h1>📝 SSC GD अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
-<nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="ssc-cgl.html">SSC CGL</a><a href="police-bharti.html">पोलीस भरती</a><a href="railway.html">Railway</a><a href="result.html">निकाल</a></nav>
+<nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="police-bharti.html">पोलीस भरती</a><a href="railway.html">Railway</a><a href="result.html">निकाल</a></nav>
 <section class="panel"><h2>🎯 SSC GD Test Series Plans</h2><p>Admin Panel मधील SSC GD Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
-<section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
-<section class="panel"><h2>📚 SSC GD तयारी</h2><div class="info-grid"><div class="info"><b>General Intelligence & Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>General Knowledge & Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div><div class="info"><b>Elementary Mathematics</b><span>मूलभूत अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>English / Hindi</b><span>भाषा आकलन व व्याकरण</span></div></div></section>
-<section class="panel"><h2>📝 टेस्ट सिरीज</h2><p>Admin Panel मधून SSC GD साठी Published Free आणि Paid Test Series जोडल्यावर त्या येथे दाखवण्याची पुढील जोडणी करू. सध्या या पेजवर Plan आणि Payment फ्लो तयार केला आहे.</p><div id="testStatus" class="status">Test Series जोडणी पुढील टप्प्यात केली जाईल.</div></section>
+<section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button> <button id="cancelPayment" type="button" style="background:#64748b;margin-left:6px">Cancel</button><p id="paymentMessage" role="status"></p></section>
+<section id="free-tests" class="panel"><h2>📝 SSC GD • मोफत CBT टेस्ट</h2><p>Admin Panel मधून Published Free Test उपलब्ध असल्यास येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="testStatus" class="status">मोफत टेस्ट लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
+<section class="panel"><h2>📚 SSC GD तयारी</h2><div class="info-grid"><div class="info"><b>गणित</b><span>अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>English</b><span>Grammar, Vocabulary व Comprehension</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div></div></section>
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
 <script>
 const cfg={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length)firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore();
 let selectedPlan=null;
-function showPayment(plan){selectedPlan=plan;document.getElementById('chosenPlan').textContent=(plan.name||'SSC GD Plan')+' • ₹'+plan.price+' • '+plan.days+' दिवस';const box=document.getElementById('paymentBox');box.style.display='block';document.getElementById('paymentMessage').textContent=auth.currentUser?'':'UTR Request पाठवण्यासाठी Student Login आवश्यक आहे.';setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100)}
+let paymentTimer=null;
+function closePayment(){if(paymentTimer){clearTimeout(paymentTimer);paymentTimer=null}selectedPlan=null;document.getElementById('paymentBox').style.display='none';document.getElementById('utr').value='';try{localStorage.removeItem('prayagPendingSSCGDPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('pendingPlanId');if(cleanUrl.hash==='#paymentBox')cleanUrl.hash='';history.replaceState({},document.title,cleanUrl.href)}
+function showPayment(plan){if(paymentTimer)clearTimeout(paymentTimer);selectedPlan=plan;document.getElementById('chosenPlan').textContent=(plan.name||'SSC GD Plan')+' • ₹'+plan.price+' • '+plan.days+' दिवस';const box=document.getElementById('paymentBox');box.style.display='block';document.getElementById('paymentMessage').textContent=auth.currentUser?'':'UTR Request पाठवण्यासाठी Student Login आवश्यक आहे.';setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100);paymentTimer=setTimeout(closePayment,10*60*1000)}
 function planCard(p){const el=document.createElement('article');el.className='plan';const tag=document.createElement('span');tag.className='tag';tag.textContent='ACTIVE PLAN';const h=document.createElement('h3');h.textContent=p.name||p.planId||'SSC GD Plan';const price=document.createElement('div');price.className='price';price.textContent='₹'+p.price;const days=document.createElement('div');days.className='muted';days.textContent=p.days+' दिवस वैधता';const ul=document.createElement('ul');(p.features.length?p.features:['SSC GD ऑनलाइन टेस्ट सिरीज','Admin मंजुरीनंतर प्रवेश सुरू होईल']).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);ul.appendChild(li)});const b=document.createElement('button');b.textContent='हा Plan निवडा';b.onclick=()=>choosePlan(p);el.append(tag,h,price,days,ul,b);return el}
 async function loadPlans(){const status=document.getElementById('planStatus'),grid=document.getElementById('planGrid');try{const snap=await db.collection('examStudyCenterPlans').where('examKey','==','ssc_gd').get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:'ssc_gd',planId:d.planId||doc.id,name:d.name||d.planId||'SSC GD Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC GD',exam:'SSC GD'})});plans.sort((a,b)=>a.price-b.price);plans.forEach(p=>grid.appendChild(planCard(p)));status.textContent=plans.length?plans.length+' Active SSC GD Plan उपलब्ध.':'SSC GD साठी Active Plan उपलब्ध नाही. Admin Panel → Plans → SSC Study Center मध्ये SSC GD Plan Active करा.'}catch(e){status.textContent='Plans लोड करता आले नाहीत: '+(e.message||e)}}
 function choosePlan(p){if(!auth.currentUser){const target=new URL('ssc-gd.html',location.href);target.searchParams.set('pendingPlanId',p.docId);target.hash='paymentBox';try{localStorage.setItem('prayagPendingSSCGDPlan',JSON.stringify(p));localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:target.href}))}catch(e){}const login=new URL('index.html',location.href);login.searchParams.set('returnTo',target.href);login.hash='studentAuthPanel';location.assign(login.href);return}showPayment(p)}
 async function restorePlan(user){const params=new URLSearchParams(location.search);let id=params.get('pendingPlanId');if(!id){try{const x=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(x&&x.url){const u=new URL(x.url,location.href);if(u.pathname.endsWith('/ssc-gd.html'))id=u.searchParams.get('pendingPlanId')}}catch(e){}}if(!id)return;let p=null;try{const saved=JSON.parse(localStorage.getItem('prayagPendingSSCGDPlan')||'null');if(saved&&String(saved.docId)===String(id))p=saved}catch(e){}if(!p){const doc=await db.collection('examStudyCenterPlans').doc(id).get();if(!doc.exists){document.getElementById('paymentMessage').textContent='निवडलेला Plan सापडला नाही. पुन्हा Plan निवडा.';return}const d=doc.data()||{};p={docId:doc.id,examKey:'ssc_gd',planId:d.planId||doc.id,name:d.name||d.planId||'SSC GD Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC GD',exam:'SSC GD'}}showPayment(p);if(user){try{localStorage.removeItem('prayagPendingSSCGDPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}history.replaceState({},document.title,'ssc-gd.html#paymentBox')}}
 async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'ssc_gd',examName:'SSC GD',exam:'SSC GD',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'ssc_gd',examKey:'ssc_gd',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
+document.getElementById('cancelPayment').addEventListener('click',closePayment);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
+
+async function loadFreeTests(){
+ const status=document.getElementById('testStatus'),grid=document.getElementById('freeTestGrid');
+ try{
+  // Free Test ची यादी testSeries मधून घ्या. प्रश्न नसले तरी Published Test दिसला पाहिजे.
+  // mcqQuestions वाचण्याची गरज यादी दाखवण्यासाठी नाही.
+  const snap=await db.collection('testSeries').where('exam','==','SSC GD').get();
+  const tests=[];
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   const type=String(d.testType||d.category||'').trim().toLowerCase();
+   const no=Number(d.testNumber||d.testNo||d.test||0);
+   if(type!=='free'||!Number.isInteger(no)||no<1||no>10||d.active===false)return;
+   tests.push({id:doc.id,...d,testNumber:no});
+  });
+  tests.sort((a,b)=>a.testNumber-b.testNumber);
+  grid.innerHTML='';
+  tests.forEach(test=>{
+   const card=document.createElement('article');card.className='plan';
+   const tag=document.createElement('span');tag.className='tag';tag.textContent='FREE TEST';
+   const h=document.createElement('h3');h.textContent=test.title||test.name||('GD Test '+test.testNumber);
+   const count=document.createElement('p');count.className='muted';
+   count.textContent=Number(test.questionCount)>0?Number(test.questionCount)+' प्रश्न':'प्रश्न अद्याप जोडलेले नाहीत';
+   const a=document.createElement('a');a.className='btn';a.href='ssc-gd-cbt.html?test='+test.testNumber;a.textContent='Start Test →';
+   card.append(tag,h,count,a);grid.appendChild(card);
+  });
+  status.textContent=tests.length?tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
+ }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e)}
+}
+
+async function loadPaidTests(){
+ const status=document.getElementById('paidTestStatus'),grid=document.getElementById('paidTestGrid');
+ try{
+  const snap=await db.collection('testSeries').where('exam','==','SSC GD').get();
+  const series=[];
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   const type=String(d.testType||d.category||'').trim().toLowerCase();
+   if(d.active===false||type!=='paid')return;
+   series.push({id:doc.id,...d});
+  });
+  series.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  grid.innerHTML='';
+  series.forEach(s=>{
+   const card=document.createElement('article');card.className='plan';
+   const tag=document.createElement('span');tag.className='tag';tag.textContent='PAID TEST';
+   const h=document.createElement('h3');h.textContent=s.title||s.name||('SSC GD Test '+(s.testNumber||''));
+   const meta=document.createElement('p');meta.className='muted';meta.textContent=(s.questionCount?String(s.questionCount)+' प्रश्न':'प्रश्नसंख्या उपलब्ध')+' • '+(s.duration||90)+' मिनिटे';
+   const b=document.createElement('a');b.className='btn';b.href='ssc-gd-cbt.html?seriesId='+encodeURIComponent(s.id);b.textContent='Paid Test सुरू करा →';
+   card.append(tag,h,meta,b);grid.appendChild(card);
+  });
+  status.textContent=series.length?series.length+' Published Paid Test उपलब्ध. सुरू करण्यासाठी Active SSC GD Plan आवश्यक आहे.':'सध्या Published Paid Test उपलब्ध नाही. Admin Panel मधून SSC GD Paid Test Series प्रकाशित करा.';
+ }catch(e){status.textContent='Paid Test लोड करता आल्या नाहीत: '+(e.message||e)}
+}
 loadPlans();
+loadFreeTests();
+
 </script>
 </body></html>
