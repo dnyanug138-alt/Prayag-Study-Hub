@@ -1,5 +1,130 @@
 <!doctype html><html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Police CBT | Prayag Study Hub</title><style>*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#202a37;font:16px/1.5 Arial,sans-serif}header{background:#164779;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}header a{color:white}main{max-width:1300px;margin:16px auto;padding:0 12px}#freeCbtBox{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}#freeCbtBox[hidden]{display:none}.cbt-free-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:white;border:1px solid #cbd5e1;padding:12px 16px;border-radius:6px}.cbt-free-top strong:last-child{color:#a32323;white-space:nowrap;font-variant-numeric:tabular-nums}.cbt-free-question{grid-column:1;grid-row:2;background:white;border:1px solid #cbd5e1;border-radius:6px;min-height:300px;padding:20px}.cbt-free-question h3{margin:0 0 14px;border-bottom:1px solid #ddd;padding-bottom:10px}.cbt-free-question p{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.cbt-free-option{display:block;width:100%;text-align:left;background:white;border:1px solid #d2dae4;border-radius:5px;padding:12px;margin:10px 0;font-size:16px;cursor:pointer}.cbt-free-option.selected{border:2px solid #1769aa;background:#eaf3ff}.palette-panel{grid-column:2;grid-row:2/4;background:white;border:1px solid #cbd5e1;border-radius:6px;padding:14px}.palette-panel h3{margin:0 0 10px}.free-series-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:48vh;overflow:auto}.free-series-grid button{cursor:pointer;min-height:36px}.cbt-free-actions{grid-column:1;display:flex;gap:8px;flex-wrap:wrap;background:white;padding:12px;border:1px solid #cbd5e1;border-radius:6px}.cbt-free-actions button,.primary{border:0;border-radius:5px;padding:11px 14px;background:#1769aa;color:white;font-weight:700;cursor:pointer;text-decoration:none}.cbt-free-actions button.secondary{background:#475569}.cbt-free-actions button:disabled{opacity:.5}.legend{font-size:13px;margin-top:12px}.legend span{display:inline-block;margin:3px 7px 3px 0}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #aaa;margin-right:4px}.submit-area{grid-column:1/-1}.submit-area button{width:100%;margin-top:12px}.palette-panel .primary{background:#1769aa}#message{padding:8px}#message[hidden]{display:none}@media(max-width:740px){#freeCbtBox{grid-template-columns:1fr}.cbt-free-question,.palette-panel,.cbt-free-actions{grid-column:1;grid-row:auto}.cbt-free-question{min-height:0}.cbt-free-top{flex-wrap:wrap}.palette-panel{grid-row:auto;order:3}.cbt-free-actions{order:2}.free-series-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:180px}.cbt-free-actions{position:sticky;bottom:0;z-index:1}.cbt-free-actions button{flex:1;font-size:13px}header{font-size:14px;padding:10px}}
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="police-bharti.html#free-tests">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><script>const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><style>#policeLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#policeLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#policeLogin #policeLoginForm { margin: 0; }
+#policeLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#policeLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#policeLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#policeLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#policeLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#policeLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#policeLogin #policeLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#policeLogin #policeLoginBtn,
+#policeLogin #policeCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#policeLogin #policeLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#policeLogin #policeLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#policeLogin #policeLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#policeLogin #policeCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#policeLogin #policeCancel:hover { background: #edf4ff !important; }
+#policeLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #policeLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #policeLogin h2 { font-size: 23px !important; }
+}
+
+</style></head><body><header><strong>PRAYAG STUDY HUB • CBT</strong><a href="police-bharti.html#free-tests">टेस्ट यादी</a></header><main><p id="message" role="status">Login आणि प्रश्न तपासत आहोत...</p><div id="freeCbtBox" hidden></div></main><script>const firebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
@@ -11,14 +136,9 @@ const paidSeriesId=params.get('seriesId');
 const msg=document.getElementById('message');
 async function init(){
  const user=await new Promise((resolve,reject)=>auth.onAuthStateChanged(resolve,reject));
- if(!user){
-   const target=paidSeriesId
-     ? 'police-bharti.html#policePaidAccessPanel'
-     : 'police-bharti.html?freeTest='+n+'#free-tests';
-   location.replace('index.html?returnTo='+encodeURIComponent(target)+(paidSeriesId?'':'&pendingFreeTest='+n)+'#studentAuthPanel');
-   return;
- }
- if(paidSeriesId){await initPaidPoliceCBT(user);return;}
+ if(!user){if(!await policeLoginPopup()){msg.textContent='टेस्टसाठी Student Login आवश्यक आहे.';return;}}
+ const activeUser=auth.currentUser;if(!activeUser)return;
+ if(paidSeriesId){await initPaidPoliceCBT(activeUser);return;}
  if(!Number.isInteger(n)||n<1||n>10){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
  try{
    const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
@@ -141,4 +261,7 @@ async function submitPoliceFreeCBT(autoSubmit){
 }
 
 init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
+</script><dialog id="policeLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="policeLoginForm"><h2>Student Login</h2><label>Email<input id="policeEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="policePass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="policeLoginMsg" role="status"></p><button type="submit" id="policeLoginBtn">Login करा</button> <button type="button" id="policeCancel">Cancel</button></form></dialog>
+<script>
+function policeLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('policeLogin'),f=document.getElementById('policeLoginForm'),m=document.getElementById('policeLoginMsg'),b=document.getElementById('policeLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('policeCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('policeEmail').value.trim(),password=document.getElementById('policePass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('Police login failed:',err)}finally{b.disabled=false}};d.showModal()})}
 </script></body></html>
