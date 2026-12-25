@@ -17,19 +17,21 @@ const db=firebase.firestore();
 let freeCbtState=null,freeCbtTimer=null;
 const cbtParams=new URLSearchParams(location.search);
 const paidSeriesId=cbtParams.get('seriesId');
+const freeDuration=Math.max(1,Number(cbtParams.get('duration'))||60);
+const freeTitle=cbtParams.get('title')||'SSC GD • मोफत टेस्ट';
 
 const n=Number(cbtParams.get('test'));
 const msg=document.getElementById('message');
 async function init(){
  if(!Number.isInteger(n)||n<1||n>10){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
  const user=await new Promise((resolve,reject)=>auth.onAuthStateChanged(resolve,reject));
- if(!user){const target='ssc-gd-cbt.html?test='+n;location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');return;}
+ if(!user){const target='ssc-gd-cbt.html?test='+n+'&duration='+encodeURIComponent(freeDuration)+'&title='+encodeURIComponent(freeTitle);location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');return;}
  try{
  const testNumber=n;
-    const snap=await db.collection('mcqQuestions').where('exam','==','SSC GD').get();
+    const snaps=await Promise.all(['SSC - GD','SSC GD'].map(exam=>db.collection('mcqQuestions').where('exam','==',exam).get()));
     const questions=[];
 
-    snap.forEach(doc=>{
+    snaps.forEach(snap=>snap.forEach(doc=>{
       const d=doc.data()||{};
       const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
       const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
@@ -42,7 +44,7 @@ async function init(){
       ){
         questions.push({...d,_id:doc.id});
       }
-    });
+    }));
 
     questions.sort((a,b)=>
       (Number(a.questionNumber)||Number(a.order)||Number(a.questionNo)||0) -
@@ -58,7 +60,7 @@ async function init(){
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function launchPoliceFreeCBT(testNumber,questions,practice=false){
   if(freeCbtTimer)clearInterval(freeCbtTimer);
-  freeCbtState={testNumber,questions,practice,answers:{},review:{},index:0,seconds:90*60,submitted:false};
+  freeCbtState={testNumber,questions,practice,answers:{},review:{},index:0,seconds:freeDuration*60,submitted:false};
   renderPoliceFreeCBT();
   freeCbtTimer=setInterval(()=>{if(!freeCbtState||freeCbtState.submitted)return;freeCbtState.seconds--;const timer=document.getElementById('freeCbtTimer');if(timer)timer.textContent=formatFreeTime(freeCbtState.seconds);if(freeCbtState.seconds<=0)submitPoliceFreeCBT(true);},1000);
   document.getElementById('freeCbtBox').scrollIntoView({behavior:'smooth',block:'start'});
@@ -70,7 +72,7 @@ function renderPoliceFreeCBT(){
   const keys=['A','B','C','D'].filter(k=>opts[k]!==undefined && opts[k]!==null && String(opts[k]).trim()!=='');
   box.innerHTML='';
   const top=document.createElement('div');top.className='cbt-free-top';
-  const progress=document.createElement('strong');progress.textContent=(s.practice?'चुकीच्या प्रश्नांचा सराव':'SSC GD • मोफत टेस्ट '+s.testNumber)+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
+  const progress=document.createElement('strong');progress.textContent=(s.practice?'चुकीच्या प्रश्नांचा सराव':(freeTitle||'SSC GD • मोफत टेस्ट'))+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
   const timer=document.createElement('strong');timer.id='freeCbtTimer';timer.textContent=formatFreeTime(s.seconds);top.append(progress,timer);box.appendChild(top);
   const palette=document.createElement('div');palette.className='free-series-grid';
   s.questions.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.style.padding='8px 3px';b.style.border='1px solid #cbd5e1';b.style.borderRadius='7px';b.style.background=s.index===i?'#bfdbfe':(s.review[i]?'#fde68a':(s.answers[i]?'#bbf7d0':'#fff'));b.style.color='#172554';b.addEventListener('click',()=>{s.index=i;renderPoliceFreeCBT();});palette.appendChild(b);});const panel=document.createElement('aside');panel.className='palette-panel';
