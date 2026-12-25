@@ -112,7 +112,132 @@ html,body{max-width:100%;overflow-x:hidden}
 .exam-info-tile span,.info-tile span{font-size:13px;color:#64748b}
 @media(max-width:560px){.plan-grid,.exam-plan-grid{grid-template-columns:1fr}.plan,.exam-plan-card{padding:15px}}
 </style>
-</head>
+<style>#railLogin {
+  box-sizing: border-box !important;
+  width: min(92vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 90vh !important;
+  margin: auto !important;
+  padding: 28px 25px 22px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 24px !important;
+  color: #172b4d !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
+  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  overflow: auto !important;
+}
+#railLogin::backdrop {
+  background: rgba(10, 25, 55, .58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#railLogin #railLoginForm { margin: 0; }
+#railLogin h2 {
+  margin: 0 0 7px !important;
+  text-align: center !important;
+  color: #173f7a !important;
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+#railLogin h2::before {
+  content: "📚";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
+  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
+  font-size: 29px;
+}
+#railLogin h2::after {
+  content: "Prayag Study Hub मध्ये लॉगिन करा";
+  display: block;
+  margin-top: 7px;
+  color: #71829d;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#railLogin label {
+  display: block !important;
+  margin: 17px 0 0 !important;
+  color: #344b6b !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#railLogin input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 7px 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7e2f1 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: rgba(255,255,255,.9) !important;
+  color: #172b4d !important;
+  font-size: 15px !important;
+  transition: border-color .18s ease, box-shadow .18s ease !important;
+}
+#railLogin input:focus {
+  border-color: #3978d5 !important;
+  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
+}
+#railLogin #railLoginMsg {
+  min-height: 18px;
+  margin: 12px 0 8px !important;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#railLogin #railLoginBtn,
+#railLogin #railCancel {
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#railLogin #railLoginBtn {
+  width: 100% !important;
+  display: block !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
+  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
+}
+#railLogin #railLoginBtn:hover {
+  background: linear-gradient(110deg, #194582, #286bc4) !important;
+  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
+}
+#railLogin #railLoginBtn:disabled { opacity: .65; cursor: wait !important; }
+#railLogin #railCancel {
+  width: 100% !important;
+  display: block !important;
+  margin: 9px 0 0 !important;
+  border: 1px solid #d6e1f0 !important;
+  color: #50627e !important;
+  background: rgba(255,255,255,.72) !important;
+}
+#railLogin #railCancel:hover { background: #edf4ff !important; }
+#railLogin button:active { transform: scale(.985); }
+@media (max-width: 420px) {
+  #railLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
+  #railLogin h2 { font-size: 23px !important; }
+}
+
+</style></head>
 <body>
 <header>
   <h1>Railway भरती – मराठी ऑनलाइन टेस्ट व Mock Test तयारी</h1>
@@ -241,29 +366,10 @@ function openExamPayment(plan){
   document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
   examPaymentTimer=setTimeout(closeExamPayment,10*60*1000);
 }
-function chooseExamPlan(plan){
+async function chooseExamPlan(plan){
   const planDocId=String(plan.docId||plan.planId||'').trim();
   if(!planDocId){alert('या Plan ची नोंद ओळखता आली नाही. कृपया Admin Panel मधील Plan तपासा.');return;}
-  if(!examAuth.currentUser){
-    const target=new URL('railway.html',window.location.href);
-    target.searchParams.set('pendingPlanId',planDocId);
-    target.hash='examPurchaseBox';
-    // Police पेजप्रमाणे Login आधी निवडलेल्या Plan चे तपशील सुरक्षित ठेवा.
-    // त्यामुळे Login नंतर Plan पुन्हा दाखवण्यासाठी Firestore fetch वर अवलंबून राहावे लागणार नाही.
-    try{
-      localStorage.setItem('prayagPendingRailwaySelectedPlan',JSON.stringify({
-        docId:planDocId,examKey:plan.examKey||'railway',planId:plan.planId||planDocId,
-        name:plan.name||'Railway Plan',price:Number(plan.price)||0,days:Number(plan.days)||0,
-        features:Array.isArray(plan.features)?plan.features:[],examName:plan.examName||'Railway भरती',exam:'Railway'
-      }));
-      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:target.href}));
-    }catch(e){console.warn('Railway pending plan could not be saved:',e)}
-    const loginUrl=new URL('index.html',window.location.href);
-    loginUrl.searchParams.set('returnTo',target.href);
-    loginUrl.hash='studentAuthPanel';
-    window.location.assign(loginUrl.href);
-    return;
-  }
+  if(!examAuth.currentUser && !await railLoginPopup())return;
   openExamPayment(plan);
 }
 async function restorePendingExamPlan(authUser){
@@ -372,11 +478,14 @@ examAuthPersistenceReady.then(()=>examAuth.onAuthStateChanged(user=>{
   const a=document.createElement('a');
   const login=new URL('index.html',location.href);
   login.searchParams.set('returnTo',new URL('railway.html#railwayPreviousPaper',location.href).href);
-  login.hash='studentAuthPanel';a.href=login.href;a.textContent='Student Login';box.append(a);
+  login.hash='studentAuthPanel';a.href='#';a.textContent='Student Login';a.onclick=async e=>{e.preventDefault();if(await railLoginPopup())loadRailwayPapers();};box.append(a);
   return;
  }
  loadRailwayPapers();
 })).catch(e=>{document.getElementById('railwayPaperList').textContent='Login तपासता आला नाही. पेज पुन्हा उघडा.';console.error(e);});
 </script>
-</body>
+<dialog id="railLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="railLoginForm"><h2>Student Login</h2><label>Email<input id="railEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="railPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="railLoginMsg" role="status"></p><button type="submit" id="railLoginBtn">Login करा</button> <button type="button" id="railCancel">Cancel</button></form></dialog>
+<script>
+function railLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('railLogin'),f=document.getElementById('railLoginForm'),m=document.getElementById('railLoginMsg'),b=document.getElementById('railLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!examAuth.currentUser);document.getElementById('railCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('railEmail').value.trim(),password=document.getElementById('railPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await examAuth.setPersistence(firebase.examAuth.Auth.Persistence.LOCAL);await examAuth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('Police login failed:',err)}finally{b.disabled=false}};d.showModal()})}
+</script></body>
 </html>
