@@ -353,7 +353,7 @@ async function loadPolicePaidTests(){
     if(!accessType){panel.style.display='none';return;}
     panel.style.display='block';
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
-    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
+    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId)&&'police_'+String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
     if(!tests.length){status.textContent='तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.';box.innerHTML='';return;}
     status.textContent='🟢 Paid Plan Active';
