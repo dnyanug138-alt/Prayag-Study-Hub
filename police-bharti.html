@@ -218,11 +218,12 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <div class="intro-points"><span>👮 Police Bharti Special</span><span>📝 CBT Mock Tests</span><span>📊 सविस्तर विश्लेषण</span><span>📚 PDF Notes</span></div>
   </section>
   <section id="free-tests" class="free-series-panel">
-    <h2>🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</h2>
+    <details id="policeFreeDetails" open><summary style="cursor:pointer;font-weight:700;font-size:1.15rem">🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</summary>
     <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
     <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
     <div id="freeCbtBox" class="cbt-free-box"></div>
+    </details>
   </section>
   <section id="purchaseBox" class="purchase">
     <h2>💳 निवडलेल्या Plan चे Payment</h2>
@@ -239,7 +240,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <div id="policePlanValidity" class="small"></div>
     <div class="paid-hub-grid">
       <button type="button" class="paid-hub-tile" id="paidMockToggle" aria-expanded="false" aria-controls="policePaidTests">📝 Paid Mock Tests <small>टेस्टची यादी उघडा ▾</small></button>
-      <a class="paid-hub-tile" href="#free-tests">🎁 Free Tests <small>10 मोफत टेस्ट →</small></a>
+      <button type="button" class="paid-hub-tile" id="freeMockToggle" aria-expanded="false" aria-controls="policeFreeDetails">🎁 Free Tests <small>10 मोफत टेस्ट →</small></button>
       <a class="paid-hub-tile" href="result.html">🏆 निकाल <small>निकाल पाहा →</small></a>
     </div>
     <div id="policePaidTests" class="plan-grid" hidden></div>
@@ -373,6 +374,16 @@ async function loadPolicePaidTests(){
     const main=panel.parentNode,free=document.getElementById('free-tests');
     if(free&&panel.nextElementSibling!==free)main.insertBefore(panel,free);
     panel.style.display='block';
+    // Hide the plan sales section only for a current approved membership.
+    const plansTop=document.getElementById('policePaidPlansTop');
+    if(plansTop && !new URLSearchParams(location.search).has('pendingPlanId')) plansTop.style.display='none';
+    const freeDetails=document.getElementById('policeFreeDetails');
+    const freeToggle=document.getElementById('freeMockToggle');
+    if(freeDetails && freeToggle){
+      if(!new URLSearchParams(location.search).has('freeTest'))freeDetails.open=false;
+      freeToggle.onclick=()=>{freeDetails.open=!freeDetails.open;if(freeDetails.open)free.scrollIntoView({behavior:'smooth',block:'start'});};
+      freeDetails.ontoggle=()=>freeToggle.setAttribute('aria-expanded',String(freeDetails.open));
+    }
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId)&&'police_'+String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
@@ -478,6 +489,9 @@ async function submitPoliceFreeCBT(autoSubmit){
 }
 
 buildFreeTestCards();
+if(new URLSearchParams(location.search).has('freeTest')){
+  const details=document.getElementById('policeFreeDetails');if(details)details.open=true;
+}
 let policeFreeAutoStartHandled=false;
 function getPendingPoliceFreeTest(){
   const n=Number(new URLSearchParams(window.location.search).get('freeTest'));
