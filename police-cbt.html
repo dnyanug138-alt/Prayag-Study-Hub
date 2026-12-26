@@ -193,7 +193,6 @@ async function initPaidPoliceCBT(user){
    });
    questions.sort((a,b)=>(Number(a.questionNumber)||Number(a.order)||0)-(Number(b.questionNumber)||Number(b.order)||0));
    if(!questions.length)throw new Error('या Paid Test चे प्रश्न उपलब्ध नाहीत. Admin Panel मध्ये Paid प्रश्न योग्य Plan ID आणि Test Number ने Save केले आहेत का ते तपासा.');
-   if(series.questionCount&&questions.length!==Number(series.questionCount))throw new Error('या टेस्टसाठी '+series.questionCount+' प्रश्न अपेक्षित आहेत; सध्या '+questions.length+' प्रश्न उपलब्ध आहेत.');
    msg.hidden=true;document.getElementById('freeCbtBox').hidden=false;
    launchPoliceFreeCBT(Number(series.testNumber),questions,false,{type:'paid',title:series.title||'Paid Test',duration:Number(series.duration)||90,negative:Number(series.negative)||0,seriesId:series.id,planId:series.planId||''});
  }catch(e){msg.hidden=false;msg.textContent='Paid Test सुरू करता आली नाही: '+(e.message||e);}
