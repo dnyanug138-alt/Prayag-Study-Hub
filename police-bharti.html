@@ -110,13 +110,7 @@ body{background:#f3f6fa;color:#172b45;font-family:Arial,"Noto Sans Devanagari",s
     <p>सराव करा, तुमची तयारी तपासा आणि योग्य टेस्ट सिरीज निवडून परीक्षेचा आत्मविश्वास वाढवा. या अभ्यास केंद्रात <strong>फक्त पोलीस भरतीचे प्लॅन्स</strong> दाखवले जातील.</p>
     <div class="intro-points"><span>👮 Police Bharti Special</span><span>📝 CBT Mock Tests</span><span>📊 सविस्तर विश्लेषण</span><span>📚 PDF Notes</span></div>
   </section>
-  <section id="policeSyllabusSection" class="info">
-    <h2>📘 पोलीस भरतीचा संपूर्ण अभ्यासक्रम</h2>
-    <p>महाराष्ट्र पोलीस शिपाई भरतीच्या लेखी परीक्षेसाठी विषयवार अभ्यासाचे मुद्दे येथे पाहा.</p>
-    <div id="policeSyllabusStatus" class="status">अभ्यासक्रम लोड होत आहे...</div>
-    <div id="policeSyllabusStudentList" class="info-grid"></div>
-    <p class="small" style="margin-top:12px">टीप: येथे दाखवलेले उपघटक अभ्यासासाठी मार्गदर्शक स्वरूपात आहेत. अधिकृत जाहिरात / भरती नियमांतील बदल अंतिम मानावेत.</p>
-  </section>
+
 <section id="free-tests" class="free-series-panel">
     <h2>🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</h2>
     <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
@@ -616,7 +610,6 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='';
   // Login / Logout नुसार Paid Notes ची उपलब्धता पुन्हा तपासा.
-  loadPoliceSyllabusForStudents().catch(e=>console.warn('Police syllabus resources refresh:',e));
   if(user){
     // Login नंतर निवडलेली Free Test त्वरित सुरू करा.
     // Plans/Paid Tests चे Firestore requests उशिरा झाले तरी Free Test थांबू नये.
@@ -638,7 +631,6 @@ window.addEventListener('load',()=>{
   }
 });
 loadPolicePlans();
-loadPoliceSyllabusForStudents();
 </script>
 </body>
 </html>
