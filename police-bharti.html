@@ -202,39 +202,11 @@ input,select,textarea,button{max-width:100%;font:inherit}
 #purchaseBox button[onclick="closePolicePayment()"] {background:#e7eef8;color:#23456d;border:1px solid #cbd5e1;}
 @media(max-width:600px){#purchaseBox{padding:15px;}}
 </style>
-<style>
-/* Royal navy and gold: page presentation only */
-body{background:#f4f6fa;color:#172b49}
-header.header{background:radial-gradient(ellipse at 90% 10%,#304b70 0,transparent 45%),linear-gradient(120deg,#0c182e,#182d4c);text-align:left;padding:36px max(18px,calc((100vw - 1050px)/2));border-bottom:4px solid #d6ad59}
-header.header .brandline{font-size:14px;font-weight:800;letter-spacing:1.5px;color:#f1ca79;margin:0 0 12px}
-header.header h1{font-size:clamp(27px,5vw,42px);line-height:1.25;color:white}
-header.header p{color:#d8e2f1}header.header:after{border-color:#d6ad5940;pointer-events:none}
-.wrap .nav a{border-color:#dce2eb;color:#193452}
-#policePaidPlansTop{border-color:#c9a254!important;background:#fff;box-shadow:0 6px 20px #14264010!important}
-.plans-top h2,.intro h2,.free-series-panel h2{color:#172d4b}
-#policePlans .plan{border-color:#d2b36c;background:linear-gradient(150deg,#fff9e9,#fff 55%)}
-#policePlans .plan-label{background:#f6e8c5;color:#76500d}
-#policePlans .price{color:#172d4b}
-#policePlans .plan button,.free-test-card button{background:#192f50;color:white}
-.free-series-panel{border:1px solid #d6dfeb;background:white}
-.free-test-card{background:#f7f9fc;border:1px solid #dce4ef}
-.free-test-card h3{color:#192f50}.free-status{background:#f3f6fb;color:#334b6a;border-color:#dce4ef}
-@media(max-width:560px){header.header{padding:26px 16px}}
-</style>
-<style>
-#policePaidAccessPanel .paid-group{border:1px solid #d4dfed;border-radius:12px;background:#fff;margin:12px 0;overflow:hidden}
-#policePaidAccessPanel .paid-group summary{cursor:pointer;padding:15px;font-weight:700;color:#193452;background:#f0f4fa}
-#policePaidAccessPanel .paid-group ul{padding:0 32px}
-#policePaidAccessPanel .paid-list{padding:0 12px}
-#policePaidAccessPanel .paid-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e2e8f0}
-#policePaidAccessPanel .paid-row small{display:block;color:#52647b;margin-top:4px}
-#policePaidAccessPanel .paid-row button{background:#192f50;color:white;border:0;border-radius:8px;padding:9px;cursor:pointer;white-space:nowrap}
-#policePaidTests{display:block}
-</style></head>
+</head>
 <body>
 <header class="header">
-  <p class="brandline">📚 PRAYAG STUDY HUB</p>
   <h1>👮 पोलीस भरती अभ्यास केंद्र</h1>
+  <p>PRAYAG STUDY HUB</p>
   <p>पोलीस भरतीचे Plans • Mock Test • CBT सराव</p>
 </header>
 <main class="wrap">
@@ -268,8 +240,7 @@ header.header p{color:#d8e2f1}header.header:after{border-color:#d6ad5940;pointer
   <section id="policePaidAccessPanel" class="plans-panel" style="display:none;">
     <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PAID TEST ACCESS</span></div>
     <div id="policeAccessStatus" class="status">Payment Approval तपासत आहोत...</div>
-    <div id="policePlanFeatures"></div>
-    <div id="policePaidTests"></div>
+    <div id="policePaidTests" class="plan-grid"></div>
   </section>
   <section class="info">
     <h2>🎯 या अभ्यास केंद्रात तुम्हाला काय मिळेल?</h2>
@@ -393,36 +364,35 @@ async function loadPolicePaidTests(){
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-    const featureBox=document.getElementById('policePlanFeatures');
-    featureBox.replaceChildren();box.replaceChildren();
-    status.textContent='✓ Paid Plan Active';
-    try {
-      const planSnap=await db.collection('examStudyCenterPlans').where('examKey','==','police').get();
-      if(auth.currentUser?.uid!==user.uid)return;
-      let plan=null;planSnap.forEach(d=>{const v=d.data();if(d.id===String(planId)||String(v.planId)===String(planId))plan=v;});
-      if(plan){const title=document.createElement('h3');title.textContent=plan.name||'माझा प्लॅन';featureBox.append(title);
-        if(Array.isArray(plan.features)&&plan.features.length){const details=document.createElement('details');details.className='paid-group';const summary=document.createElement('summary');summary.textContent='📚 प्लॅनमधील सुविधा';details.append(summary);const ul=document.createElement('ul');plan.features.forEach(f=>{const li=document.createElement('li');li.textContent=String(f);ul.append(li)});details.append(ul);featureBox.append(details);}
-      }
-    }catch(e){console.warn('Plan features:',e);}
-    if(auth.currentUser?.uid!==user.uid)return;
-    if(!tests.length){status.textContent='Plan Active आहे; सध्या प्रकाशित Paid Tests उपलब्ध नाहीत.';return;}
-    function group(label,items){
-      if(!items.length)return;
-      const details=document.createElement('details');details.className='paid-group';
-      const summary=document.createElement('summary');summary.textContent=label+' · '+items.length+' Tests';details.append(summary);
-      const list=document.createElement('div');list.className='paid-list';
-      items.forEach(t=>{const row=document.createElement('div');row.className='paid-row';const info=document.createElement('div');
-        const h=document.createElement('strong');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Police Bharti');
-        const p=document.createElement('small');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';info.append(h,p);
-        const b=document.createElement('button');b.type='button';b.textContent='▶ सुरू करा';b.onclick=()=>window.location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id);row.append(info,b);list.append(row);
-      });details.append(list);box.append(details);
-    }
-    group('📝 Full Mock Tests',tests.filter(t=>(t.testMode||'full_mock')!=='sectional'));
-    const sectional=tests.filter(t=>t.testMode==='sectional');
-    const labels={ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',maths:'अंकगणित',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-    const subjects=[...new Set(sectional.map(t=>t.subject||'other'))];
-    subjects.forEach(subject=>group('📚 '+(labels[subject]||subject),sectional.filter(t=>(t.subject||'other')===subject)));
-
+    if(!tests.length){status.textContent='तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.';box.innerHTML='';return;}
+    status.textContent='🟢 Paid Plan Active';
+    box.innerHTML='';
+    // Group the active plan's series without changing access or payment logic.
+    const groups=new Map();
+    tests.forEach(t=>{
+      const sectional=String(t.testMode||'full_mock').toLowerCase()==='sectional';
+      const label=sectional ? (t.subject||'विषयवार') : 'Full Mock';
+      const key=(sectional?'sectional:':'full:')+label;
+      if(!groups.has(key))groups.set(key,{label,items:[]});
+      groups.get(key).items.push(t);
+    });
+    groups.forEach(({label,items})=>{
+      const details=document.createElement('details');
+      details.style.cssText='grid-column:1/-1;border:1px solid #cbd5e1;border-radius:12px;padding:12px;';
+      const summary=document.createElement('summary');
+      summary.style.cssText='cursor:pointer;font-weight:700;';
+      summary.textContent=label+' • '+items.length+' टेस्ट';
+      details.appendChild(summary);
+      const list=document.createElement('div');list.className='plan-grid';list.style.marginTop='12px';
+      items.forEach(t=>{
+        const card=document.createElement('article');card.className='plan';
+        const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Police Bharti Test');
+        const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+        const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>window.location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id);
+        card.append(h,p,b);list.appendChild(card);
+      });
+      details.appendChild(list);box.appendChild(details);
+    });
   }catch(e){panel.style.display='block';status.textContent='Test Series लोड करता आली नाही: '+(e.message||e);box.innerHTML='';}
 }
 async function sendPolicePaymentRequest(){
