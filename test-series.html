@@ -9,6 +9,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#172554}.wrap{max-width:1000px;margin:auto;padding:18px}.top{background:linear-gradient(135deg,#0b2447,#155b9a);color:#fff;padding:28px 20px;border-radius:18px;margin-bottom:18px}.top h1{margin:0 0 6px}.top p{margin:0;color:#e5efff}.status{background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:15px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}.card{background:#fff;border:1px solid #dbe5f0;border-radius:16px;padding:18px;box-shadow:0 7px 20px #102b500b}.card h3{margin:0 0 8px;color:#123d70}.meta{color:#64748b;font-size:14px;margin:6px 0 15px}.btn{border:0;border-radius:10px;padding:11px 15px;background:#1769aa;color:#fff;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.06)}.empty{background:#fff8e8;border:1px solid #f0d28a;border-radius:14px;padding:18px}.back{display:inline-block;margin-bottom:15px;color:#155b96;text-decoration:none;font-weight:800}
+
+.dashstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.dashstat{background:white;border:1px solid #dbe5f0;border-radius:14px;padding:14px}
+.dashstat strong{display:block;font-size:24px;color:#155b9a}
+.dashtabs{display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px;scrollbar-width:thin}
+.dashtabs button{white-space:nowrap;border:1px solid #cbd5e1;border-radius:24px;background:white;color:#17365d;padding:10px 16px;cursor:pointer}
+.dashtabs button[aria-pressed=true]{background:#155b9a;color:white}
+.dashsection{grid-column:1/-1;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -44,11 +52,54 @@ async function load(){
   const rows=[];snap.forEach(doc=>{const x=doc.data()||{};if(x.active===false)return;const type=String(x.testType||'').toLowerCase();if(accessType==='trial'&&type!=='trial')return;if(accessType==='paid'&&type!=='paid')return;if(accessType==='paid'&&x.planId&&planId&&x.planId!==planId)return;rows.push({id:doc.id,...x});});
   rows.sort((a,b)=>(a.testMode||'full_mock').localeCompare(b.testMode||'full_mock')||String(a.subject||'').localeCompare(String(b.subject||''))||(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
   if(!rows.length){fail('तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.');return;}
+  if(accessType==='paid'){await paidDashboard(rows,d,planId,user);return;}
   document.getElementById('status').textContent=accessType==='trial'?'🟢 ₹1 Try Access Active':'🟢 Premium Plan Active • '+examLabel;
   const grid=document.getElementById('seriesGrid');grid.innerHTML='';
   const groups=[['full_mock','', '📝 Full Mock Tests'],['sectional','ga','📘 सामान्य ज्ञान – Sectional Tests'],['sectional','maths','➗ गणित – Sectional Tests'],['sectional','reasoning','🧠 बुद्धिमत्ता – Sectional Tests']];
   groups.forEach(([mode,subject,label])=>{const subset=rows.filter(t=>(t.testMode||'full_mock')===mode&&(mode!=='sectional'||t.subject===subject));if(!subset.length)return;const heading=document.createElement('h2');heading.style.gridColumn='1/-1';heading.style.margin='12px 0 0';heading.textContent=label;grid.appendChild(heading);subset.forEach(t=>{const c=document.createElement('article');c.className='card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Online Test');const p=document.createElement('p');p.className='meta';p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण • Negative '+(t.negative||0);const b=document.createElement('button');b.className='btn';b.textContent='▶️ Test सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam='+encodeURIComponent(exam);c.append(h,p,b);grid.appendChild(c);});});
  }catch(e){fail('Test Series लोड करता आली नाही: '+(e.message||e));}
+}
+
+async function paidDashboard(rows,student,planId,user){
+ const status=document.getElementById('status'), grid=document.getElementById('seriesGrid');
+ const m=(student.memberships||{})[exam]||{};
+ const expiry=m.expiresAt && (typeof m.expiresAt.toDate==='function'?m.expiresAt.toDate():new Date(m.expiresAt));
+ status.textContent='🟢 Active Plan • '+(m.planName||planId||examLabel)+(expiry&&Number.isFinite(expiry.getTime())?' • वैधता: '+expiry.toLocaleDateString('mr-IN'):'');
+ const stats=document.createElement('div');stats.className='dashstats';
+ const tabs=document.createElement('div');tabs.className='dashtabs';
+ const subjects={ga:'सामान्य ज्ञान',maths:'गणित',reasoning:'बुद्धिमत्ता'};
+ const results=new Map();
+ let resultLoaded=false;
+ const stat=(label,value)=>{const c=document.createElement('div');c.className='dashstat';const n=document.createElement('strong');n.textContent=value;c.append(n,document.createTextNode(label));stats.append(c);};
+ function renderStats(){
+  stats.replaceChildren();stat('एकूण टेस्ट्स',rows.length);
+  stat('पूर्ण केलेल्या',resultLoaded?results.size:'—');
+  const scores=[...results.values()].map(r=>Number(r.score)/Number(r.totalQuestions)*100).filter(Number.isFinite);
+  stat('सरासरी गुण',resultLoaded&&scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—');
+ }
+ const keys=['all','full',...new Set(rows.filter(t=>t.testMode==='sectional').map(t=>t.subject||'other'))];
+ let selected='all';
+ const title=k=>k==='all'?'सर्व':k==='full'?'Full Mock':subjects[k]||k;
+ function render(){
+  grid.replaceChildren();tabs.replaceChildren();
+  keys.forEach(k=>{const b=document.createElement('button');b.textContent=title(k);b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{selected=k;render();};tabs.append(b);});
+  const shown=rows.filter(t=>selected==='all'||(selected==='full'?(t.testMode||'full_mock')==='full_mock':t.testMode==='sectional'&&t.subject===selected));
+  shown.forEach(t=>{
+   const c=document.createElement('article');c.className='card';
+   const h=document.createElement('h3');h.textContent=t.title||('Test #'+(t.testNumber||''));
+   const r=results.get(t.id);
+   const p=document.createElement('p');p.className='meta';p.textContent=(r?'पूर्ण • '+r.score+' गुण':'उपलब्ध')+' • '+(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+   const b=document.createElement('button');b.className='btn';b.textContent=r?'पुन्हा सोडवा':'Test सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam='+encodeURIComponent(exam);
+   c.append(h,p,b);grid.append(c);
+  });
+ }
+ status.after(stats,tabs);renderStats();render();
+ try{
+  const snap=await db.collection('testResults').where('uid','==',user.uid).get();
+  const ids=new Set(rows.map(t=>t.id));
+  snap.forEach(doc=>{const r=doc.data();if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);if(!old||((r.submittedAt&&r.submittedAt.seconds)||0)>((old.submittedAt&&old.submittedAt.seconds)||0))results.set(r.testSeriesId,r);}});
+  resultLoaded=true;renderStats();render();
+ }catch(e){console.warn('Results unavailable:',e);}
 }
 auth.onAuthStateChanged(user=>{if(user)load();else location.replace('index.html#studentAuthPanel');});
 </script>
