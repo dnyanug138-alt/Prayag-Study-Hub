@@ -167,8 +167,8 @@ function renderResults(rows) {
     }
     const actions = document.createElement("div");
     actions.className = "actions";
-    const pdf = safeLink(item.pdfUrl);
-    const official = safeLink(item.officialUrl);
+    const pdf = safeLink(item.pdfUrl || item.pdf);
+    const official = safeLink(item.officialUrl || item.link);
     if (pdf) {
       const a = document.createElement("a");
       a.className = "btn";
