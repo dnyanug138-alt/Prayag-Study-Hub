@@ -361,11 +361,25 @@ async function loadPolicePaidTests(){
     if(policePaidMembershipIsCurrent(membership)){accessType='paid';planId=membership.planId||'';}
     if(!accessType){panel.style.display='none';return;}
     panel.style.display='block';
+    // Show the approved plan's own features, without changing payment or access.
+    status.textContent='🟢 Paid Plan Active'+(membership.planName?' • '+membership.planName:'');
+    if(membership.expiresAt && typeof membership.expiresAt.toDate==='function'){
+      status.textContent+=' • वैधता: '+membership.expiresAt.toDate().toLocaleDateString('mr-IN');
+    }
+    let featureList=document.getElementById('policeApprovedPlanFeatures');
+    if(!featureList){featureList=document.createElement('ul');featureList.id='policeApprovedPlanFeatures';status.after(featureList);}
+    featureList.replaceChildren();
+    try{
+      const planDoc=await db.collection('examStudyCenterPlans').doc(String(planId)).get();
+      const plan=planDoc.exists?planDoc.data():null;
+      if(plan && plan.examKey==='police' && Array.isArray(plan.features)){
+        plan.features.forEach(feature=>{const li=document.createElement('li');li.textContent=String(feature);featureList.appendChild(li);});
+      }
+    }catch(e){console.warn('Approved plan features:',e);}
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-    if(!tests.length){status.textContent='तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.';box.innerHTML='';return;}
-    status.textContent='🟢 Paid Plan Active';
+    if(!tests.length){status.textContent+=' • सध्या या Plan साठी उपलब्ध टेस्ट नाहीत.';box.innerHTML='';return;}
     box.innerHTML='';
     // Group the active plan's series without changing access or payment logic.
     const groups=new Map();
