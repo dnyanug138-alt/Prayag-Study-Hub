@@ -193,6 +193,11 @@ input,select,textarea,button{max-width:100%;font:inherit}
   #policeLogin h2 { font-size: 23px !important; }
 }
 
+</style><style>
+.paid-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0}
+.paid-hub-tile{display:block;text-align:left;padding:18px 14px;border:1px solid #cbd5e1;border-radius:14px;background:#f0f5ff;color:#173765;font-weight:700;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
+.paid-hub-tile small{display:block;font-size:.82rem;font-weight:500;margin-top:6px}
+#policePaidTests[hidden]{display:none!important}
 </style></head>
 <body>
 <header class="header">
@@ -229,9 +234,15 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <button type="button" onclick="closePolicePayment()">Cancel</button><p id="paymentMessage" role="status"></p>
   </section>
   <section id="policePaidAccessPanel" class="plans-panel" style="display:none;">
-    <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PAID TEST ACCESS</span></div>
+    <div class="plans-top"><div><h2>👮 माझे पोलीस भरती अभ्यास केंद्र</h2><p>तुमच्या मंजूर प्लॅनमधील अभ्यास सुविधा</p></div><span class="live-pill">MY PLAN</span></div>
     <div id="policeAccessStatus" class="status">Payment Approval तपासत आहोत...</div>
-    <div id="policePaidTests" class="plan-grid"></div>
+    <div id="policePlanValidity" class="small"></div>
+    <div class="paid-hub-grid">
+      <button type="button" class="paid-hub-tile" id="paidMockToggle" aria-expanded="false" aria-controls="policePaidTests">📝 Paid Mock Tests <small>टेस्टची यादी उघडा ▾</small></button>
+      <a class="paid-hub-tile" href="#free-tests">🎁 Free Tests <small>10 मोफत टेस्ट →</small></a>
+      <a class="paid-hub-tile" href="result.html">🏆 निकाल <small>निकाल पाहा →</small></a>
+    </div>
+    <div id="policePaidTests" class="plan-grid" hidden></div>
   </section>
   <section class="info">
     <h2>🎯 या अभ्यास केंद्रात तुम्हाला काय मिळेल?</h2>
@@ -351,6 +362,16 @@ async function loadPolicePaidTests(){
     let accessType='',planId='';
     if(policePaidMembershipIsCurrent(membership)){accessType='paid';planId=membership.planId||'';}
     if(!accessType){panel.style.display='none';return;}
+    const validity=document.getElementById('policePlanValidity');
+    if(validity){
+      const exp=membership.expiresAt;
+      const date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(exp.seconds?exp.seconds*1000:exp)):null;
+      validity.textContent=(membership.planName||'Police Bharti Paid Plan')+(date&&!isNaN(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
+    }
+    const toggle=document.getElementById('paidMockToggle');
+    if(toggle)toggle.onclick=()=>{box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden));toggle.querySelector('small').textContent=box.hidden?'टेस्टची यादी उघडा ▾':'यादी बंद करा ▴';};
+    const main=panel.parentNode,free=document.getElementById('free-tests');
+    if(free&&panel.nextElementSibling!==free)main.insertBefore(panel,free);
     panel.style.display='block';
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId)&&'police_'+String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
