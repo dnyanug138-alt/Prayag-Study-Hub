@@ -90,9 +90,21 @@ input,select,textarea,button{max-width:100%;font:inherit}
 <main class="wrap">
   <nav class="nav" aria-label="मुख्य नेव्हिगेशन"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="bharti.html">📢 वर्तमान भरती</a><a href="result.html">🏆 निकाल</a></nav>
   <section class="plans-panel" id="policePremiumPlansTop" style="border:2px solid #d6a23a;box-shadow:0 10px 28px #b7791f20">
-    <div class="plans-top"><div><h2>🎯 पोलीस भरती Test Series Plans</h2><p>तुमच्या तयारीला गती द्या — योग्य प्लॅन निवडा आणि सराव सुरू करा.</p></div><span class="live-pill">ACTIVE PLANS</span></div>
+    <div class="plans-top"><div><h2>⭐ पोलीस भरती प्रीमियम प्लॅन</h2><p>तुमच्या तयारीला गती द्या — योग्य प्लॅन निवडा आणि सराव सुरू करा.</p></div><span class="live-pill">PREMIUM PLANS</span></div>
     <div id="planStatus" class="status">पोलीस भरतीचे Plans लोड होत आहेत...</div>
     <div id="policePlans" class="plan-grid"></div>
+  </section>
+  <section class="intro">
+    <h2>📚 महाराष्ट्र पोलीस भरतीची तयारी आता स्मार्ट पद्धतीने!</h2>
+    <p>सराव करा, तुमची तयारी तपासा आणि योग्य टेस्ट सिरीज निवडून परीक्षेचा आत्मविश्वास वाढवा. या अभ्यास केंद्रात <strong>फक्त पोलीस भरतीचे प्लॅन्स</strong> दाखवले जातील.</p>
+    <div class="intro-points"><span>👮 Police Bharti Special</span><span>📝 CBT Mock Tests</span><span>📊 सविस्तर विश्लेषण</span><span>📚 PDF Notes</span></div>
+  </section>
+<section id="free-tests" class="free-series-panel">
+    <h2>🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</h2>
+    <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
+    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
+    <div id="freeTestSeriesGrid" class="free-series-grid"></div>
+    <div id="freeCbtBox" class="cbt-free-box"></div>
   </section>
   <section id="purchaseBox" class="purchase">
     <h2>💳 निवडलेल्या Plan चे Payment</h2>
@@ -103,29 +115,10 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <button id="sendRequest" class="primary" type="button" onclick="sendPolicePaymentRequest()">Payment केले – Request पाठवा</button>
     <p id="paymentMessage" role="status"></p>
   </section>
-<section id="free-tests" class="free-series-panel">
-    <h2>🎁 पोलीस भरती – 10 मोफत टेस्ट सिरीज</h2>
-    <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
-    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
-    <div id="freeTestSeriesGrid" class="free-series-grid"></div>
-    <div id="freeCbtBox" class="cbt-free-box"></div>
-  </section>
   <section id="policePaidAccessPanel" class="plans-panel" style="display:none;">
-    <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PLAN ACCESS</span></div>
+    <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PREMIUM ACCESS</span></div>
     <div id="policeAccessStatus" class="status">Payment Approval तपासत आहोत...</div>
     <div id="policePaidTests" class="plan-grid"></div>
-  </section>
-  <section class="intro">
-    <h2>📚 महाराष्ट्र पोलीस भरतीची तयारी आता स्मार्ट पद्धतीने!</h2>
-    <p>सराव करा, तुमची तयारी तपासा आणि योग्य टेस्ट सिरीज निवडून परीक्षेचा आत्मविश्वास वाढवा. या अभ्यास केंद्रात <strong>फक्त पोलीस भरतीचे प्लॅन्स</strong> दाखवले जातील.</p>
-    <div class="intro-points"><span>👮 Police Bharti Special</span><span>📝 CBT Mock Tests</span><span>📊 सविस्तर विश्लेषण</span><span>📚 PDF Notes</span></div>
-  </section>
-  <section id="policeSyllabusSection" class="info">
-    <h2>📘 पोलीस भरतीचा संपूर्ण अभ्यासक्रम</h2>
-    <p>महाराष्ट्र पोलीस शिपाई भरतीच्या लेखी परीक्षेसाठी विषयवार अभ्यासाचे मुद्दे येथे पाहा.</p>
-    <div id="policeSyllabusStatus" class="status">अभ्यासक्रम लोड होत आहे...</div>
-    <div id="policeSyllabusStudentList" class="info-grid"></div>
-    <p class="small" style="margin-top:12px">टीप: येथे दाखवलेले उपघटक अभ्यासासाठी मार्गदर्शक स्वरूपात आहेत. अधिकृत जाहिरात / भरती नियमांतील बदल अंतिम मानावेत.</p>
   </section>
   <section class="info">
     <h2>🎯 या अभ्यास केंद्रात तुम्हाला काय मिळेल?</h2>
@@ -144,165 +137,6 @@ const db=firebase.firestore();
 const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
   .catch(e=>{console.error('Firebase LOCAL persistence setup failed:',e);throw e;});
 
-async function loadPoliceSyllabusForStudents(){
-  const box=document.getElementById('policeSyllabusStudentList');
-  const status=document.getElementById('policeSyllabusStatus');
-  if(!box||!status)return;
-
-  try{
-    // अभ्यासक्रम हा मुख्य डेटा आहे. तो स्वतंत्रपणे लोड करा.
-    const snap=await db.collection('policeSyllabus').where('examKey','==','police').get();
-    const order=['अंकगणित','सामान्य ज्ञान व चालू घडामोडी','बुद्धिमत्ता चाचणी','मराठी व्याकरण'];
-    const rows=[];
-    snap.forEach(doc=>{
-      const d=doc.data()||{};
-      if(d.active!==false)rows.push({id:doc.id,...d});
-    });
-    rows.sort((a,b)=>{
-      const ai=order.indexOf(a.subject),bi=order.indexOf(b.subject);
-      return (ai<0?999:ai)-(bi<0?999:bi);
-    });
-
-    box.innerHTML='';
-    if(!rows.length){
-      status.textContent='अभ्यासक्रम लवकरच उपलब्ध होईल.';
-      return;
-    }
-    box.classList.add('syllabus-grid');
-
-    // Optional resources / paid access must not block the syllabus itself.
-    let paid=false,planId='';
-    const user=auth.currentUser;
-    if(user){
-      try{
-        const studentSnap=await db.collection('students').doc(user.uid).get();
-        const sd=studentSnap.exists?(studentSnap.data()||{}):{};
-        const membership=sd.memberships&&sd.memberships.police;
-        if(membership&&membership.active===true){
-          paid=true;
-          planId=membership.planId||'';
-        }
-      }catch(e){
-        console.warn('Police membership lookup (optional):',e);
-      }
-    }
-
-    const resourceIds={materials:new Set(),tests:new Set()};
-    rows.forEach(d=>{
-      (Array.isArray(d.topicResources)?d.topicResources:[]).forEach(r=>{
-        (Array.isArray(r.materialIds)?r.materialIds:[]).forEach(id=>resourceIds.materials.add(id));
-        (Array.isArray(r.testIds)?r.testIds:[]).forEach(id=>resourceIds.tests.add(id));
-      });
-    });
-
-    const materials={},tests={};
-    const materialReads=[...resourceIds.materials].map(id=>
-      db.collection('studyMaterials').doc(id).get()
-    );
-    const testReads=[...resourceIds.tests].map(id=>
-      db.collection('testSeries').doc(id).get()
-    );
-    const [materialResults,testResults]=await Promise.all([
-      Promise.allSettled(materialReads),
-      Promise.allSettled(testReads)
-    ]);
-    materialResults.forEach(result=>{
-      if(result.status==='fulfilled'&&result.value.exists){
-        const d=result.value.data()||{};
-        materials[result.value.id]={id:result.value.id,...d};
-      }else if(result.status==='rejected'){
-        console.warn('Police syllabus note lookup (optional):',result.reason);
-      }
-    });
-    testResults.forEach(result=>{
-      if(result.status==='fulfilled'&&result.value.exists){
-        const d=result.value.data()||{};
-        tests[result.value.id]={id:result.value.id,...d};
-      }else if(result.status==='rejected'){
-        console.warn('Police syllabus test lookup (optional):',result.reason);
-      }
-    });
-
-    rows.forEach((d,index)=>{
-      const card=document.createElement('details');
-      card.className='syllabus-subject';
-      if(index===0)card.open=true;
-
-      const title=document.createElement('summary');
-      title.textContent=d.subject||'विषय';
-
-      const body=document.createElement('div');
-      body.className='syllabus-subject-body';
-
-      const desc=document.createElement('p');
-      desc.textContent=d.description||'या विषयातील अभ्यासाचे महत्त्वाचे मुद्दे';
-      body.appendChild(desc);
-
-      const resources=Array.isArray(d.topicResources)?d.topicResources:[];
-      (Array.isArray(d.topics)?d.topics:[]).forEach(topic=>{
-        const section=document.createElement('div');
-        section.style.cssText='padding:9px 0;border-top:1px solid #e2eaf3';
-
-        const topicTitle=document.createElement('b');
-        topicTitle.textContent=topic;
-        section.appendChild(topicTitle);
-
-        const mapped=resources.find(x=>x.topic===topic)||{materialIds:[],testIds:[]};
-        const noteRows=(mapped.materialIds||[])
-          .map(id=>materials[id])
-          .filter(x=>x&&x.exam==='Police Bharti'&&(x.access!=='paid'||paid));
-        const testRows=(mapped.testIds||[])
-          .map(id=>tests[id])
-          .filter(x=>x&&x.active!==false&&
-            (String(x.testType||'free').toLowerCase()!=='paid'||
-             (paid&&(!x.planId||!planId||x.planId===planId))));
-
-        if(noteRows.length){
-          const heading=document.createElement('div');
-          heading.textContent='📄 PDF Notes';
-          heading.style.cssText='font-weight:700;margin-top:6px';
-          section.appendChild(heading);
-          noteRows.forEach(n=>{
-            const link=document.createElement('a');
-            link.href=n.url||'#';
-            link.target='_blank';
-            link.rel='noopener noreferrer';
-            link.textContent='↗ '+(n.title||'PDF Notes');
-            link.style.cssText='display:block;padding:3px 0;color:#1769aa';
-            section.appendChild(link);
-          });
-        }
-        if(testRows.length){
-          const heading=document.createElement('div');
-          heading.textContent='🎯 Test Series';
-          heading.style.cssText='font-weight:700;margin-top:6px';
-          section.appendChild(heading);
-          testRows.forEach(t=>{
-            const link=document.createElement('a');
-            link.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
-            link.textContent='▶ '+(t.title||('Test '+(t.testNumber||'')));
-            link.style.cssText='display:block;padding:3px 0;color:#087d58;font-weight:700';
-            section.appendChild(link);
-          });
-        }
-        if(!noteRows.length&&!testRows.length){
-          const empty=document.createElement('p');
-          empty.textContent='या उपविषयासाठी Notes / Tests लवकरच उपलब्ध होतील.';
-          empty.style.cssText='margin:4px 0;color:#8492a6';
-          section.appendChild(empty);
-        }
-        body.appendChild(section);
-      });
-
-      card.append(title,body);
-      box.appendChild(card);
-    });
-    status.textContent='विषयानुसार अभ्यासक्रम, Notes आणि Test Series उपलब्ध आहेत.';
-  }catch(e){
-    status.textContent='अभ्यासक्रम लोड करता आला नाही. कृपया नंतर पुन्हा प्रयत्न करा.';
-    console.error('Police syllabus load:',e);
-  }
-}
 let selectedPlan=null;
 function makePlanCard(plan){
   const card=document.createElement('article');
@@ -412,21 +246,12 @@ async function loadPolicePaidTests(){
     if(!tests.length){status.textContent='तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.';box.innerHTML='';return;}
     status.textContent='🟢 Premium Plan Active';
     box.innerHTML='';
-    function addCard(t, target){
+    tests.forEach(t=>{
       const card=document.createElement('article');card.className='plan';
       const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Police Bharti Test');
       const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
       const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>window.location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
-      card.append(h,p,b);target.appendChild(card);
-    }
-    const labels={maths:'अंकगणित',reasoning:'बुद्धिमत्ता चाचणी',ga:'सामान्य ज्ञान',marathi:'मराठी व्याकरण'};
-    const groups=new Map();
-    tests.forEach(t=>{const key=t.testMode==='sectional'?'subject:'+String(t.subject||'').toLowerCase():'full';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
-    const keys=['full','subject:maths','subject:reasoning','subject:ga','subject:marathi',...groups.keys()];
-    [...new Set(keys)].forEach(key=>{
-      const items=groups.get(key)||[];const details=document.createElement('details');details.style.cssText='grid-column:1/-1;border:1px solid #cbd5e1;border-radius:12px;padding:12px;';
-      const summary=document.createElement('summary');summary.style.cssText='cursor:pointer;font-weight:700;';const subject=key.slice(8);summary.textContent=(key==='full'?'Full Mock':(labels[subject]||subject||'इतर विषय'))+' • '+items.length+' टेस्ट';details.appendChild(summary);
-      const inner=document.createElement('div');inner.className='plan-grid';inner.style.marginTop='12px';items.forEach(t=>addCard(t,inner));if(!items.length){const p=document.createElement('p');p.textContent='या विषयाच्या टेस्ट अद्याप उपलब्ध नाहीत.';inner.appendChild(p);}details.appendChild(inner);box.appendChild(details);
+      card.append(h,p,b);box.appendChild(card);
     });
   }catch(e){panel.style.display='block';status.textContent='Test Series लोड करता आली नाही: '+(e.message||e);box.innerHTML='';}
 }
@@ -613,8 +438,6 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='';
-  // Login / Logout नुसार Paid Notes ची उपलब्धता पुन्हा तपासा.
-  loadPoliceSyllabusForStudents().catch(e=>console.warn('Police syllabus resources refresh:',e));
   if(user){
     // Login नंतर निवडलेली Free Test त्वरित सुरू करा.
     // Plans/Paid Tests चे Firestore requests उशिरा झाले तरी Free Test थांबू नये.
@@ -636,7 +459,6 @@ window.addEventListener('load',()=>{
   }
 });
 loadPolicePlans();
-loadPoliceSyllabusForStudents();
 </script>
 </body>
 </html>
