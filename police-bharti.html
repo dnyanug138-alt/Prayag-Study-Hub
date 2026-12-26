@@ -369,15 +369,17 @@ async function loadPolicePaidTests(){
     let featureList=document.getElementById('policeApprovedPlanFeatures');
     if(!featureList){featureList=document.createElement('ul');featureList.id='policeApprovedPlanFeatures';status.after(featureList);}
     featureList.replaceChildren();
+    const approvedPlanIds=new Set([String(planId)]);
     try{
       const planDoc=await db.collection('examStudyCenterPlans').doc(String(planId)).get();
       const plan=planDoc.exists?planDoc.data():null;
+      if(plan && plan.examKey==='police' && plan.active!==false && plan.planId) approvedPlanIds.add(String(plan.planId));
       if(plan && plan.examKey==='police' && Array.isArray(plan.features)){
         plan.features.forEach(feature=>{const li=document.createElement('li');li.textContent=String(feature);featureList.appendChild(li);});
       }
     }catch(e){console.warn('Approved plan features:',e);}
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
-    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&String(d.planId)!==String(planId))return;tests.push({id:doc.id,...d});});
+    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&(!d.planId||!approvedPlanIds.has(String(d.planId))))return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
     if(!tests.length){status.textContent+=' • सध्या या Plan साठी उपलब्ध टेस्ट नाहीत.';box.innerHTML='';return;}
     box.innerHTML='';
