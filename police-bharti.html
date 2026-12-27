@@ -358,7 +358,7 @@ async function loadPolicePaidTests(){
           const c=document.createElement('article');c.className='plan';c.style.cssText='flex:0 0 220px;scroll-snap-align:start';
           const title=document.createElement('h3');title.textContent=t.title||('Test '+(t.testNumber||''));
           const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-          const b=document.createElement('button');b.type='button';b.textContent=results.has(t.id)?'पुन्हा सोडवा':'▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
+          const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
           c.append(title,p,b);row.appendChild(c);
         }
         grid.appendChild(row);
