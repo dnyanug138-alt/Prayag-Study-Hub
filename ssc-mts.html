@@ -92,7 +92,7 @@ async function loadPaidTests(){
   status.textContent=tests.length?tests.length+' Published Paid Test उपलब्ध.':'सध्या Published Paid Test उपलब्ध नाही.';
  }catch(e){status.textContent='Paid Tests लोड करता आले नाहीत: '+(e.message||e);}
 }
-async function renderMtsDashboard(user){
+async function renderMtsDashboard(user,studentSnap=null){
  const panel=document.getElementById('mtsPaidPanel'),status=document.getElementById('mtsPaidStatus'),groups=document.getElementById('mtsPaidGroups');
  const plansPanel=document.getElementById('mtsPlansPanel')||document.getElementById('planGrid')?.closest('.panel');
  const paymentBox=document.getElementById('paymentBox');
@@ -100,10 +100,12 @@ async function renderMtsDashboard(user){
  panel.hidden=true;document.getElementById('mtsPaidStats').hidden=true;groups.replaceChildren();
  if(!user)return;
  try{
-  const snap=await db.collection('students').doc(user.uid).get();
+  const snap=studentSnap||await db.collection('students').doc(user.uid).get();
   if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
   const memberships=(snap.data()||{}).memberships||{};
-  const membership=['sscmts','ssc_mts','ssc-mts'].map(k=>memberships[k]).find(x=>x&&x.active===true);
+  const knownKeys=['sscmts','ssc_mts','ssc-mts','ssc_mts_49','ssc'];
+  let membership=knownKeys.map(k=>memberships[k]).find(x=>x&&x.active===true);
+  if(!membership)membership=Object.values(memberships).find(x=>x&&x.active===true&&(/ssc.?mts|mts/i.test(String(x.examKey||''))||/ssc.?mts/i.test(String(x.examName||x.exam||''))));
   if(!membership)return;
   const exp=membership.expiresAt;
   const date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(typeof exp.seconds==='number'?exp.seconds*1000:exp)):null;
@@ -147,7 +149,12 @@ async function renderMtsDashboard(user){
 async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedPlan.examKey||'ssc_mts',examName:'SSC MTS',exam:'SSC MTS',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'SSC MTS',examKey:selectedPlan.examKey||'ssc_mts',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
-auth.onAuthStateChanged(user=>{renderMtsDashboard(user);});
+let mtsStudentUnsubscribe=null;
+auth.onAuthStateChanged(user=>{
+ if(mtsStudentUnsubscribe){mtsStudentUnsubscribe();mtsStudentUnsubscribe=null;}
+ if(!user){renderMtsDashboard(null);return;}
+ mtsStudentUnsubscribe=db.collection('students').doc(user.uid).onSnapshot(snap=>{renderMtsDashboard(user,snap);},error=>{console.warn('MTS membership live update:',error);renderMtsDashboard(user);});
+});
 
 loadPlans();
 loadFreeTests();
