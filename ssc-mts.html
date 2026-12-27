@@ -12,206 +12,145 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#183153;font-family:Arial,sans-serif;line-height:1.65}header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;text-align:center;padding:38px 15px}header h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}main{max-width:1080px;margin:22px auto;padding:0 14px}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.nav a{background:#fff;border:1px solid #d6e3f2;border-radius:10px;padding:9px 12px;text-decoration:none;color:#174f87;font-weight:700}.panel{background:#fff;border:1px solid #dbe5f0;border-radius:17px;padding:20px;margin:15px 0;box-shadow:0 7px 22px #102b500b}.panel h2{margin:0 0 8px;color:#123d70}.status{padding:12px;background:#f3f7fc;border:1px solid #e2eaf3;border-radius:10px;margin-top:12px;color:#42556d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:15px}.plan{background:#fff;border:1px solid #d5e2ef;border-radius:15px;padding:17px;display:flex;flex-direction:column;min-height:225px}.plan h3{margin:7px 0;color:#123d70}.tag{font-size:11px;font-weight:800;color:#205b91;background:#edf5ff;border-radius:20px;padding:4px 9px;align-self:flex-start}.price{font-size:30px;font-weight:900;color:#087d58}.muted{font-size:13px;color:#64748b}.plan ul{padding-left:20px;flex:1}.btn,button{border:0;border-radius:10px;padding:12px 14px;background:#1769aa;color:white;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.plan button{width:100%;margin-top:auto}.test-card{background:#f8fbff;border:1px solid #d5e2ef;border-radius:13px;padding:15px;display:flex;flex-direction:column;gap:8px}.test-card h3{margin:0;color:#123d70}.test-card p{margin:0;color:#64748b;font-size:13px}.test-card button{margin-top:auto}.pay{display:none;border:2px solid #1769aa;background:#f8fbff}.pay label{display:block;font-weight:700;margin:12px 0 5px}.pay input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.info{padding:13px;border:1px solid #e0eaf4;background:#f8fbff;border-radius:12px}.info b{display:block;color:#174f87}footer{text-align:center;color:#64748b;padding:24px}@media(max-width:600px){main{padding:0 10px}.panel{padding:15px}.grid{grid-template-columns:1fr}.nav a{font-size:13px}}
 </style>
 
-<style id="prayag-student-login-theme">
-/* Prayag Study Hub - Modern Blue + subtle glass student login */
-#mtsLogin {
-  box-sizing: border-box !important;
-  width: min(92vw, 410px) !important;
-  max-width: 410px !important;
-  max-height: 90vh !important;
-  margin: auto !important;
-  padding: 28px 25px 22px !important;
-  border: 1px solid rgba(255,255,255,.78) !important;
-  border-radius: 24px !important;
-  color: #172b4d !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(239,246,255,.94)) !important;
-  box-shadow: 0 24px 75px rgba(15, 45, 95, .28), inset 0 1px 0 rgba(255,255,255,.95) !important;
-  backdrop-filter: blur(18px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
-  overflow: auto !important;
-}
-#mtsLogin::backdrop {
-  background: rgba(10, 25, 55, .58);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-#mtsLogin #mtsLoginForm { margin: 0; }
-#mtsLogin h2 {
-  margin: 0 0 7px !important;
-  text-align: center !important;
-  color: #173f7a !important;
-  font-size: 25px !important;
-  line-height: 1.25 !important;
-  font-weight: 800 !important;
-  letter-spacing: -.45px !important;
-}
-#mtsLogin h2::before {
-  content: "📚";
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 12px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #e7f0ff, #d4e5ff);
-  box-shadow: 0 7px 18px rgba(37, 99, 180, .14);
-  font-size: 29px;
-}
-#mtsLogin h2::after {
-  content: "Prayag Study Hub मध्ये लॉगिन करा";
-  display: block;
-  margin-top: 7px;
-  color: #71829d;
-  font-size: 12px;
-  line-height: 1.5;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-#mtsLogin label {
-  display: block !important;
-  margin: 17px 0 0 !important;
-  color: #344b6b !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-}
-#mtsLogin input {
-  box-sizing: border-box !important;
-  width: 100% !important;
-  min-height: 48px !important;
-  margin: 7px 0 0 !important;
-  padding: 12px 14px !important;
-  border: 1px solid #d7e2f1 !important;
-  border-radius: 12px !important;
-  outline: none !important;
-  background: rgba(255,255,255,.9) !important;
-  color: #172b4d !important;
-  font-size: 15px !important;
-  transition: border-color .18s ease, box-shadow .18s ease !important;
-}
-#mtsLogin input:focus {
-  border-color: #3978d5 !important;
-  box-shadow: 0 0 0 4px rgba(57,120,213,.13) !important;
-}
-#mtsLogin #mtsLoginMsg {
-  min-height: 18px;
-  margin: 12px 0 8px !important;
-  color: #b42318;
-  font-size: 12px;
-  line-height: 1.45;
-}
-#mtsLogin #mtsLoginBtn,
-#mtsLogin #mtsCancel {
-  box-sizing: border-box !important;
-  min-height: 46px !important;
-  border-radius: 12px !important;
-  padding: 11px 18px !important;
-  font-size: 14px !important;
-  font-weight: 750 !important;
-  cursor: pointer !important;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease !important;
-}
-#mtsLogin #mtsLoginBtn {
-  width: 100% !important;
-  display: block !important;
-  border: 0 !important;
-  color: #fff !important;
-  background: linear-gradient(110deg, #1d4f9a, #3479d5) !important;
-  box-shadow: 0 8px 18px rgba(35, 91, 166, .25) !important;
-}
-#mtsLogin #mtsLoginBtn:hover {
-  background: linear-gradient(110deg, #194582, #286bc4) !important;
-  box-shadow: 0 10px 22px rgba(35, 91, 166, .3) !important;
-}
-#mtsLogin #mtsLoginBtn:disabled { opacity: .65; cursor: wait !important; }
-#mtsLogin #mtsCancel {
-  width: 100% !important;
-  display: block !important;
-  margin: 9px 0 0 !important;
-  border: 1px solid #d6e1f0 !important;
-  color: #50627e !important;
-  background: rgba(255,255,255,.72) !important;
-}
-#mtsLogin #mtsCancel:hover { background: #edf4ff !important; }
-#mtsLogin button:active { transform: scale(.985); }
-@media (max-width: 420px) {
-  #mtsLogin { padding: 24px 19px 19px !important; border-radius: 21px !important; }
-  #mtsLogin h2 { font-size: 23px !important; }
-}
+<style>
+#mtsPaidPanel{border:1px solid #d4e0ec;border-radius:18px;padding:20px;background:#fff;box-shadow:0 10px 28px #123d7014}
+#mtsPaidPanel .mts-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#mtsPaidPanel .mts-heading h2{margin:0;color:#123d70}
+#mtsPaidPanel .mts-live{background:#e8f8ee;color:#16804a;border-radius:30px;padding:7px 16px;font-weight:900;font-size:13px;white-space:nowrap}
+#mtsPaidPanel .mts-active{margin:14px 0 4px;background:#123d70;color:#fff;border-radius:14px;padding:16px;font-weight:800;line-height:1.65;font-size:clamp(17px,3vw,22px)}
+#mtsPaidStats:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+#mtsPaidStats>div{background:#fff;border:1px solid #d9e6f5;border-radius:12px;text-align:center;padding:10px 4px;font-size:12px;color:#475569}
+#mtsPaidStats strong{display:block;color:#174f87;font-size:22px;line-height:1.3}#mtsPaidStats span{display:block}
+#mtsPaidPanel details{border:1px solid #d5e3f2;border-radius:15px;background:#fff;margin:12px 0;overflow:hidden}
+#mtsPaidPanel summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:800;color:#123d70;list-style:none}
+#mtsPaidPanel summary::-webkit-details-marker{display:none}#mtsPaidPanel summary:after{content:'⌄';font-size:20px}#mtsPaidPanel details[open] summary:after{content:'⌃'}
+#mtsPaidPanel .mts-count{margin-left:auto;background:#eaf2ff;border-radius:20px;padding:3px 9px;font-size:12px;white-space:nowrap}
+#mtsPaidPanel .mts-strip{display:flex;gap:12px;overflow-x:auto;padding:12px;scroll-snap-type:x proximity;border-top:1px solid #e2eaf4;-webkit-overflow-scrolling:touch}
+#mtsPaidPanel .mts-card{flex:0 0 min(240px,85%);min-width:0;scroll-snap-align:start;border:1px solid #d6e3f2;border-radius:14px;background:#f8fbff;padding:14px;display:flex;flex-direction:column;gap:8px}
+#mtsPaidPanel .mts-testno{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
+#mtsPaidPanel .mts-card h3{font-size:16px;line-height:1.4;margin:0;color:#123d70;overflow-wrap:anywhere}
+#mtsPaidPanel .mts-card p{font-size:13px;color:#475569;margin:0;flex:1}
+#mtsPaidPanel .mts-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
+@media(max-width:600px){#mtsPaidPanel{padding:14px}#mtsPaidPanel .mts-heading{align-items:flex-start}#mtsPaidPanel .mts-active{padding:16px}#mtsPaidPanel summary{padding:14px}#mtsPaidPanel .mts-card{flex-basis:min(240px,85%)}}
 </style>
-
 </head>
 <body>
 <header><h1>📝 SSC MTS अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
 <nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="ssc-cgl.html">SSC CGL</a><a href="police-bharti.html">पोलीस भरती</a><a href="railway.html">Railway</a><a href="result.html">निकाल</a></nav>
+<section id="mtsPaidPanel" class="panel" hidden><div class="mts-heading"><h2>🎯 तुमच्या Plan मधील Test Series</h2><span class="mts-live">PLAN ACTIVE</span></div><p id="mtsPaidStatus" class="mts-active"></p><div id="mtsPaidStats" hidden></div><div id="mtsPaidGroups"></div></section>
 <section class="panel"><h2>🎯 SSC MTS Test Series Plans</h2><p>Admin Panel मधील SSC MTS Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
 <section class="panel"><h2>📚 SSC MTS तयारी</h2><div class="info-grid"><div class="info"><b>गणित</b><span>अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>English</b><span>Grammar, Vocabulary व Comprehension</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div></div></section>
 <section class="panel"><h2>🆓 SSC MTS मोफत टेस्ट</h2><p>Admin Panel मधील Published Free Tests येथे दिसतील.</p><div id="freeTestStatus" class="status">Free Tests लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
-<section class="panel"><h2>📄 SSC MTS • Previous Year Question Papers</h2><p>मागील वर्षांच्या प्रश्नपत्रिका PDF स्वरूपात पाहा.</p><div class="grid"><div class="test-card"><h3>SSC MTS Previous Year Question Paper – 2025</h3><p>मोफत प्रश्नपत्रिका · PDF</p><a class="btn" href="https://drive.google.com/file/d/1YhvNtz3op2xqzf0FkWJExIvZzT0gO5nF/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">📄 प्रश्नपत्रिका उघडा</a></div></div></section>
+<section class="panel"><h2>💳 SSC MTS Paid Test Series</h2><p>Active Paid Test Series येथे दिसतील. टेस्ट सुरू करताना विद्यमान Student Login आणि Plan तपासणी लागू राहील.</p><div id="paidTestStatus" class="status">Paid Tests लोड होत आहेत...</div><div id="paidTestGrid" class="grid"></div></section>
 </main><footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
 <script>
-const cfg={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+const cfg={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length)firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore();
 let selectedPlan=null;
 function showPayment(plan){selectedPlan=plan;document.getElementById('chosenPlan').textContent=(plan.name||'SSC MTS Plan')+' • ₹'+plan.price+' • '+plan.days+' दिवस';const box=document.getElementById('paymentBox');box.style.display='block';document.getElementById('paymentMessage').textContent=auth.currentUser?'':'UTR Request पाठवण्यासाठी Student Login आवश्यक आहे.';setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),100)}
 function planCard(p){const el=document.createElement('article');el.className='plan';const tag=document.createElement('span');tag.className='tag';tag.textContent='ACTIVE PLAN';const h=document.createElement('h3');h.textContent=p.name||p.planId||'SSC MTS Plan';const price=document.createElement('div');price.className='price';price.textContent='₹'+p.price;const days=document.createElement('div');days.className='muted';days.textContent=p.days+' दिवस वैधता';const ul=document.createElement('ul');(p.features.length?p.features:['SSC MTS ऑनलाइन टेस्ट सिरीज','Admin मंजुरीनंतर प्रवेश सुरू होईल']).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);ul.appendChild(li)});const b=document.createElement('button');b.textContent='हा Plan निवडा';b.onclick=()=>choosePlan(p);el.append(tag,h,price,days,ul,b);return el}
-async function loadPlans(){
- const status=document.getElementById('planStatus'),grid=document.getElementById('planGrid');
- grid.innerHTML='';
- try{
-  // Admin Study Center saves SSC MTS plans with examKey='ssc_mts'. Keep the older key as a compatibility fallback.
-  const snaps=await Promise.all(['ssc_mts','sscmts'].map(key=>db.collection('examStudyCenterPlans').where('examKey','==',key).get()));
-  const plansById=new Map();
-  snaps.forEach((snap,index)=>snap.forEach(doc=>{
-   const d=doc.data()||{};if(d.active===false)return;
-   plansById.set(doc.id,{docId:doc.id,examKey:d.examKey||(['ssc_mts','sscmts'][index]),planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'});
-  }));
-  const plans=Array.from(plansById.values()).sort((a,b)=>a.price-b.price);
-  plans.forEach(p=>grid.appendChild(planCard(p)));
-  status.textContent=plans.length?plans.length+' Active SSC MTS Plan उपलब्ध.':'SSC MTS साठी Active Plan उपलब्ध नाही. Admin Panel → Plans → SSC Study Center मध्ये SSC MTS Plan Active करा.';
- }catch(e){status.textContent='Plans लोड करता आले नाहीत: '+(e.message||e)}
-}
-async function choosePlan(p){if(!auth.currentUser){if(!await mtsLoginPopup())return;}showPayment(p)}
-async function restorePlan(user){const params=new URLSearchParams(location.search);let id=params.get('pendingPlanId');if(!id){try{const x=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(x&&x.url){const u=new URL(x.url,location.href);if(u.pathname.endsWith('/ssc-mts.html'))id=u.searchParams.get('pendingPlanId')}}catch(e){}}if(!id)return;let p=null;try{const saved=JSON.parse(localStorage.getItem('prayagPendingSSCMTSPlan')||'null');if(saved&&String(saved.docId)===String(id))p=saved}catch(e){}if(!p){const doc=await db.collection('examStudyCenterPlans').doc(id).get();if(!doc.exists){document.getElementById('paymentMessage').textContent='निवडलेला Plan सापडला नाही. पुन्हा Plan निवडा.';return}const d=doc.data()||{};p={docId:doc.id,examKey:d.examKey||'ssc_mts',planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'}}showPayment(p);if(user){try{localStorage.removeItem('prayagPendingSSCMTSPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}history.replaceState({},document.title,'ssc-mts.html#paymentBox')}}
+async function loadPlans(){const status=document.getElementById('planStatus'),grid=document.getElementById('planGrid');try{const snap=await db.collection('examStudyCenterPlans').where('examKey','==','sscmts').get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:'sscmts',planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'})});plans.sort((a,b)=>a.price-b.price);plans.forEach(p=>grid.appendChild(planCard(p)));status.textContent=plans.length?plans.length+' Active SSC MTS Plan उपलब्ध.':'SSC MTS साठी Active Plan उपलब्ध नाही. Admin Panel → Plans → SSC Study Center मध्ये SSC MTS Plan Active करा.'}catch(e){status.textContent='Plans लोड करता आले नाहीत: '+(e.message||e)}}
+function choosePlan(p){if(!auth.currentUser){const target=new URL('ssc-mts.html',location.href);target.searchParams.set('pendingPlanId',p.docId);target.hash='paymentBox';try{localStorage.setItem('prayagPendingSSCMTSPlan',JSON.stringify(p));localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:target.href}))}catch(e){}const login=new URL('index.html',location.href);login.searchParams.set('returnTo',target.href);login.hash='studentAuthPanel';location.assign(login.href);return}showPayment(p)}
+async function restorePlan(user){const params=new URLSearchParams(location.search);let id=params.get('pendingPlanId');if(!id){try{const x=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(x&&x.url){const u=new URL(x.url,location.href);if(u.pathname.endsWith('/ssc-mts.html'))id=u.searchParams.get('pendingPlanId')}}catch(e){}}if(!id)return;let p=null;try{const saved=JSON.parse(localStorage.getItem('prayagPendingSSCMTSPlan')||'null');if(saved&&String(saved.docId)===String(id))p=saved}catch(e){}if(!p){const doc=await db.collection('examStudyCenterPlans').doc(id).get();if(!doc.exists){document.getElementById('paymentMessage').textContent='निवडलेला Plan सापडला नाही. पुन्हा Plan निवडा.';return}const d=doc.data()||{};p={docId:doc.id,examKey:'sscmts',planId:d.planId||doc.id,name:d.name||d.planId||'SSC MTS Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC MTS',exam:'SSC MTS'}}showPayment(p);if(user){try{localStorage.removeItem('prayagPendingSSCMTSPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}history.replaceState({},document.title,'ssc-mts.html#paymentBox')}}
 async function loadFreeTests(){
  const status=document.getElementById('freeTestStatus'),grid=document.getElementById('freeTestGrid');
  try{
   // Admin Panel Test Series Management saves the test metadata in testSeries.
-  // Read the canonical Admin exam label and the older SSC MTS label for compatibility.
-  const snaps=await Promise.all(['SSC - MTS','SSC MTS'].map(exam=>db.collection('testSeries').where('exam','==',exam).get()));
-  const testsById=new Map();
-  snaps.forEach(snap=>snap.forEach(doc=>{
+  // SSC MTS is stored with the exact exam value 'SSC - MTS'.
+  const snap=await db.collection('testSeries').where('exam','==','SSC - MTS').get();
+  const tests=[];
+  snap.forEach(doc=>{
    const d=doc.data()||{};
    const type=String(d.testType||d.category||'').trim().toLowerCase();
    const no=Number(d.testNumber||0);
    if(type==='free' && no>=1 && no<=5 && Number.isInteger(no) && d.active!==false){
-    testsById.set(doc.id,{id:doc.id,testNumber:no,title:d.title||('SSC MTS Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0});
+    tests.push({id:doc.id,testNumber:no,title:d.title||('SSC MTS Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0});
    }
-  }));
-  const tests=Array.from(testsById.values());
+  });
   tests.sort((a,b)=>a.testNumber-b.testNumber);
   grid.innerHTML='';
   tests.forEach(t=>{
    const card=document.createElement('article');card.className='test-card';
    const h=document.createElement('h3');h.textContent=t.title;
    const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-   const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=async()=>{b.disabled=true;try{const user=await new Promise((resolve,reject)=>{const off=auth.onAuthStateChanged(u=>{off();resolve(u)},reject)});if(!user&&!await mtsLoginPopup())return;location.href='ssc-mts-cbt.html?test='+t.testNumber;}finally{b.disabled=false}};
+   const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?test='+t.testNumber;
    card.append(h,p,b);grid.appendChild(card);
   });
   status.textContent=tests.length?'एकूण '+tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.';
  }catch(e){status.textContent='Free Tests लोड करता आले नाहीत: '+(e.message||e);}
 }
-async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedPlan.examKey||'ssc_mts',examName:'SSC MTS',exam:'SSC MTS',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'ssc_mts',examKey:selectedPlan.examKey||'ssc_mts',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
+async function loadPaidTests(){
+ const status=document.getElementById('paidTestStatus'),grid=document.getElementById('paidTestGrid');
+ try{
+  const snap=await db.collection('testSeries').where('exam','==','SSC MTS').get();const tests=[];
+  snap.forEach(doc=>{const d=doc.data()||{};const type=String(d.testType||d.category||'').trim().toLowerCase();if(d.active===false||type!=='paid')return;tests.push({id:doc.id,...d});});
+  tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));grid.innerHTML='';
+  tests.forEach(t=>{const card=document.createElement('article');card.className='test-card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'SSC MTS Paid Test');const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ Paid Test सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?seriesId='+encodeURIComponent(t.id);card.append(h,p,b);grid.appendChild(card);});
+  status.textContent=tests.length?tests.length+' Published Paid Test उपलब्ध.':'सध्या Published Paid Test उपलब्ध नाही.';
+ }catch(e){status.textContent='Paid Tests लोड करता आले नाहीत: '+(e.message||e);}
+}
+async function renderMtsDashboard(user){
+ const panel=document.getElementById('mtsPaidPanel'),status=document.getElementById('mtsPaidStatus'),groups=document.getElementById('mtsPaidGroups');
+ const plansPanel=document.getElementById('mtsPlansPanel')||document.getElementById('planGrid')?.closest('.panel');
+ const paymentBox=document.getElementById('paymentBox');
+ const paidPanel=document.getElementById('paidTestGrid')?.closest('.panel');
+ panel.hidden=true;document.getElementById('mtsPaidStats').hidden=true;groups.replaceChildren();
+ if(!user)return;
+ try{
+  const snap=await db.collection('students').doc(user.uid).get();
+  if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
+  const memberships=(snap.data()||{}).memberships||{};
+  const membership=['sscmts','ssc_mts','ssc-mts'].map(k=>memberships[k]).find(x=>x&&x.active===true);
+  if(!membership)return;
+  const exp=membership.expiresAt;
+  const date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(typeof exp.seconds==='number'?exp.seconds*1000:exp)):null;
+  if(date&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now())return;
+  panel.hidden=false;
+  if(plansPanel)plansPanel.style.display='none';
+  if(paymentBox)paymentBox.style.display='none';
+  if(paidPanel)paidPanel.style.display='none';
+  if(plansPanel&&panel.parentNode!==plansPanel.parentNode)plansPanel.parentNode.insertBefore(panel,plansPanel);
+  status.textContent='🟢 Plan Active • '+(membership.planName||'SSC MTS')+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
+  const series=await db.collection('testSeries').where('exam','==','SSC MTS').get();
+  const tests=[];
+  series.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||d.category||'').trim().toLowerCase()!=='paid')return;if(d.planId&&membership.planId&&d.planId!==membership.planId)return;tests.push({...d,id:doc.id});});
+  tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  const results=new Map();
+  try{const rs=await db.collection('testResults').where('uid','==',user.uid).get();const ids=new Set(tests.map(t=>t.id));rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);const stamp=x=>(x&&x.submittedAt&&x.submittedAt.seconds)||0;if(!old||stamp(r)>stamp(old))results.set(r.testSeriesId,r);}});}catch(e){console.warn('MTS test results:',e);}
+  const stats=document.getElementById('mtsPaidStats');stats.replaceChildren();
+  for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[results.size,'पूर्ण टेस्ट'],[Math.max(0,tests.length-results.size),'बाकी टेस्ट']]){const tile=document.createElement('div'),value=document.createElement('strong'),caption=document.createElement('span');value.textContent=n;caption.textContent=label;tile.append(value,caption);stats.append(tile);}
+  stats.hidden=false;
+  if(!tests.length){groups.textContent='तुमचा Plan Active आहे, पण सध्या Published Paid Test Series उपलब्ध नाही.';return;}
+  const fullItems=[],subjectGroups=new Map();
+  for(const t of tests){
+   const mode=String(t.testMode||t.test_mode||t.mode||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+   const sectional=mode==='sectional'||mode.includes('section')||mode.includes('subject');
+   if(!sectional){fullItems.push(t);continue;}
+   const subject=String(t.subject||t.section||t.topic||'विषयनिहाय सराव').trim();
+   if(!subjectGroups.has(subject))subjectGroups.set(subject,[]);subjectGroups.get(subject).push(t);
+  }
+  const ordered=[];if(fullItems.length)ordered.push({title:'📝 Full Mock Tests',items:fullItems,isFull:true});
+  for(const [subject,items] of subjectGroups)ordered.push({title:subject,items,isFull:false});
+  for(const group of ordered){
+   const details=document.createElement('details');details.className='mts-paid-group';details.open=group.isFull;
+   const summary=document.createElement('summary'),label=document.createElement('span'),count=document.createElement('span');label.textContent=group.title;count.className='mts-count';count.textContent=group.items.length+' टेस्ट';summary.replaceChildren(label,count);details.append(summary);
+   const strip=document.createElement('div');strip.className='mts-strip';
+   group.items.forEach((t,index)=>{const card=document.createElement('article');card.className='mts-card';const no=document.createElement('div');no.className='mts-testno';no.textContent='TEST '+String(t.testNumber||index+1).padStart(2,'0')+(results.has(t.id)?' · पूर्ण':'');const heading=document.createElement('h3');heading.textContent=t.title||('SSC MTS '+(group.isFull?'Paid Mock Test ':'Sectional Test ')+(t.testNumber||index+1));const info=document.createElement('p');info.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const button=document.createElement('button');button.type='button';button.textContent='▶️ टेस्ट सुरू करा';button.onclick=()=>{location.href='ssc-mts-cbt.html?seriesId='+encodeURIComponent(t.id);};card.append(no,heading,info,button);strip.append(card);});
+   details.append(strip);groups.append(details);
+  }
+  if(!ordered.length)groups.textContent='तुमचा Plan Active आहे, पण Full Mock किंवा Sectional प्रकारातील Published Paid Test उपलब्ध नाही.';
+ }catch(e){panel.hidden=false;status.textContent='Dashboard लोड करता आला नाही: '+(e.message||e);}
+}
+async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'sscmts',examName:'SSC MTS',exam:'SSC MTS',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'sscmts',examKey:'sscmts',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
+auth.onAuthStateChanged(user=>{renderMtsDashboard(user);});
+
 loadPlans();
 loadFreeTests();
-</script>
-<dialog id="mtsLogin" style="border:1px solid #aaa;border-radius:16px;padding:24px;width:min(90vw,380px);color:#172033;background:white"><form id="mtsLoginForm"><h2>Student Login</h2><label>Email<input id="mtsEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:10px;margin:8px 0"></label><label>Password<input id="mtsPass" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:10px;margin:8px 0"></label><p id="mtsLoginMsg" role="status"></p><button type="submit" id="mtsLoginBtn">Login करा</button> <button type="button" id="mtsCancel">Cancel</button></form></dialog>
-<script>
-function mtsLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('mtsLogin'),f=document.getElementById('mtsLoginForm'),m=document.getElementById('mtsLoginMsg'),b=document.getElementById('mtsLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('mtsCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('mtsEmail').value.trim(),password=document.getElementById('mtsPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close()}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('SSC MTS login failed:',err)}finally{b.disabled=false}};d.showModal()})}
+loadPaidTests();
 </script>
 </body></html>
