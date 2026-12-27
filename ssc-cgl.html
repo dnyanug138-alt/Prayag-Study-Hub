@@ -16,6 +16,10 @@
 <header><h1>📝 SSC CGL अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
 <nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="result.html">निकाल</a></nav>
+<style>
+#cglPaidPanel .cgl-strip{display:flex;gap:12px;overflow-x:auto;padding:10px 2px;scroll-snap-type:x proximity}#cglPaidPanel .cgl-card{flex:0 0 245px;border:1px solid #c8d9ed;border-radius:14px;padding:15px;background:#f5f9ff;scroll-snap-align:start}#cglPaidPanel details{border:1px solid #c8d9ed;border-radius:12px;margin:12px 0;padding:12px}#cglPaidPanel summary{cursor:pointer;font-weight:700}#cglPaidPanel .cgl-card a{display:inline-block;background:#1769aa;color:white;padding:8px 14px;border-radius:8px;text-decoration:none}#cglPaidPanel .cgl-active{background:#e4f6e9;color:#176338;padding:10px;border-radius:10px}
+</style>
+<section id="cglPaidPanel" class="panel" hidden><h2>🎯 तुमच्या Plan मधील Test Series</h2><p id="cglPaidStatus" class="cgl-active"></p><div id="cglPaidGroups"></div></section>
 <section id="free-tests" class="panel"><h2>📝 SSC CGL • मोफत CBT टेस्ट</h2><p>SSC CGL साठी मोफत सराव टेस्ट. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div class="grid"><article class="plan"><span class="tag">FREE TEST</span><h3>SSC CGL Free Test 1</h3><p class="muted">60 मिनिटे • 200 गुण</p><a class="btn" href="ssc-cgl-cbt.html?test=1">Test सुरू करा →</a></article></div></section>
 <section class="panel"><h2>🎯 SSC CGL Test Series Plans</h2><p>Admin Panel मधील SSC CGL Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><p id="paymentCountdown" role="timer" style="font-weight:700;color:#174f87"></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><button id="cancelPayment" type="button" style="background:#64748b;margin:8px">Cancel</button><p id="paymentMessage" role="status"></p></section>
@@ -39,6 +43,30 @@ async function restorePlan(user){const params=new URLSearchParams(location.searc
 async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'ssccgl',examName:'SSC CGL',exam:'SSC CGL',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'ssccgl',examKey:'ssccgl',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
+
+// CGL paid dashboard: display only; existing CBT handles test entry.
+async function renderCglDashboard(user){
+ const panel=document.getElementById('cglPaidPanel'),status=document.getElementById('cglPaidStatus'),groups=document.getElementById('cglPaidGroups');
+ panel.hidden=true;groups.replaceChildren();if(!user)return;
+ try{
+  const snap=await db.collection('students').doc(user.uid).get();
+  const ms=(snap.data()||{}).memberships||{};
+  const m=['ssccgl','ssc_cgl','ssc-cgl'].map(k=>ms[k]).find(x=>x&&x.active===true);
+  if(!m)return;
+  let exp=m.expiresAt, date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(exp.seconds?exp.seconds*1000:exp)):null;
+  if(date&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now())return;
+  panel.hidden=false;status.textContent='🟢 Plan Active'+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'')+' • टेस्ट लोड होत आहेत…';
+  const series=await db.collection('testSeries').where('exam','==','SSC CGL').get();
+  const tests=[];series.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId&&m.planId&&d.planId!==m.planId)return;tests.push({...d,id:doc.id});});
+  tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  status.textContent='🟢 Plan Active'+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'')+' • उपलब्ध टेस्ट: '+tests.length;
+  if(!tests.length){groups.textContent='या प्लॅनसाठी सध्या Published Paid Tests उपलब्ध नाहीत.';return;}
+  const map=new Map();for(const t of tests){const mode=String(t.testMode||'full_mock').toLowerCase();const key=mode==='full_mock'?'📝 Full Mock Tests':'📚 Sectional • '+(t.subject||t.section||t.topic||mode);if(!map.has(key))map.set(key,[]);map.get(key).push(t);}
+  for(const [name,items] of map){const d=document.createElement('details');d.open=name.includes('Full Mock');const summary=document.createElement('summary');summary.textContent=name+' • '+items.length+' टेस्ट';d.append(summary);const strip=document.createElement('div');strip.className='cgl-strip';for(const t of items){const c=document.createElement('article');c.className='cgl-card';const h=document.createElement('h3');h.textContent=t.title||('SSC CGL Test '+(t.testNumber||''));const p=document.createElement('p');p.textContent=(t.questionCount||'—')+' प्रश्न • '+(t.duration||'—')+' मिनिटे • '+(t.marks||'—')+' गुण';const a=document.createElement('a');a.textContent='▶️ टेस्ट सुरू करा';a.href='ssc-cgl-cbt.html?seriesId='+encodeURIComponent(t.id);c.append(h,p,a);strip.append(c);}d.append(strip);groups.append(d);}
+ }catch(e){panel.hidden=false;status.textContent='Dashboard लोड करता आला नाही: '+(e.message||e);}
+}
+auth.onAuthStateChanged(user=>{renderCglDashboard(user);});
+
 loadPlans();
 </script>
 </body></html>
