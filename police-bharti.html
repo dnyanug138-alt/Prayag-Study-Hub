@@ -376,11 +376,12 @@ async function loadPolicePaidTests(){
     function render(){
       grid.replaceChildren();
       const groups=new Map();
-      tests.forEach(t=>{const key=t.testMode==='sectional'?(t.subject||'other'):'full';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
+      const topicLabels={history:'इतिहास',geography:'भूगोल',polity:'राज्यशास्त्र',static_gk:'Static GK',current_affairs:'चालू घडामोडी'};
+      tests.forEach(t=>{let key=t.testMode==='sectional'?(t.subject||'other'):'full';if(['gk','ga'].includes(key)){key=t.gkMode==='topic'?'topic:'+String(t.subtopic||'other'):t.gkMode==='mixed'?'mixed':key;}if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
       const labels={full:'📝 Full Mock Tests',maths:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
       for(const [key,items] of groups){
         const group=document.createElement('details');group.className='paid-group';group.open=key==='full';
-        const head=document.createElement('summary');head.append(document.createTextNode(labels[key]||key));
+        const head=document.createElement('summary');head.append(document.createTextNode(key==='mixed'?'🔀 Mixed GK Tests':key.startsWith('topic:')?'📚 Topic-wise GK • '+(topicLabels[key.slice(6)]||key.slice(6)):labels[key]||key));
         const count=document.createElement('span');count.className='paid-count';count.textContent=items.length+' टेस्ट';head.appendChild(count);group.appendChild(head);
         const row=document.createElement('div');row.className='paid-row';
         for(const t of items){
