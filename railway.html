@@ -485,7 +485,7 @@ async function renderRailDashboard(user,student){
     snap.forEach(doc=>{
       const d=doc.data()||{};
       if(d.active===false||String(d.testType||d.category||'').toLowerCase()!=='paid')return;
-      if(!/^Railway($|\\s*-)/i.test(String(d.exam||'')))return;
+      if(!/^Railway($|\s*-)/i.test(String(d.exam||'').trim()))return;
       if(!d.planId||!approved.some(p=>String(d.planId)===p.planId||String(d.planId)===p.original))return;
       tests.push({id:doc.id,...d});
     });
