@@ -108,19 +108,30 @@ async function renderCglDashboard(user){
   if(scores.length){const avg=document.createElement('p');avg.style.cssText='grid-column:1/-1;text-align:right;margin:0 2px;color:#64748b;font-size:13px';avg.textContent='सरासरी गुण: '+Math.round(scores.reduce((x,y)=>x+y,0)/scores.length)+'%';stats.append(avg);}
   stats.hidden=false;
   if(!tests.length){groups.textContent='तुमचा Plan Active आहे, पण सध्या Published Paid Test Series उपलब्ध नाही.';return;}
-  const map=new Map();
-  const subjectLabels={maths:'अंकगणित',quant:'अंकगणित',quantitative:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',general_awareness:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',english:'इंग्रजी',marathi:'मराठी'};
+  // Keep Full Mock and subject-wise Sectional Tests in separate groups,
+  // following the Police Bharti dashboard grouping pattern.
+  const fullItems=[];
+  const subjectGroups=new Map();
+  const subjectLabels={
+   maths:'अंकगणित',math:'अंकगणित',quant:'अंकगणित',quantitative:'अंकगणित',quantitative_aptitude:'अंकगणित',
+   ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',general_awareness:'सामान्य ज्ञान',general_knowledge:'सामान्य ज्ञान',
+   reasoning:'बुद्धिमत्ता',general_intelligence:'बुद्धिमत्ता',english:'इंग्रजी',marathi:'मराठी'
+  };
   for(const t of tests){
-   const mode=String(t.testMode||'full_mock').toLowerCase().replace(/[\\s-]+/g,'_');
-   const isSectional=mode==='sectional'||mode.includes('section');
+   const mode=String(t.testMode||t.test_mode||t.mode||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+   const isSectional=mode==='sectional'||mode.includes('section')||mode.includes('subject');
+   if(!isSectional){fullItems.push(t);continue;}
    const raw=String(t.subject||t.section||t.topic||'विषयनिहाय सराव').trim();
-   const subject=subjectLabels[raw.toLowerCase()]||raw;
-   const key=isSectional?'section:'+subject:'full';
-   if(!map.has(key))map.set(key,[]);map.get(key).push(t);
+   const normalized=raw.toLowerCase().replace(/[\s-]+/g,'_');
+   const subject=subjectLabels[normalized]||raw;
+   if(!subjectGroups.has(subject))subjectGroups.set(subject,[]);
+   subjectGroups.get(subject).push(t);
   }
-  for(const [key,items] of map){
-   const isFull=key==='full';
-   const title=isFull?'📝 Full Mock Tests':key.slice(8);
+  const orderedGroups=[];
+  if(fullItems.length)orderedGroups.push({title:'📝 Full Mock Tests',items:fullItems,isFull:true});
+  for(const [subject,items] of subjectGroups)orderedGroups.push({title:subject,items,isFull:false});
+  for(const groupData of orderedGroups){
+   const {title,items,isFull}=groupData;
    const details=document.createElement('details');details.className='cgl-paid-group';details.open=isFull;
    const summary=document.createElement('summary');
    const label=document.createElement('span');label.textContent=title;
@@ -138,6 +149,7 @@ async function renderCglDashboard(user){
    });
    details.append(strip);groups.append(details);
   }
+  if(!orderedGroups.length){groups.textContent='तुमचा Plan Active आहे, पण Full Mock किंवा Sectional प्रकारातील Published Paid Test उपलब्ध नाही.';return;}
  }catch(e){panel.hidden=false;status.textContent='Dashboard लोड करता आला नाही: '+(e.message||e);}
 }auth.onAuthStateChanged(user=>{renderCglDashboard(user);});
 
