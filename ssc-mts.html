@@ -109,7 +109,7 @@ async function renderMtsDashboard(user){
   const date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(typeof exp.seconds==='number'?exp.seconds*1000:exp)):null;
   if(date&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now())return;
   panel.hidden=false;
-  if(plansPanel)plansPanel.style.display='none';
+  // Keep the existing plan cards visible; the active dashboard is an additional section.
   if(paymentBox)paymentBox.style.display='none';
   if(paidPanel)paidPanel.style.display='none';
   if(plansPanel&&panel.parentNode!==plansPanel.parentNode)plansPanel.parentNode.insertBefore(panel,plansPanel);
