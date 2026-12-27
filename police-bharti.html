@@ -324,8 +324,21 @@ async function loadPolicePaidTests(){
     }
     box.replaceChildren();
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
+    // Older approvals may store the plan document ID rather than its planId.
+    // Resolve only the approved plan; never grant access to other plans.
+    let approvedPlanId=String(m.planId||'');
+    if(approvedPlanId && !approvedPlanId.includes('/')){
+      try{
+        const planDoc=await db.collection('examStudyCenterPlans').doc(approvedPlanId).get();
+        if(planDoc.exists){
+          const planData=planDoc.data()||{};
+          if(planData.examKey==='police' && planData.planId) approvedPlanId=String(planData.planId);
+        }
+      }catch(e){console.warn('Police plan lookup:',e);}
+    }
+    if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
     const tests=[];
-    seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId&&m.planId&&d.planId!==m.planId)return;tests.push({id:doc.id,...d});});
+    seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(!approvedPlanId||!d.planId||String(d.planId)!==approvedPlanId)return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
     const stats=document.createElement('p');stats.className='status';stats.textContent='📊 उपलब्ध टेस्ट: '+tests.length+' • पूर्ण: — • सरासरी: —';box.appendChild(stats);
     const grid=document.createElement('div');grid.style.gridColumn='1 / -1';box.appendChild(grid);
