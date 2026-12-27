@@ -437,6 +437,23 @@ async function chooseExamPlan(plan){
   const planDocId=String(plan.docId||plan.planId||'').trim();
   if(!planDocId){alert('या Plan ची नोंद ओळखता आली नाही. कृपया Admin Panel मधील Plan तपासा.');return;}
   if(!examAuth.currentUser && !await railLoginPopup())return;
+  const user=examAuth.currentUser;
+  if(user){
+    try{
+      const doc=await examDb.collection('students').doc(user.uid).get();
+      const m=doc.exists?(doc.data().memberships||{})[plan.examKey]:null;
+      if(railwayMembershipIsCurrent(m)){
+        const memberId=String(m.planId||'');
+        if(memberId && (memberId===String(plan.planId)||memberId===String(plan.docId))){
+          railDashboardChoice=plan.examKey;
+          try{localStorage.setItem('prayagRailDashboardChoice:'+user.uid,plan.examKey);}catch(e){}
+          await renderRailDashboard(user,doc.data());
+          document.getElementById('railPaidAccessPanel').scrollIntoView({behavior:'smooth',block:'start'});
+          return;
+        }
+      }
+    }catch(e){console.warn('Railway membership check:',e);}
+  }
   openExamPayment(plan);
 }
 async function restorePendingExamPlan(authUser){
@@ -499,9 +516,10 @@ async function loadRailwayFreeTests(){
     status.textContent=tests.length?tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही. Admin Panel मधून Railway Free Test Publish करा.';
   }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e);}
 }
-async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
+async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));localStorage.setItem('prayagRailDashboardChoice:'+user.uid,selectedExamPlan.examKey);railDashboardChoice=selectedExamPlan.examKey;}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
 document.getElementById('examCancelPayment').addEventListener('click',closeExamPayment);
 let railDashboardVersion=0;
+let railDashboardChoice=null;
 let railUnsubscribe=null;
 async function renderRailDashboard(user,student){
   const version=++railDashboardVersion;
@@ -511,16 +529,32 @@ async function renderRailDashboard(user,student){
   const memberships=student.memberships||{};
   const active=Object.entries(memberships).filter(([key,m])=>(key==='railway'||key.startsWith('railway_'))&&railwayMembershipIsCurrent(m));
   if(!active.length){panel.style.display='none';plans.style.display='';return;}
-  panel.style.display='block';plans.style.display='none';closeExamPayment();
-  status.textContent='🟢 Plan Active • '+active.map(([key,m])=>{
+  panel.style.display='block';plans.style.display=''; 
+  let preferred='';
+  try{preferred=localStorage.getItem('prayagRailDashboardChoice:'+user.uid)||'';}catch(e){}
+  const selected=active.find(([key,m])=>key===(railDashboardChoice||preferred))||active[0];
+  railDashboardChoice=selected[0];
+  const [chosenKey,chosenMembership]=selected;
+  status.replaceChildren();
+  const choiceBar=document.createElement('div');
+  if(active.length>1){
+    const label=document.createElement('label');label.textContent='Dashboard साठी Plan निवडा: ';
+    const select=document.createElement('select');select.style.cssText='padding:10px;max-width:100%;border-radius:8px;';
+    for(const [key,m] of active){const opt=document.createElement('option');opt.value=key;opt.textContent=m.planName||examMeta[key]?.name||key;opt.selected=key===chosenKey;select.append(opt);}
+    select.onchange=()=>{railDashboardChoice=select.value;try{localStorage.setItem('prayagRailDashboardChoice:'+user.uid,select.value);}catch(e){}renderRailDashboard(user,student);};
+    label.append(select);choiceBar.append(label);status.append(choiceBar);
+  }
+  const activeText=document.createElement('p');
+  activeText.textContent='🟢 Plan Active • '+[selected].map(([key,m])=>{
     const e=m.expiresAt;const date=e?(typeof e.toDate==='function'?e.toDate():new Date(typeof e.seconds==='number'?e.seconds*1000:e)):null;
     return (m.planName||examMeta[key]?.name||key)+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
   }).join(' | ');
+  status.append(activeText);
   box.textContent='टेस्ट लोड होत आहेत...';
   try{
     const snap=await examDb.collection('testSeries').get();
     const approved=[];
-    for(const [key,m] of active){
+    for(const [key,m] of [selected]){
       let planId=String(m.planId||'');
       if(planId&&!planId.includes('/')){
         try{const p=await examDb.collection('examStudyCenterPlans').doc(planId).get();if(p.exists&&p.data().planId)planId=String(p.data().planId);}catch(e){console.warn('Railway plan lookup:',e);}
@@ -591,9 +625,10 @@ function watchRailwayApproval(user){
   if(!user){renderRailDashboard(null,null);return;}
   railUnsubscribe=examDb.collection('students').doc(user.uid).onSnapshot(snap=>{
     const d=snap.exists?(snap.data()||{}):{};
+    try{const pending=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');if(pending?.exam==='railway' && railwayMembershipIsCurrent((d.memberships||{})[pending.examKey])){railDashboardChoice=pending.examKey;localStorage.setItem('prayagRailDashboardChoice:'+user.uid,pending.examKey);}}catch(e){}
     renderRailDashboard(user,d).then(()=>{
       if(document.getElementById('railPaidAccessPanel').style.display==='none')return;
-      let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='railway');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
+      let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='railway'&&railwayMembershipIsCurrent((d.memberships||{})[x.examKey]));if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
       if(waiting)document.getElementById('railPaidAccessPanel').scrollIntoView({behavior:'smooth',block:'start'});
     });
   },err=>{console.warn('Railway approval watcher:',err);document.getElementById('railAccessStatus').textContent='Plan तपासता आला नाही: '+(err.message||err);});
