@@ -377,11 +377,26 @@ async function loadPolicePaidTests(){
       grid.replaceChildren();
       const groups=new Map();
       const topicLabels={history:'इतिहास',geography:'भूगोल',polity:'राज्यशास्त्र',static_gk:'Static GK',current_affairs:'चालू घडामोडी'};
-      tests.forEach(t=>{let key=t.testMode==='sectional'?(t.subject||'other'):'full';if(['gk','ga'].includes(key)){key=t.gkMode==='topic'?'topic:'+String(t.subtopic||'other'):t.gkMode==='mixed'?'mixed':key;}if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
-      const labels={full:'📝 Full Mock Tests',maths:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-      for(const [key,items] of groups){
-        const group=document.createElement('details');group.className='paid-group';group.open=key==='full';
-        const head=document.createElement('summary');head.append(document.createTextNode(key==='mixed'?'🔀 Mixed GK Tests':key.startsWith('topic:')?'📚 Topic-wise GK • '+(topicLabels[key.slice(6)]||key.slice(6)):labels[key]||key));
+      const sections=[['topic','📚 Topic-wise Tests'],['mixed','🔀 Mix Question Tests'],['sectional','📖 Sectional Tests'],['full','📝 Full Tests']];
+      const buckets=new Map(sections.map(([k])=>[k,[]]));
+      tests.forEach(t=>{
+        const mode=String(t.testMode||'').toLowerCase();
+        const gk=String(t.gkMode||'').toLowerCase();
+        const section=mode!=='sectional'?'full':gk==='topic'?'topic':gk==='mixed'?'mixed':'sectional';
+        buckets.get(section).push(t);
+      });
+      const labels={maths:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
+      for(const [section,label] of sections){
+        const items=buckets.get(section);
+        const outer=document.createElement('details');outer.className='paid-group';
+        const heading=document.createElement('summary');heading.textContent=label;
+        const total=document.createElement('span');total.className='paid-count';total.textContent=items.length+' टेस्ट';heading.appendChild(total);outer.appendChild(heading);grid.appendChild(outer);
+        if(!items.length){const empty=document.createElement('p');empty.className='small';empty.textContent='सध्या टेस्ट उपलब्ध नाही.';outer.appendChild(empty);continue;}
+        const groups=new Map();
+        items.forEach(t=>{const key=section==='topic'?String(t.subtopic||'other'):section==='sectional'?String(t.subject||'other'):section;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
+        for(const [key,items] of groups){
+        const group=document.createElement('details');group.className='paid-group';group.open=true;
+        const head=document.createElement('summary');head.append(document.createTextNode(section==='topic'?(topicLabels[key]||key):section==='sectional'?(labels[key]||key):label));
         const count=document.createElement('span');count.className='paid-count';count.textContent=items.length+' टेस्ट';head.appendChild(count);group.appendChild(head);
         const row=document.createElement('div');row.className='paid-row';
         for(const t of items){
@@ -392,7 +407,8 @@ async function loadPolicePaidTests(){
           const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
           c.append(tag,title,p,b);row.appendChild(c);
         }
-        group.appendChild(row);grid.appendChild(group);
+        group.appendChild(row);outer.appendChild(group);
+        }
       }
     }
     if(!tests.length){box.replaceChildren(document.createTextNode('तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.'));return;}
