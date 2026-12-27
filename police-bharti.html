@@ -303,7 +303,9 @@ function policeMembershipCurrent(m){
   const ms=typeof e.toMillis==='function'?e.toMillis():(typeof e.seconds==='number'?e.seconds*1000:new Date(e).getTime());
   return Number.isFinite(ms)&&ms>Date.now();
 }
+let policePaidLoadVersion=0;
 async function loadPolicePaidTests(){
+  const loadVersion=++policePaidLoadVersion;
   const panel=document.getElementById('policePaidAccessPanel'),box=document.getElementById('policePaidTests'),status=document.getElementById('policeAccessStatus');
   const plans=document.getElementById('policePremiumPlansTop'),purchase=document.getElementById('purchaseBox');
   if(!panel||!box||!status)return;
@@ -322,7 +324,6 @@ async function loadPolicePaidTests(){
       const e=m.expiresAt;const date=typeof e.toDate==='function'?e.toDate():new Date(typeof e.seconds==='number'?e.seconds*1000:e);
       if(Number.isFinite(date.getTime()))status.textContent+=' • वैधता: '+date.toLocaleDateString('mr-IN');
     }
-    box.replaceChildren();
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     // Older approvals may store the plan document ID rather than its planId.
     // Resolve only the approved plan; never grant access to other plans.
@@ -337,6 +338,8 @@ async function loadPolicePaidTests(){
       }catch(e){console.warn('Police plan lookup:',e);}
     }
     if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
+    if(loadVersion!==policePaidLoadVersion)return;
+    box.replaceChildren();
     const tests=[];
     seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(!approvedPlanId||!d.planId||String(d.planId)!==approvedPlanId)return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
