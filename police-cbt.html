@@ -176,7 +176,12 @@ async function initPaidPoliceCBT(user){
    const student=studentSnap.exists?(studentSnap.data()||{}):{};
    const membership=student.memberships&&student.memberships.police;
    if(!policeMembershipIsCurrent(membership))throw new Error('तुमचा Police Bharti Paid Plan Active नाही किंवा त्याची वैधता संपली आहे.');
-   if(series.planId&&String(series.planId)!==String(membership.planId||'')&&'police_'+String(series.planId)!==String(membership.planId||''))throw new Error('ही टेस्ट तुमच्या Active Plan मध्ये उपलब्ध नाही.');
+   let approvedPlanId=String(membership.planId||'');
+   if(approvedPlanId && !approvedPlanId.includes('/')){
+     const planDoc=await db.collection('examStudyCenterPlans').doc(approvedPlanId).get();
+     if(planDoc.exists){const plan=planDoc.data()||{};if(plan.examKey==='police' && plan.planId)approvedPlanId=String(plan.planId);}
+   }
+   if(!series.planId || !approvedPlanId || String(series.planId)!==approvedPlanId)throw new Error('ही टेस्ट तुमच्या Active Plan मध्ये उपलब्ध नाही.');
 
    const qSnap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
    const mode=series.testMode||'full_mock';
