@@ -193,6 +193,10 @@ async function initPaidPoliceCBT(user){
      if(Number(q.testNumber||q.testNo||q.test||0)!==Number(series.testNumber))return;
      if((q.testMode||'full_mock')!==mode)return;
      if(mode==='sectional'&&(q.subject||'')!==(series.subject||''))return;
+     if(mode==='sectional' && ['gk','ga'].includes(series.subject) && series.gkMode){
+       if(q.gkMode && q.gkMode!==series.gkMode)return;
+       if(series.gkMode==='topic' && String(q.subtopic||'')!==String(series.subtopic||''))return;
+     }
      if(series.planId&&String(q.planId||'')!==String(series.planId))return;
      questions.push({...q,_id:doc.id});
    });
