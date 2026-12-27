@@ -12,27 +12,36 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#183153;font-family:Arial,sans-serif;line-height:1.65}header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;text-align:center;padding:38px 15px}header h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}main{max-width:1080px;margin:22px auto;padding:0 14px}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.nav a{background:#fff;border:1px solid #d6e3f2;border-radius:10px;padding:9px 12px;text-decoration:none;color:#174f87;font-weight:700}.panel{background:#fff;border:1px solid #dbe5f0;border-radius:17px;padding:20px;margin:15px 0;box-shadow:0 7px 22px #102b500b}.panel h2{margin:0 0 8px;color:#123d70}.status{padding:12px;background:#f3f7fc;border:1px solid #e2eaf3;border-radius:10px;margin-top:12px;color:#42556d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:15px}.plan{background:#fff;border:1px solid #d5e2ef;border-radius:15px;padding:17px;display:flex;flex-direction:column;min-height:225px}.plan h3{margin:7px 0;color:#123d70}.tag{font-size:11px;font-weight:800;color:#205b91;background:#edf5ff;border-radius:20px;padding:4px 9px;align-self:flex-start}.price{font-size:30px;font-weight:900;color:#087d58}.muted{font-size:13px;color:#64748b}.plan ul{padding-left:20px;flex:1}.btn,button{border:0;border-radius:10px;padding:12px 14px;background:#1769aa;color:white;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.plan button{width:100%;margin-top:auto}.pay{display:none;border:2px solid #1769aa;background:#f8fbff}.pay label{display:block;font-weight:700;margin:12px 0 5px}.pay input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.info{padding:13px;border:1px solid #e0eaf4;background:#f8fbff;border-radius:12px}.info b{display:block;color:#174f87}footer{text-align:center;color:#64748b;padding:24px}@media(max-width:600px){main{padding:0 10px}.panel{padding:15px}.grid{grid-template-columns:1fr}.nav a{font-size:13px}}
 </style>
 <style>
-#cglPaidPanel .cgl-active{background:#153e70;color:white;padding:18px;font-size:1.08rem;font-weight:700;border-radius:16px}
-#cglPaidStats:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 22px}
-.cgl-stats>div{background:#f8fafc;border:1px solid #d6e0eb;border-radius:15px;padding:12px 4px;text-align:center;color:#17436a}
-.cgl-stats strong,.cgl-stats span{display:block}.cgl-stats strong{font-size:1.65rem}.cgl-stats span{font-size:.8rem}
-#cglPaidPanel details{padding:0;overflow:hidden;background:#fff;border-radius:17px}
-#cglPaidPanel summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px;list-style:none;color:#153e70}
-#cglPaidPanel summary::-webkit-details-marker{display:none}#cglPaidPanel summary::after{content:'⌄'}#cglPaidPanel details[open] summary::after{content:'⌃'}
-#cglPaidPanel .cgl-strip{padding:14px;gap:14px;border-top:1px solid #d6e0eb}
-#cglPaidPanel .cgl-card{flex:0 0 min(82%,300px);box-sizing:border-box;background:#f2f7fb;padding:16px;border-radius:15px}
-#cglPaidPanel .cgl-card h3{color:#153e70}#cglPaidPanel .cgl-card a{display:block;text-align:center;background:#1769aa;padding:12px;border-radius:10px}
+#cglPaidPanel{border:1px solid #d4e0ec;border-radius:18px;padding:20px;background:#fff;box-shadow:0 10px 28px #123d7014}
+#cglPaidPanel .cgl-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#cglPaidPanel .cgl-heading h2{margin:0;color:#123d70}
+#cglPaidPanel .cgl-live{background:#e8f8ee;color:#16804a;border-radius:30px;padding:7px 16px;font-weight:900;font-size:13px;white-space:nowrap}
+#cglPaidPanel .cgl-active{margin:14px 0 4px;background:#123d70;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:800;line-height:1.65;font-size:clamp(17px,3vw,22px)}
+#cglPaidStats:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+#cglPaidStats>div{background:#fff;border:1px solid #d9e6f5;border-radius:12px;text-align:center;padding:10px 4px;font-size:12px;color:#475569}
+#cglPaidStats strong{display:block;color:#174f87;font-size:22px;line-height:1.3}
+#cglPaidStats span{display:block}
+#cglPaidPanel details{border:1px solid #d5e3f2;border-radius:15px;background:#fff;margin:12px 0;overflow:hidden}
+#cglPaidPanel summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:800;color:#123d70;list-style:none}
+#cglPaidPanel summary::-webkit-details-marker{display:none}
+#cglPaidPanel summary:after{content:'⌄';font-size:20px}
+#cglPaidPanel details[open] summary:after{content:'⌃'}
+#cglPaidPanel .cgl-count{margin-left:auto;background:#eaf2ff;border-radius:20px;padding:3px 9px;font-size:12px;white-space:nowrap}
+#cglPaidPanel .cgl-strip{display:flex;gap:12px;overflow-x:auto;padding:12px;scroll-snap-type:x proximity;border-top:1px solid #e2eaf4;-webkit-overflow-scrolling:touch}
+#cglPaidPanel .cgl-card{flex:0 0 min(240px,85%);min-width:0;scroll-snap-align:start;border:1px solid #d6e3f2;border-radius:14px;background:#f8fbff;padding:14px;display:flex;flex-direction:column;gap:8px}
+#cglPaidPanel .cgl-testno{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
+#cglPaidPanel .cgl-card h3{font-size:16px;line-height:1.4;margin:0;color:#123d70;overflow-wrap:anywhere}
+#cglPaidPanel .cgl-card p{font-size:13px;color:#475569;margin:0;flex:1}
+#cglPaidPanel .cgl-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
+@media(max-width:600px){#cglPaidPanel{padding:14px}#cglPaidPanel .cgl-heading{align-items:flex-start}#cglPaidPanel .cgl-active{padding:16px}#cglPaidPanel summary{padding:14px}#cglPaidPanel .cgl-card{flex-basis:min(240px,85%)}}
 </style></head>
 <body>
 <header><h1>📝 SSC CGL अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
 <nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="result.html">निकाल</a></nav>
-<style>
-#cglPaidPanel .cgl-strip{display:flex;gap:12px;overflow-x:auto;padding:10px 2px;scroll-snap-type:x proximity}#cglPaidPanel .cgl-card{flex:0 0 245px;border:1px solid #c8d9ed;border-radius:14px;padding:15px;background:#f5f9ff;scroll-snap-align:start}#cglPaidPanel details{border:1px solid #c8d9ed;border-radius:12px;margin:12px 0;padding:12px}#cglPaidPanel summary{cursor:pointer;font-weight:700}#cglPaidPanel .cgl-card a{display:inline-block;background:#1769aa;color:white;padding:8px 14px;border-radius:8px;text-decoration:none}#cglPaidPanel .cgl-active{background:#e4f6e9;color:#176338;padding:10px;border-radius:10px}
-</style>
-<section id="cglPaidPanel" class="panel" hidden><h2>🎯 तुमच्या Plan मधील Test Series</h2><p id="cglPaidStatus" class="cgl-active"></p><div id="cglPaidStats" class="cgl-stats" hidden></div><div id="cglPaidGroups"></div></section>
+<section id="cglPaidPanel" class="panel" hidden><div class="cgl-heading"><h2>🎯 तुमच्या Plan मधील Test Series</h2><span class="cgl-live">PLAN ACTIVE</span></div><p id="cglPaidStatus" class="cgl-active"></p><div id="cglPaidStats" class="cgl-stats" hidden></div><div id="cglPaidGroups"></div></section>
 <section id="free-tests" class="panel"><h2>📝 SSC CGL • मोफत CBT टेस्ट</h2><p>SSC CGL साठी मोफत सराव टेस्ट. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div class="grid"><article class="plan"><span class="tag">FREE TEST</span><h3>SSC CGL Free Test 1</h3><p class="muted">60 मिनिटे • 200 गुण</p><a class="btn" href="ssc-cgl-cbt.html?test=1">Test सुरू करा →</a></article></div></section>
-<section class="panel"><h2>🎯 SSC CGL Test Series Plans</h2><p>Admin Panel मधील SSC CGL Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
+<section id="cglPlansPanel" class="panel"><h2>🎯 SSC CGL Test Series Plans</h2><p>Admin Panel मधील SSC CGL Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><p id="paymentCountdown" role="timer" style="font-weight:700;color:#174f87"></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><button id="cancelPayment" type="button" style="background:#64748b;margin:8px">Cancel</button><p id="paymentMessage" role="status"></p></section>
 
 
@@ -55,29 +64,82 @@ async function sendRequest(){const user=auth.currentUser,txn=document.getElement
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
 
-// CGL paid dashboard: display only; existing CBT handles test entry.
+// CGL Paid Dashboard: same compact layout and behavior pattern as Police Bharti.
 async function renderCglDashboard(user){
  const panel=document.getElementById('cglPaidPanel'),status=document.getElementById('cglPaidStatus'),groups=document.getElementById('cglPaidGroups');
- panel.hidden=true;document.getElementById("cglPaidStats").hidden=true;groups.replaceChildren();if(!user)return;
+ const plansPanel=document.getElementById('cglPlansPanel'),paymentBox=document.getElementById('paymentBox');
+ panel.hidden=true;document.getElementById('cglPaidStats').hidden=true;groups.replaceChildren();
+ if(!user)return;
  try{
   const snap=await db.collection('students').doc(user.uid).get();
+  if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
   const ms=(snap.data()||{}).memberships||{};
   const m=['ssccgl','ssc_cgl','ssc-cgl'].map(k=>ms[k]).find(x=>x&&x.active===true);
   if(!m)return;
-  let exp=m.expiresAt, date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(exp.seconds?exp.seconds*1000:exp)):null;
+  const exp=m.expiresAt;
+  const date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(typeof exp.seconds==='number'?exp.seconds*1000:exp)):null;
   if(date&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now())return;
-  panel.hidden=false;status.textContent='🟢 Plan Active'+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'')+' • टेस्ट लोड होत आहेत…';
+  panel.hidden=false;
+  if(plansPanel)plansPanel.style.display='none';
+  if(paymentBox)paymentBox.style.display='none';
+  if(plansPanel&&panel.parentNode!==plansPanel.parentNode)plansPanel.parentNode.insertBefore(panel,plansPanel);
+  status.textContent='🟢 Plan Active • '+(m.planName||'SSC CGL')+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
   const series=await db.collection('testSeries').where('exam','==','SSC CGL').get();
-  const tests=[];series.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId&&m.planId&&d.planId!==m.planId)return;tests.push({...d,id:doc.id});});
+  const tests=[];
+  series.forEach(doc=>{
+   const d=doc.data()||{};
+   if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;
+   if(d.planId&&m.planId&&d.planId!==m.planId)return;
+   tests.push({...d,id:doc.id});
+  });
   tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-  status.textContent='🟢 Plan Active'+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'')+' • उपलब्ध टेस्ट: '+tests.length;
-  const stats=document.getElementById('cglPaidStats');stats.replaceChildren();const full=tests.filter(t=>String(t.testMode||'full_mock').toLowerCase()==='full_mock').length;for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[full,'Full Mock'],[tests.length-full,'Sectional']]){const b=document.createElement('div');const v=document.createElement('strong');v.textContent=n;const l=document.createElement('span');l.textContent=label;b.append(v,l);stats.append(b);}stats.hidden=false;
-  if(!tests.length){groups.textContent='या प्लॅनसाठी सध्या Published Paid Tests उपलब्ध नाहीत.';return;}
-  const map=new Map();for(const t of tests){const mode=String(t.testMode||'full_mock').toLowerCase();const key=mode==='full_mock'?'📝 Full Mock Tests':'📚 Sectional • '+(t.subject||t.section||t.topic||mode);if(!map.has(key))map.set(key,[]);map.get(key).push(t);}
-  for(const [name,items] of map){const d=document.createElement('details');d.open=name.includes('Full Mock');const summary=document.createElement('summary');summary.textContent=name+' • '+items.length+' टेस्ट';d.append(summary);const strip=document.createElement('div');strip.className='cgl-strip';for(const t of items){const c=document.createElement('article');c.className='cgl-card';const h=document.createElement('h3');h.textContent=t.title||('SSC CGL Test '+(t.testNumber||''));const p=document.createElement('p');p.textContent=(t.questionCount||'—')+' प्रश्न • '+(t.duration||'—')+' मिनिटे • '+(t.marks||'—')+' गुण';const a=document.createElement('a');a.textContent='▶️ टेस्ट सुरू करा';a.href='ssc-cgl-cbt.html?seriesId='+encodeURIComponent(t.id);c.append(h,p,a);strip.append(c);}d.append(strip);groups.append(d);}
+  const results=new Map();
+  try{
+   const rs=await db.collection('testResults').where('uid','==',user.uid).get();
+   const ids=new Set(tests.map(t=>t.id));
+   rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);const stamp=x=>(x&&x.submittedAt&&x.submittedAt.seconds)||0;if(!old||stamp(r)>stamp(old))results.set(r.testSeriesId,r);}});
+  }catch(e){console.warn('CGL test results:',e);}
+  const scores=[...results.values()].map(r=>Number(r.score)/Number(r.totalQuestions)*100).filter(Number.isFinite);
+  const stats=document.getElementById('cglPaidStats');stats.replaceChildren();
+  for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[results.size,'पूर्ण टेस्ट'],[Math.max(0,tests.length-results.size),'बाकी टेस्ट']]){
+   const tile=document.createElement('div'),value=document.createElement('strong'),caption=document.createElement('span');
+   value.textContent=n;caption.textContent=label;tile.append(value,caption);stats.append(tile);
+  }
+  if(scores.length){const avg=document.createElement('p');avg.style.cssText='grid-column:1/-1;text-align:right;margin:0 2px;color:#64748b;font-size:13px';avg.textContent='सरासरी गुण: '+Math.round(scores.reduce((x,y)=>x+y,0)/scores.length)+'%';stats.append(avg);}
+  stats.hidden=false;
+  if(!tests.length){groups.textContent='तुमचा Plan Active आहे, पण सध्या Published Paid Test Series उपलब्ध नाही.';return;}
+  const map=new Map();
+  const subjectLabels={maths:'अंकगणित',quant:'अंकगणित',quantitative:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',general_awareness:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',english:'इंग्रजी',marathi:'मराठी'};
+  for(const t of tests){
+   const mode=String(t.testMode||'full_mock').toLowerCase().replace(/[\\s-]+/g,'_');
+   const isSectional=mode==='sectional'||mode.includes('section');
+   const raw=String(t.subject||t.section||t.topic||'विषयनिहाय सराव').trim();
+   const subject=subjectLabels[raw.toLowerCase()]||raw;
+   const key=isSectional?'section:'+subject:'full';
+   if(!map.has(key))map.set(key,[]);map.get(key).push(t);
+  }
+  for(const [key,items] of map){
+   const isFull=key==='full';
+   const title=isFull?'📝 Full Mock Tests':key.slice(8);
+   const details=document.createElement('details');details.className='cgl-paid-group';details.open=isFull;
+   const summary=document.createElement('summary');
+   const label=document.createElement('span');label.textContent=title;
+   const count=document.createElement('span');count.className='cgl-count';count.textContent=items.length+' टेस्ट';
+   summary.replaceChildren(label,count);details.append(summary);
+   const strip=document.createElement('div');strip.className='cgl-strip';
+   items.forEach((t,index)=>{
+    const card=document.createElement('article');card.className='cgl-card';
+    const no=document.createElement('div');no.className='cgl-testno';no.textContent='TEST '+String(t.testNumber||index+1).padStart(2,'0')+(results.has(t.id)?' · पूर्ण':'');
+    const heading=document.createElement('h3');heading.textContent=t.title||('SSC CGL '+(isFull?'Paid Mock Test ':'Sectional Test ')+(t.testNumber||index+1));
+    const info=document.createElement('p');info.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+    const button=document.createElement('button');button.type='button';button.textContent='▶️ टेस्ट सुरू करा';
+    button.onclick=()=>{location.href='ssc-cgl-cbt.html?seriesId='+encodeURIComponent(t.id);};
+    card.append(no,heading,info,button);strip.append(card);
+   });
+   details.append(strip);groups.append(details);
+  }
  }catch(e){panel.hidden=false;status.textContent='Dashboard लोड करता आला नाही: '+(e.message||e);}
-}
-auth.onAuthStateChanged(user=>{renderCglDashboard(user);});
+}auth.onAuthStateChanged(user=>{renderCglDashboard(user);});
 
 loadPlans();
 </script>
