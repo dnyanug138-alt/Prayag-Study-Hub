@@ -43,6 +43,39 @@
 .cbt-free-actions button{border:0;border-radius:8px;padding:10px 13px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer}
 .cbt-free-actions button.secondary{background:#475569}
 @media(max-width:560px){.free-series-panel{padding:14px}.free-series-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cbt-free-box{padding:10px}}
+
+/* Compact mobile app layout: presentation only */
+@media(max-width:600px){
+ body{font-size:14px;line-height:1.5;background:#f1f5fa}
+ .header{padding:18px 12px 15px;border-radius:0 0 20px 20px}
+ .header h1{font-size:20px;letter-spacing:0}
+ .header p{font-size:12px;margin:3px 0}
+ .header .tag{font-size:11px;padding:4px 9px;margin-top:6px}
+ .wrap{margin:10px auto;padding:0 10px}
+ .nav{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:3px 0 8px;margin-bottom:8px;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{white-space:nowrap;font-size:12px;padding:7px 10px;border-radius:20px}
+ .intro,.info,.plans-panel,.purchase,.free-series-panel{padding:13px;margin:10px 0;border-radius:15px;box-shadow:0 3px 12px #102b500a}
+ .intro h2,.info h2,.plans-panel h2,.free-series-panel h2{font-size:17px;line-height:1.4}
+ .intro p,.plans-top p{font-size:13px}
+ .intro-points{gap:5px;margin-top:8px}
+ .intro-points span{font-size:11px;padding:4px 8px}
+ .plan-grid{gap:10px;margin-top:10px}
+ .plan{padding:13px;border-radius:14px}
+ .plan h3{font-size:16px}
+ .price{font-size:25px}
+ .plan ul{font-size:13px;margin:8px 0 12px}
+ .plan button,.primary{padding:10px 12px;font-size:14px}
+ .free-series-grid{gap:8px}
+ .free-test-card{padding:10px;gap:5px}
+ .free-test-card h3{font-size:14px}
+ .free-test-card p{font-size:12px}
+ .free-test-card button{font-size:12px;padding:8px}
+ .syllabus-subject summary{padding:11px;font-size:14px}
+ .syllabus-subject-body{font-size:13px}
+ .info-grid,.syllabus-grid{gap:8px}
+ .footer{padding:12px;font-size:11px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
