@@ -127,10 +127,12 @@ input,select,textarea,button{max-width:100%;font:inherit}
   </section>
 </main>
 <dialog id="policeLogin" style="border:0;border-radius:16px;padding:24px;width:min(90vw,380px);box-sizing:border-box;color:#17324d;background:white">
-  <h2>👤 Student Login</h2><p id="policeLoginReason">पुढे जाण्यासाठी Login करा.</p>
+  <h2 style="margin:0 0 6px">📚 Student Login</h2>
+  <p style="margin:0 0 12px;color:#475569">Prayag Study Hub • पोलीस भरती CBT</p>
+  <p id="policeLoginReason">पुढे जाण्यासाठी Login करा.</p>
   <form id="policeLoginForm" style="display:grid;gap:12px">
-    <label>Email <input id="policeEmail" type="email" autocomplete="email" required></label>
-    <label>Password <input id="policePassword" type="password" autocomplete="current-password" required></label>
+    <label>Email <input id="policeEmail" type="email" autocomplete="email" placeholder="तुमचा Email" required></label>
+    <label>Password <input id="policePassword" type="password" autocomplete="current-password" placeholder="Password" required></label>
     <p id="policeLoginError" role="status"></p>
     <button class="primary" type="submit" id="policeLoginSubmit">Login करा</button>
     <button type="button" id="policeLoginCancel">Cancel</button>
