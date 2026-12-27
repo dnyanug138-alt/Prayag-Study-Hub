@@ -114,6 +114,9 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <input id="txnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off">
     <button id="sendRequest" class="primary" type="button" onclick="sendPolicePaymentRequest()">Payment केले – Request पाठवा</button>
     <p id="paymentMessage" role="status"></p>
+    <p id="policePaymentTimer" role="timer" style="font-weight:700;color:#92400e"></p>
+    <button type="button" id="policePaymentLogin" class="primary" hidden>Student Login करा</button>
+    <button type="button" id="policePaymentCancel" style="margin-top:10px;background:white;color:#334155;border:1px solid #cbd5e1;border-radius:10px;padding:10px 20px;cursor:pointer">Cancel</button>
   </section>
   <section id="policePaidAccessPanel" class="plans-panel" style="display:none;">
     <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>तुमच्या प्लॅनमधील उपलब्ध टेस्ट येथे दिसतील.</p></div><span class="live-pill">PLAN ACTIVE</span></div>
@@ -191,6 +194,27 @@ document.getElementById('policeLoginForm').addEventListener('submit',async e=>{
   finally{btn.disabled=false;}
 });
 let selectedPlan=null;
+let policePaymentInterval=null;
+function stopPolicePaymentTimer(){if(policePaymentInterval)clearInterval(policePaymentInterval);policePaymentInterval=null;}
+function closePolicePayment(){
+  stopPolicePaymentTimer();selectedPlan=null;
+  document.getElementById('purchaseBox').style.display='none';
+  document.getElementById('txnId').value='';
+  document.getElementById('paymentMessage').textContent='';
+  document.getElementById('policePaymentTimer').textContent='';
+  try{localStorage.removeItem('prayagPendingPoliceSelectedPlan');localStorage.removeItem('prayagPendingStudyCenter');}catch(e){}
+  if(new URLSearchParams(location.search).has('pendingPlanId'))history.replaceState({},document.title,'police-bharti.html');
+}
+function startPolicePaymentTimer(){
+  stopPolicePaymentTimer();const end=Date.now()+600000;
+  const label=document.getElementById('policePaymentTimer');
+  const tick=()=>{const sec=Math.max(0,Math.ceil((end-Date.now())/1000));
+    label.textContent='Payment Request साठी वेळ: '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+    if(!sec){closePolicePayment();document.getElementById('planStatus').textContent='Payment वेळ संपली. कृपया Plan पुन्हा निवडा.';}};
+  tick();policePaymentInterval=setInterval(tick,1000);
+}
+document.getElementById('policePaymentCancel').onclick=closePolicePayment;
+document.getElementById('policePaymentLogin').onclick=()=>openPoliceLogin('Payment Request पाठवण्यासाठी Login करा.',()=>{document.getElementById('policePaymentLogin').hidden=true;document.getElementById('paymentMessage').textContent='';});
 function makePlanCard(plan){
   const card=document.createElement('article');
   card.className='plan'+(Number(plan.price)===99?' recommended':'');
@@ -224,6 +248,7 @@ function choosePlan(plan){
   document.getElementById('chosenPlan').textContent=plan.name+' | ₹'+plan.price+(plan.days?' | '+plan.days+' दिवस':'');
   document.getElementById('purchaseBox').style.display='block';
   document.getElementById('paymentMessage').textContent='';
+  document.getElementById('policePaymentLogin').hidden=true;startPolicePaymentTimer();
   document.getElementById('purchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function restorePendingPolicePlan(){
@@ -255,6 +280,7 @@ async function restorePendingPolicePlan(){
     chosenPlan.textContent=selectedPlan.name+' | ₹'+selectedPlan.price+(selectedPlan.days?' | '+selectedPlan.days+' दिवस':'');
     purchaseBox.style.display='block';
     purchaseBox.hidden=false;
+    document.getElementById('policePaymentLogin').hidden=!!auth.currentUser;startPolicePaymentTimer();
     if(paymentMessage)paymentMessage.textContent=auth.currentUser?'':'UTR Request पाठवण्यासाठी कृपया Student Login करा. Login झाल्यानंतर याच पेजवर UTR नंबर भरून Request पाठवता येईल.';
     // Plan restore यशस्वी झाल्यावरच localStorage मधील माहिती काढा.
     // Login नसल्यास ती जतन ठेवा, जेणेकरून Refresh नंतरही Plan दिसेल.
@@ -289,7 +315,7 @@ async function loadPolicePaidTests(){
     const data=snap.exists?(snap.data()||{}):{};
     const m=data.memberships&&data.memberships.police;
     if(!policeMembershipCurrent(m)){panel.style.display='none';plans.style.display='';return;}
-    plans.style.display='none';purchase.style.display='none';
+    plans.style.display='none';purchase.style.display='none';stopPolicePaymentTimer();
     plans.parentNode.insertBefore(panel,plans);
     panel.style.display='block';status.textContent='🟢 Plan Active • '+(m.planName||'पोलीस भरती');
     if(m.expiresAt){
@@ -338,7 +364,7 @@ async function sendPolicePaymentRequest(){
   const user=auth.currentUser,txn=document.getElementById('txnId').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');
   if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}
   btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';
-  try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'police',examName:'पोलीस भरती',exam:'Police Bharti',planId:selectedPlan.id,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days||0,durationDays:selectedPlan.days||0,transactionId:txn,utr:txn,...(selectedPlan.requestType?{requestType:selectedPlan.requestType}:{}),status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'police',planId:selectedPlan.id}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('txnId').value='';}
+  try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'police',examName:'पोलीस भरती',exam:'Police Bharti',planId:selectedPlan.id,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days||0,durationDays:selectedPlan.days||0,transactionId:txn,utr:txn,...(selectedPlan.requestType?{requestType:selectedPlan.requestType}:{}),status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'police',planId:selectedPlan.id}));}catch(e){}stopPolicePaymentTimer();document.getElementById('policePaymentTimer').textContent='';msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('txnId').value='';}
   catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}
 }
 
