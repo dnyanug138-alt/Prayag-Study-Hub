@@ -99,7 +99,34 @@ input,select,textarea,button{max-width:100%;font:inherit}
 #policePaidTests .paid-card p{font-size:13px;color:#475569;margin:0;flex:1}
 #policePaidTests .paid-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer}
 #policePaidTests .paid-tag{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
-</style></head>
+</style><style id="mobile-app-polish">
+@media (max-width:600px){
+ body{font-size:14px;line-height:1.5;background:#f2f6fb}
+ .header{padding:20px 12px 18px;border-radius:0 0 20px 20px}
+ .header h1{font-size:21px;line-height:1.35;margin:0 0 4px}
+ .header p{font-size:12px;margin:3px 0}.header .tag{font-size:11px;margin-top:6px;padding:4px 9px}
+ main,.wrap{padding-left:10px!important;padding-right:10px!important;margin-top:12px!important}
+ .nav,.exam-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:3px 0 9px;scrollbar-width:thin}
+ .nav a,.exam-nav a{flex:0 0 auto;font-size:12px;padding:8px 10px;border-radius:20px;white-space:nowrap}
+ .intro,.info,.plans-panel,.purchase,.free-series-panel,#policePaidAccessPanel{padding:13px!important;margin:12px 0;border-radius:16px}
+ h2,.intro h2,.info h2,.plans-panel h2{font-size:17px!important;line-height:1.4}
+ .intro p,.plans-top p,.small{font-size:13px}
+ .plan,.free-test-card,.info-tile,.syllabus-subject{border-radius:12px}
+ .plan{padding:13px}.plan h3{font-size:16px}.price{font-size:24px}.plan ul{font-size:13px}
+ .free-series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .free-test-card{padding:10px;min-width:0}.free-test-card h3{font-size:14px}.free-test-card p{font-size:12px}
+ .free-test-card button,.plan button,.primary{font-size:14px;min-height:42px;padding:9px}
+ #policePaidTests .paid-group summary{padding:11px;font-size:14px}
+ #policePaidTests .paid-row{padding:9px;gap:8px}
+ #policePaidTests .paid-card{flex-basis:min(205px,85%);padding:11px}
+ #policePaidTests .paid-card h3{font-size:14px}
+ #policePaidTests .paid-stat strong{font-size:18px}
+ #policeAccessStatus{padding:11px;font-size:14px}
+ #policeLogin .policeLoginHead h2{font-size:21px}
+ #policeLoginForm{padding:16px;gap:10px}
+}
+</style>
+</head>
 <body>
 <header class="header">
   <h1>👮 पोलीस भरती अभ्यास केंद्र</h1>
