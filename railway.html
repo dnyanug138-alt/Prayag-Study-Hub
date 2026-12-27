@@ -440,7 +440,12 @@ function watchRailwayApproval(user){
     const d=snap.exists?(snap.data()||{}):{};const m=getActiveRailwayMembership(d.memberships||{});
     if(!m)return;
     let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='railway');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
-    if(waiting)window.location.replace('test-series.html?exam=railway');
+    if(waiting){
+      // Admin approval membership key (e.g. railway_group_d) must be
+      // passed to test-series.html; using generic 'railway' hides the active plan.
+      const approvedExamKey=String(m.examKey||'railway').trim().toLowerCase();
+      window.location.replace('test-series.html?exam='+encodeURIComponent(approvedExamKey));
+    }
   },err=>console.warn('Railway approval watcher:',err));
 }
 examAuthPersistenceReady.then(()=>examAuth.onAuthStateChanged(async user=>{
