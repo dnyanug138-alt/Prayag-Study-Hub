@@ -127,7 +127,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><p id="paymentMessage" role="status"></p></section>
 <section class="panel"><h2>📚 SSC MTS तयारी</h2><div class="info-grid"><div class="info"><b>गणित</b><span>अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>English</b><span>Grammar, Vocabulary व Comprehension</span></div><div class="info"><b>General Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div></div></section>
 <section class="panel"><h2>🆓 SSC MTS मोफत टेस्ट</h2><p>Admin Panel मधील Published Free Tests येथे दिसतील.</p><div id="freeTestStatus" class="status">Free Tests लोड होत आहेत...</div><div id="freeTestGrid" class="grid"></div></section>
-<section class="panel"><h2>💳 SSC MTS Paid Test Series</h2><p>Active Paid Test Series येथे दिसतील. टेस्ट सुरू करताना विद्यमान Student Login आणि Plan तपासणी लागू राहील.</p><div id="paidTestStatus" class="status">Paid Tests लोड होत आहेत...</div><div id="paidTestGrid" class="grid"></div></section>
+
 </main>
 <dialog id="mtsLogin">
  <div class="mtsLoginHead">
@@ -272,6 +272,5 @@ auth.onAuthStateChanged(user=>{
 
 loadPlans();
 loadFreeTests();
-loadPaidTests();
 </script>
 </body></html>
