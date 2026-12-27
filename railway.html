@@ -237,7 +237,27 @@ html,body{max-width:100%;overflow-x:hidden}
   #railLogin h2 { font-size: 23px !important; }
 }
 
-</style></head>
+</style><style id="paid-dashboard-ui">
+#railPaidAccessPanel{border:1px solid #cbdcf0;background:linear-gradient(145deg,#f2f7ff,#fff);box-shadow:0 10px 28px #123d7014}
+#railAccessStatus{margin:14px 0 4px;background:#123d70;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:700}
+#railPaidTests{display:block;margin-top:12px}
+#railPaidTests .paid-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+#railPaidTests .paid-stat{background:#fff;border:1px solid #d9e6f5;border-radius:12px;text-align:center;padding:10px 4px;font-size:12px;color:#475569}
+#railPaidTests .paid-stat strong{display:block;color:#174f87;font-size:22px;line-height:1.3}
+#railPaidTests .paid-group{border:1px solid #d5e3f2;border-radius:15px;background:#fff;margin:12px 0;overflow:hidden}
+#railPaidTests .paid-group summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:800;color:#123d70;list-style:none}
+#railPaidTests .paid-group summary::-webkit-details-marker{display:none}
+#railPaidTests .paid-group summary:after{content:'⌄';font-size:20px}
+#railPaidTests .paid-group[open] summary:after{content:'⌃'}
+#railPaidTests .paid-count{margin-left:auto;background:#eaf2ff;border-radius:20px;padding:3px 9px;font-size:12px}
+#railPaidTests .paid-row{display:flex;gap:12px;overflow-x:auto;padding:12px;scroll-snap-type:x proximity;border-top:1px solid #e2eaf4}
+#railPaidTests .paid-card{flex:0 0 min(240px,85%);min-width:0;scroll-snap-align:start;border:1px solid #d6e3f2;border-radius:14px;background:#f8fbff;padding:14px;display:flex;flex-direction:column;gap:8px}
+#railPaidTests .paid-card h3{font-size:16px;line-height:1.4;margin:0;color:#123d70}
+#railPaidTests .paid-card p{font-size:13px;color:#475569;margin:0;flex:1}
+#railPaidTests .paid-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer}
+#railPaidTests .paid-tag{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
+</style>
+</head>
 <body>
 <header>
   <h1>Railway भरती – मराठी ऑनलाइन टेस्ट व Mock Test तयारी</h1>
@@ -253,7 +273,8 @@ html,body{max-width:100%;overflow-x:hidden}
   </nav>
   <div class="exam-center">
 
-    <section class="plan-panel"><div class="plan-heading"><h2>🚆 Railway भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>Admin Panel मधून <strong>Railway</strong> साठी Active केलेले Plans येथे आपोआप दिसतील. इतर Exam चे Plans येथे दिसणार नाहीत.</p><div id="examPlanStatus" class="plan-status">Railway Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
+    <section id="railPaidAccessPanel" class="plan-panel" style="display:none"><div class="plan-heading"><h2>🎯 तुमच्या Plan मधील Railway Test Series</h2></div><div id="railAccessStatus" role="status"></div><div id="railPaidTests"></div></section>
+    <section id="railPlanPanel" class="plan-panel"><div class="plan-heading"><h2>🚆 Railway भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>Admin Panel मधून <strong>Railway</strong> साठी Active केलेले Plans येथे आपोआप दिसतील. इतर Exam चे Plans येथे दिसणार नाहीत.</p><div id="examPlanStatus" class="plan-status">Railway Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
     <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button> <button id="examCancelPayment" type="button" style="border:0;border-radius:11px;padding:12px 14px;background:#64748b;color:#fff;font-weight:800;cursor:pointer;margin-top:8px;width:100%">Cancel</button><p id="examPaymentMessage" role="status"></p></section>
     <section class="plan-panel" id="railwayFreeTestsPanel"><div class="plan-heading"><h2>📝 Railway • मोफत CBT टेस्ट</h2></div><p>Admin Panel मधील Published Free Test येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="railwayFreeTestStatus" class="plan-status">मोफत टेस्ट लोड होत आहेत...</div><div id="railwayFreeTestGrid" class="exam-plan-grid"></div></section>
     <section class="plan-panel" id="railwayPreviousPaper"><div class="plan-heading"><h2>📄 Railway • जुनी प्रश्नपत्रिका</h2></div><p>सर्वांसाठी मोफत प्रश्नपत्रिका PDF</p><div id="railwayPaperList">प्रश्नपत्रिका लोड होत आहेत…</div></section>
@@ -434,19 +455,102 @@ async function loadRailwayFreeTests(){
 }
 async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
 document.getElementById('examCancelPayment').addEventListener('click',closeExamPayment);
-function watchRailwayApproval(user){
-  if(!user)return;
-  examDb.collection('students').doc(user.uid).onSnapshot(snap=>{
-    const d=snap.exists?(snap.data()||{}):{};const m=getActiveRailwayMembership(d.memberships||{});
-    if(!m)return;
-    let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='railway');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
-    if(waiting){
-      // Admin approval membership key (e.g. railway_group_d) must be
-      // passed to test-series.html; using generic 'railway' hides the active plan.
-      const approvedExamKey=String(m.examKey||'railway').trim().toLowerCase();
-      window.location.replace('test-series.html?exam='+encodeURIComponent(approvedExamKey));
+let railDashboardVersion=0;
+let railUnsubscribe=null;
+async function renderRailDashboard(user,student){
+  const version=++railDashboardVersion;
+  const panel=document.getElementById('railPaidAccessPanel'),plans=document.getElementById('railPlanPanel');
+  const box=document.getElementById('railPaidTests'),status=document.getElementById('railAccessStatus');
+  if(!user||!student){panel.style.display='none';plans.style.display='';return;}
+  const memberships=student.memberships||{};
+  const active=Object.entries(memberships).filter(([key,m])=>(key==='railway'||key.startsWith('railway_'))&&railwayMembershipIsCurrent(m));
+  if(!active.length){panel.style.display='none';plans.style.display='';return;}
+  panel.style.display='block';plans.style.display='none';closeExamPayment();
+  status.textContent='🟢 Plan Active • '+active.map(([key,m])=>{
+    const e=m.expiresAt;const date=e?(typeof e.toDate==='function'?e.toDate():new Date(typeof e.seconds==='number'?e.seconds*1000:e)):null;
+    return (m.planName||examMeta[key]?.name||key)+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
+  }).join(' | ');
+  box.textContent='टेस्ट लोड होत आहेत...';
+  try{
+    const snap=await examDb.collection('testSeries').get();
+    const approved=[];
+    for(const [key,m] of active){
+      let planId=String(m.planId||'');
+      if(planId&&!planId.includes('/')){
+        try{const p=await examDb.collection('examStudyCenterPlans').doc(planId).get();if(p.exists&&p.data().planId)planId=String(p.data().planId);}catch(e){console.warn('Railway plan lookup:',e);}
+      }
+      if(planId)approved.push({key,planId,original:String(m.planId||'')});
     }
-  },err=>console.warn('Railway approval watcher:',err));
+    const tests=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      if(d.active===false||String(d.testType||d.category||'').toLowerCase()!=='paid')return;
+      if(!/^Railway($|\\s*-)/i.test(String(d.exam||'')))return;
+      if(!d.planId||!approved.some(p=>String(d.planId)===p.planId||String(d.planId)===p.original))return;
+      tests.push({id:doc.id,...d});
+    });
+    if(version!==railDashboardVersion||examAuth.currentUser?.uid!==user.uid)return;
+    tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+    box.replaceChildren();
+    const stats=document.createElement('div');stats.className='paid-stats';box.append(stats);
+    const updateStats=(done,avg)=>{
+      stats.replaceChildren();
+      for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[done,'पूर्ण टेस्ट'],[tests.length-done,'बाकी टेस्ट']]){
+        const tile=document.createElement('div');tile.className='paid-stat';const strong=document.createElement('strong');strong.textContent=n;tile.append(strong,document.createTextNode(label));stats.append(tile);
+      }
+      if(avg!==null){const p=document.createElement('p');p.textContent='सरासरी गुण: '+avg+'%';p.style.gridColumn='1 / -1';stats.append(p);}
+    };
+    updateStats(0,null);
+    if(!tests.length){const p=document.createElement('p');p.textContent='Plan Active आहे. या Plan साठी सध्या Published Paid Tests उपलब्ध नाहीत.';box.append(p);return;}
+    const grid=document.createElement('div');box.append(grid);
+    const results=new Map();
+    const render=()=>{
+      grid.replaceChildren();
+      const groups=new Map();
+      for(const t of tests){
+        const mode=String(t.testMode||'full_mock').toLowerCase();
+        const subject=String(t.subject||'');
+        const group=mode==='sectional'?'📚 Sectional • '+(subject||'विषय'):mode==='full_mock'?'📝 Full Mock Tests':mode;
+        if(!groups.has(group))groups.set(group,[]);groups.get(group).push(t);
+      }
+      for(const [label,items] of groups){
+        const details=document.createElement('details');details.className='paid-group';details.open=true;
+        const summary=document.createElement('summary');summary.textContent=label;
+        const count=document.createElement('span');count.className='paid-count';count.textContent=items.length+' टेस्ट';summary.append(count);details.append(summary);
+        const row=document.createElement('div');row.className='paid-row';
+        for(const t of items){
+          const card=document.createElement('article');card.className='paid-card';
+          const tag=document.createElement('span');tag.className='paid-tag';tag.textContent='TEST '+String(t.testNumber||'').padStart(2,'0')+(results.has(t.id)?' · पूर्ण':'');
+          const title=document.createElement('h3');title.textContent=t.title||('Railway Test '+(t.testNumber||''));
+          const info=document.createElement('p');info.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+          const btn=document.createElement('button');btn.type='button';btn.textContent='▶️ टेस्ट सुरू करा';btn.onclick=()=>{location.href='railway-cbt.html?seriesId='+encodeURIComponent(t.id)+'&exam=railway';};
+          card.append(tag,title,info,btn);row.append(card);
+        }
+        details.append(row);grid.append(details);
+      }
+    };
+    render();
+    try{
+      const rs=await examDb.collection('testResults').where('uid','==',user.uid).get();
+      if(version!==railDashboardVersion)return;
+      const ids=new Set(tests.map(t=>t.id));
+      rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);if(!old||((r.submittedAt&&r.submittedAt.seconds)||0)>((old.submittedAt&&old.submittedAt.seconds)||0))results.set(r.testSeriesId,r);}});
+      const scores=[...results.values()].map(r=>Number(r.score)/Number(r.totalQuestions)*100).filter(Number.isFinite);
+      updateStats(results.size,scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null);render();
+    }catch(e){console.warn('Railway results:',e);}
+  }catch(e){if(version===railDashboardVersion)box.textContent='Dashboard लोड करता आला नाही: '+(e.message||e);}
+}
+function watchRailwayApproval(user){
+  if(railUnsubscribe){railUnsubscribe();railUnsubscribe=null;}
+  if(!user){renderRailDashboard(null,null);return;}
+  railUnsubscribe=examDb.collection('students').doc(user.uid).onSnapshot(snap=>{
+    const d=snap.exists?(snap.data()||{}):{};
+    renderRailDashboard(user,d).then(()=>{
+      if(document.getElementById('railPaidAccessPanel').style.display==='none')return;
+      let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='railway');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
+      if(waiting)document.getElementById('railPaidAccessPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  },err=>{console.warn('Railway approval watcher:',err);document.getElementById('railAccessStatus').textContent='Plan तपासता आला नाही: '+(err.message||err);});
 }
 examAuthPersistenceReady.then(()=>examAuth.onAuthStateChanged(async user=>{
   const nav=document.querySelector('.exam-nav');
