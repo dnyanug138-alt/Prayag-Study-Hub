@@ -1,0 +1,152 @@
+<!doctype html><html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Dashboard | Prayag Study Hub</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f9;font-family:system-ui,sans-serif;color:#17324d}button,.home{cursor:pointer;border:0;border-radius:9px;background:#1769aa;color:white;padding:11px 15px;font:inherit;text-decoration:none}header{padding:14px 20px;background:#123b68;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px}#studentDashboard{margin:12px auto!important}h3{margin-top:0}select{font:inherit} .plan-card{border:1px solid #dbe5ef;border-radius:10px;padding:12px;margin:8px 0}.plan-card a{color:#1769aa;font-weight:700}.student-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.student-stat{background:#fff;border:1px solid #e4eaf2;border-radius:12px;padding:15px 8px;text-align:center}
+.student-stat strong{display:block;font-size:25px;color:#1769aa}.student-stat span{font-size:12px;color:#64748b}
+.student-dashboard-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.student-dashboard-actions button{flex:1;min-width:130px}
+@media(max-width:620px){.student-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style></head><body><header><strong>📚 Prayag Study Hub</strong><a class="home" href="index.html">🏠 Home</a></header><p id="status" style="padding:16px">Login तपासत आहे...</p><div id="studentDashboard" style="display:none;max-width:1100px;margin:25px auto;padding:18px;background:#f4f7fc;border-radius:16px;text-align:left;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div><h2 style="margin:0;color:#123b68;">🎓 Student Dashboard</h2><p id="studentWelcome" style="margin:6px 0;color:#52657d;">स्वागत आहे!</p></div>
+    <button type="button" onclick="studentLogout()">Logout</button>
+  </div>
+  <div id="myPremiumAccess" style="background:white;padding:14px;border-radius:12px;margin:14px 0;"><strong>👑 My Premium Access</strong><p>तुमचे Premium Membership तपासले जात आहे...</p></div>
+  <div class="student-stats-grid">
+    <div class="student-stat"><strong id="studentTotalTests">0</strong><span>दिलेल्या टेस्ट</span></div>
+    <div class="student-stat"><strong id="studentAverage">0%</strong><span>सरासरी गुण</span></div>
+    <div class="student-stat"><strong id="studentTotalScore">0</strong><span>एकूण मिळवलेले गुण</span></div>
+    <div class="student-stat"><strong id="studentBestScore">0%</strong><span>सर्वोत्तम कामगिरी</span></div>
+  </div>
+  <div class="student-dashboard-actions">
+    <button type="button" onclick="toggleStudentExamPicker()">📝 Start Exam</button>
+    <button type="button" onclick="document.getElementById('studentResultsPanel').scrollIntoView({behavior:'smooth'});">🏆 माझे निकाल</button>
+    <button type="button" onclick="document.getElementById('myPremiumAccess').scrollIntoView({behavior:'smooth'});">👑 माझे Premium</button>
+  </div>
+  <div id="studentExamPicker" style="display:none;background:white;padding:16px;border-radius:12px;margin:14px 0;">
+    <h3>परीक्षा निवडा</h3>
+    <p>परीक्षा निवडल्यानंतर Free किंवा Paid विभाग निवडता येईल. प्रश्न टेस्ट सुरू केल्यावरच दिसतील.</p>
+    <select id="studentExamSelect" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
+      <option value="police">पोलीस भरती</option><option value="talathi">तलाठी भरती</option><option value="health">आरोग्य सेवक</option><option value="sscchsl">SSC CHSL</option><option value="ssccgl">SSC CGL</option><option value="groupc">Combined Group C</option><option value="railway">Railway</option><option value="mpsc">MPSC</option><option value="banking">Banking</option><option value="ssc">SSC</option>
+    </select>
+    <button type="button" onclick="continueStudentExamSelection()">पुढे जा</button>
+    <button type="button" onclick="toggleStudentExamPicker(false)" style="background:#64748b;">बंद करा</button>
+  </div>
+  <div id="studentResultsPanel" style="background:white;padding:16px;border-radius:12px;margin:14px 0;">
+    <h3>🏆 माझे अलीकडील निकाल</h3><div id="studentResultsList">निकाल लोड होत आहेत...</div>
+  </div>
+  <div style="background:white;padding:16px;border-radius:12px;margin:14px 0;">
+    <h3>📈 विषयानुसार प्रगती</h3><div id="studentGrowthDetails">टेस्ट दिल्यानंतर तुमची प्रगती येथे दिसेल.</div>
+  </div>
+  <p id="studentEmail" style="color:#64748b;font-size:13px;"></p>
+</div>
+
+<script>const firebaseConfig = {
+  apiKey: "AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",
+  authDomain: "danny-competative-academy.firebaseapp.com",
+  projectId: "danny-competative-academy"
+};
+
+if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const premiumPlans = {
+  police:{name:"पोलीस भरती",firestore:"Police Bharti",offers:[]},
+  talathi:{name:"तलाठी भरती",firestore:"Talathi Bharti",offers:[]},
+  saralseva:{name:"सरळसेवा",firestore:"Saralseva",offers:[]},
+  health:{name:"आरोग्य सेवक",firestore:"Health Worker",offers:[]},
+  ssc:{name:"SSC",firestore:"SSC",offers:[]},
+  sscchsl:{name:"SSC CHSL",firestore:"SSC CHSL",offers:[]},
+  ssccgl:{name:"SSC CGL",firestore:"SSC CGL",offers:[]},
+  railway:{name:"Railway",firestore:"Railway",offers:[]},
+  groupc:{name:"Combined Group C",firestore:"Combined Group C",offers:[]},
+  mpsc:{name:"MPSC",firestore:"MPSC",offers:[]},
+  banking:{name:"Banking",firestore:"Banking",offers:[]}
+};
+function homePlanCenter(d){
+  const key=String(d.examKey||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const names={
+    police:['पोलीस भरती','police-bharti.html','👮'],
+    policebharti:['पोलीस भरती','police-bharti.html','👮'],
+    talathi:['तलाठी भरती','talathi.html','📋'],
+    talathibharti:['तलाठी भरती','talathi.html','📋'],
+    health:['आरोग्य सेवक','aarogya-sevak.html','🩺'],
+    healthworker:['आरोग्य सेवक','aarogya-sevak.html','🩺'],
+    aarogyasevak:['आरोग्य सेवक','aarogya-sevak.html','🩺'],
+    saralseva:['सरळसेवा','saralseva.html','🏛️'],
+    railway:['Railway','railway.html','🚆'],
+    rrb:['Railway','railway.html','🚆'],
+    rrbgroupd:['Railway','railway.html','🚆'],
+    rrbntpc:['Railway','railway.html','🚆'],
+    rrbntpcug:['Railway','railway.html','🚆'],
+    railwaygroupd:['Railway','railway.html','🚆'],
+    railwayntpc:['Railway','railway.html','🚆'],
+    ssc:['SSC','ssc.html','📝'],
+    sscchsl:['SSC CHSL','ssc-chsl.html','📝'],
+    ssccgl:['SSC CGL','ssc-cgl.html','🎓'],
+    sscmts:['SSC MTS','ssc-mts.html','📘'],
+    sscgd:['SSC GD','ssc-gd.html','🛡️'],
+    groupc:['Combined Group C','mpsc-group-c.html','🏢'],
+    combinedgroupc:['Combined Group C','mpsc-group-c.html','🏢']
+  };
+  return names[key] || null;
+}
+function toggleStudentExamPicker(force){
+  const box=document.getElementById('studentExamPicker');
+  if(!box)return;
+  box.style.display=(force===undefined ? box.style.display==='none' : force) ? 'block' : 'none';
+  if(box.style.display==='block') box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function continueStudentExamSelection(){
+  if(!auth.currentUser){alert('परीक्षा सुरू करण्यासाठी Login करा.');return;}
+  const key=document.getElementById('studentExamSelect').value;
+  toggleStudentExamPicker(false);
+  const center=homePlanCenter({examKey:key}); if(center) location.href=center[1];
+}
+async function loadStudentDashboard(user){
+  const welcome=document.getElementById('studentWelcome');
+  const email=document.getElementById('studentEmail');
+  try{
+    const profile=await db.collection('students').doc(user.uid).get();
+    const name=(profile.exists && profile.data().name) || user.displayName || 'विद्यार्थी';
+    if(welcome) welcome.textContent='स्वागत आहे, '+name+'!';
+    if(email) email.textContent='Email: '+(user.email||'');
+    const snap=await db.collection('testResults').where('uid','==',user.uid).limit(100).get();
+    const results=[];snap.forEach(doc=>results.push(doc.data()));
+    results.sort((a,b)=>{const ta=a.createdAt?.toDate?a.createdAt.toDate().getTime():0;const tb=b.createdAt?.toDate?b.createdAt.toDate().getTime():0;return tb-ta;});
+    const total=results.length;
+    const totalScore=results.reduce((n,r)=>n+(Number(r.score)||0),0);
+    const totalQuestions=results.reduce((n,r)=>n+(Number(r.totalQuestions)||0),0);
+    const avg=totalQuestions?Math.round(totalScore/totalQuestions*100):null;
+    const best=results.reduce((m,r)=>Math.max(m,Number(r.totalQuestions)?(Number(r.score)||0)/Number(r.totalQuestions)*100:0),0);
+    document.getElementById('studentTotalTests').textContent=total;
+    document.getElementById('studentAverage').textContent=avg===null?'—':avg+'%';
+    document.getElementById('studentTotalScore').textContent=totalScore;
+    document.getElementById('studentBestScore').textContent=totalQuestions?Math.round(best)+'%':'—';
+    const list=document.getElementById('studentResultsList');
+    if(!total){list.textContent='अजून टेस्ट दिलेली नाही. Start Exam वर क्लिक करून पहिली टेस्ट द्या.';}
+    else{
+      list.innerHTML='';
+      results.slice(0,10).forEach(r=>{
+        const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #e5eaf1';
+        const title=document.createElement('strong');title.textContent=r.testName||'Mock Test';
+        const detail=document.createElement('div');detail.style.cssText='font-size:13px;color:#64748b';detail.textContent=Number(r.totalQuestions)>0 ? (Number(r.score)||0)+' / '+Number(r.totalQuestions)+' गुण • '+Math.round((Number(r.score)||0)/Number(r.totalQuestions)*100)+'%' : 'गुणांची संपूर्ण माहिती उपलब्ध नाही';
+        row.append(title,detail);list.append(row);
+      });
+    }
+    const growth=document.getElementById('studentGrowthDetails');
+    if(total){const byExam={};results.forEach(r=>{const k=r.exam||r.testName||'इतर';byExam[k]=byExam[k]||{score:0,total:0,count:0};byExam[k].score+=Number(r.score)||0;byExam[k].total+=Number(r.totalQuestions)||0;byExam[k].count++;});growth.innerHTML='';Object.entries(byExam).forEach(([k,v])=>{const p=document.createElement('p');p.textContent=k+': '+(v.total?Math.round(v.score/v.total*100):0)+'% ('+v.count+' टेस्ट)';growth.append(p);});}
+  }catch(error){console.error('Student dashboard load error',error);document.getElementById('studentResultsList').textContent='निकाल लोड करता आले नाहीत. Firestore Rules तपासा.';}
+}
+
+async function loadMyPremiumAccess(){
+ const box=document.getElementById('myPremiumAccess');
+ try{const user=auth.currentUser;if(!user)return;const snap=await db.collection('students').doc(user.uid).get();const ms=snap.exists?(snap.data().memberships||{}):{};box.replaceChildren();const h=document.createElement('h3');h.textContent='👑 My Active Plans';box.append(h);let count=0;
+ for(const [key,plan] of Object.entries(premiumPlans)){const m=ms[key];if(!m||m.active!==true||!m.expiresAt)continue;const date=m.expiresAt.toDate?m.expiresAt.toDate():new Date(m.expiresAt);if(!(date.getTime()>Date.now()))continue;count++;const card=document.createElement('div');card.className='plan-card';const title=document.createElement('strong');title.textContent=plan.name+' • Active';const p=document.createElement('p');p.textContent='वैधता: '+date.toLocaleDateString('en-IN')+' पर्यंत • '+Math.ceil((date-Date.now())/86400000)+' दिवस शिल्लक';card.append(title,p);const center=homePlanCenter({examKey:key});if(center){const a=document.createElement('a');a.href=center[1];a.textContent='अभ्यास केंद्र उघडा →';card.append(a);}box.append(card);}
+ if(!count){const p=document.createElement('p');p.textContent='सध्या कोणताही Active Plan नाही.';box.append(p);}
+ }catch(e){box.textContent='प्लॅन लोड झाले नाहीत. पेज Refresh करा.';}}
+function studentLogout(){auth.signOut().then(()=>location.replace('index.html')).catch(()=>alert('Logout झाले नाही.'));}
+auth.onAuthStateChanged(user=>{if(!user){location.replace('index.html');return;}document.getElementById('status').hidden=true;document.getElementById('studentDashboard').style.display='block';loadMyPremiumAccess();loadStudentDashboard(user);});
+</script></body></html>
