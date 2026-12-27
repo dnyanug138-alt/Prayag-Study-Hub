@@ -132,7 +132,7 @@ async function loadFreeTests(){
 async function loadPaidTests(){
  const status=document.getElementById('paidTestStatus'),grid=document.getElementById('paidTestGrid');
  try{
-  const snap=await db.collection('testSeries').where('exam','==','SSC MTS').get();const tests=[];
+  const snap=await db.collection('testSeries').where('exam','==','SSC - MTS').get();const tests=[];
   snap.forEach(doc=>{const d=doc.data()||{};const type=String(d.testType||d.category||'').trim().toLowerCase();if(d.active===false||type!=='paid')return;tests.push({id:doc.id,...d});});
   tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));grid.innerHTML='';
   tests.forEach(t=>{const card=document.createElement('article');card.className='test-card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'SSC MTS Paid Test');const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ Paid Test सुरू करा';b.onclick=()=>location.href='ssc-mts-cbt.html?seriesId='+encodeURIComponent(t.id);card.append(h,p,b);grid.appendChild(card);});
@@ -163,7 +163,7 @@ async function renderMtsDashboard(user,studentSnap=null){
   if(paidPanel)paidPanel.style.display='none';
   if(plansPanel&&panel.parentNode!==plansPanel.parentNode)plansPanel.parentNode.insertBefore(panel,plansPanel);
   status.textContent='🟢 Plan Active • '+(membership.planName||'SSC MTS')+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
-  const series=await db.collection('testSeries').where('exam','==','SSC MTS').get();
+  const series=await db.collection('testSeries').where('exam','==','SSC - MTS').get();
   const tests=[];
   series.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||d.category||'').trim().toLowerCase()!=='paid')return;if(d.planId&&membership.planId&&d.planId!==membership.planId)return;tests.push({...d,id:doc.id});});
   tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
