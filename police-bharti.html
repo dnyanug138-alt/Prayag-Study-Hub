@@ -126,6 +126,16 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <p class="small" style="margin-top:13px">टीप: टेस्टची प्रत्यक्ष उपलब्धता आणि प्रवेश Admin Panel मध्ये तयार केलेल्या व मंजूर केलेल्या टेस्ट/प्लॅननुसार असेल.</p>
   </section>
 </main>
+<dialog id="policeLogin" style="border:0;border-radius:16px;padding:24px;width:min(90vw,380px);box-sizing:border-box;color:#17324d;background:white">
+  <h2>👤 Student Login</h2><p id="policeLoginReason">पुढे जाण्यासाठी Login करा.</p>
+  <form id="policeLoginForm" style="display:grid;gap:12px">
+    <label>Email <input id="policeEmail" type="email" autocomplete="email" required></label>
+    <label>Password <input id="policePassword" type="password" autocomplete="current-password" required></label>
+    <p id="policeLoginError" role="status"></p>
+    <button class="primary" type="submit" id="policeLoginSubmit">Login करा</button>
+    <button type="button" id="policeLoginCancel">Cancel</button>
+  </form>
+</dialog>
 <footer class="footer">© Prayag Study Hub • Learn Today • Lead Tomorrow</footer>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
@@ -137,6 +147,28 @@ const db=firebase.firestore();
 const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
   .catch(e=>{console.error('Firebase LOCAL persistence setup failed:',e);throw e;});
 
+let policeLoginAction=null;
+function openPoliceLogin(reason,action){
+  policeLoginAction=action;
+  document.getElementById('policeLoginReason').textContent=reason;
+  document.getElementById('policeLoginError').textContent='';
+  const dlg=document.getElementById('policeLogin');
+  if(!dlg.open)dlg.showModal();
+}
+const policeLoginDialog=document.getElementById('policeLogin');
+document.getElementById('policeLoginCancel').onclick=()=>policeLoginDialog.close();
+policeLoginDialog.addEventListener('close',()=>{policeLoginAction=null;document.getElementById('policePassword').value='';});
+document.getElementById('policeLoginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('policeLoginSubmit'),err=document.getElementById('policeLoginError');btn.disabled=true;err.textContent='Login होत आहे...';
+  try{
+    await policeAuthPersistenceReady;
+    await auth.signInWithEmailAndPassword(document.getElementById('policeEmail').value.trim(),document.getElementById('policePassword').value);
+    const action=policeLoginAction;policeLoginAction=null;policeLoginDialog.close();
+    await loadPolicePaidTests();
+    if(action)action();
+  }catch(e){err.textContent='Login करता आले नाही. Email आणि Password तपासा. '+(e.code||'');}
+  finally{btn.disabled=false;}
+});
 let selectedPlan=null;
 function makePlanCard(plan){
   const card=document.createElement('article');
@@ -165,21 +197,8 @@ async function loadPolicePlans(){
   }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
 }
 function choosePlan(plan){
-  if(!auth.currentUser){
-    try{
-      const pendingUrl='police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox';
-      // Login नंतर Firestore fetch वर अवलंबून न राहता निवडलेला Plan जतन करा.
-      localStorage.setItem('prayagPendingPoliceSelectedPlan',JSON.stringify({
-        id:plan.id, planId:plan.planId||plan.id, name:plan.name,
-        price:Number(plan.price)||0, days:Number(plan.days)||0,
-        features:Array.isArray(plan.features)?plan.features:[],
-        requestType:plan.requestType||''
-      }));
-      localStorage.setItem('prayagPendingStudyCenter',JSON.stringify({url:pendingUrl}));
-    }catch(e){console.warn('Police plan could not be saved before login:',e)}
-    window.location.href='index.html?returnTo='+encodeURIComponent('police-bharti.html?pendingPlanId='+encodeURIComponent(plan.id)+'#purchaseBox')+'#studentAuthPanel';
-    return;
-  }
+  if(!auth.currentUser){openPoliceLogin('Plan निवडण्यासाठी Student Login करा.',()=>choosePlan(plan));return;}
+  if(policePaidVisible()){document.getElementById('policePaidAccessPanel').scrollIntoView({behavior:'smooth'});return;}
   selectedPlan=plan;
   document.getElementById('chosenPlan').textContent=plan.name+' | ₹'+plan.price+(plan.days?' | '+plan.days+' दिवस':'');
   document.getElementById('purchaseBox').style.display='block';
@@ -196,7 +215,7 @@ async function restorePendingPolicePlan(){
   const purchaseBox=document.getElementById('purchaseBox');
   const chosenPlan=document.getElementById('chosenPlan');
   const paymentMessage=document.getElementById('paymentMessage');
-  if(!purchaseBox || !chosenPlan)return;
+  if(!purchaseBox || !chosenPlan || policePaidVisible())return;
   try{
     let saved=null;
     try{saved=JSON.parse(localStorage.getItem('prayagPendingPoliceSelectedPlan')||'null')}catch(e){}
@@ -229,6 +248,7 @@ async function restorePendingPolicePlan(){
   }
 }
 
+function policePaidVisible(){return document.getElementById('policePaidAccessPanel').style.display==='block';}
 function policeMembershipCurrent(m){
   if(!m||m.active!==true)return false;
   if(!m.expiresAt)return true;
@@ -275,7 +295,7 @@ async function loadPolicePaidTests(){
           const c=document.createElement('article');c.className='plan';c.style.cssText='flex:0 0 220px;scroll-snap-align:start';
           const title=document.createElement('h3');title.textContent=t.title||('Test '+(t.testNumber||''));
           const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-          const b=document.createElement('button');b.type='button';b.textContent=results.has(t.id)?'पुन्हा सोडवा':'▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
+          const b=document.createElement('button');b.type='button';b.textContent=results.has(t.id)?'पुन्हा सोडवा':'▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
           c.append(title,p,b);row.appendChild(c);
         }
         grid.appendChild(row);
@@ -305,10 +325,8 @@ async function sendPolicePaymentRequest(){
 let freeCbtState = null;
 let freeCbtTimer = null;
 function goToStudentLoginForFreeTest(){
-  const selected = new URLSearchParams(window.location.search).get('freeTest');
-  const target = 'police-bharti.html' + (selected ? '?freeTest='+encodeURIComponent(selected) : '') + '#free-tests';
-  const returnTo = encodeURIComponent(target);
-  window.location.href = 'index.html?returnTo='+returnTo+'#studentAuthPanel';
+  const n=Number(new URLSearchParams(location.search).get('freeTest'));
+  openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',()=>{if(n>=1&&n<=10)startPoliceFreeTest(n);});
 }
 function buildFreeTestCards(){
   const grid=document.getElementById('freeTestSeriesGrid'); if(!grid)return; grid.innerHTML='';
@@ -326,18 +344,7 @@ async function startPoliceFreeTest(testNumber){
 
   const user=auth.currentUser;
 
-  // Login नसल्यास निवडलेली टेस्ट दोन ठिकाणी सुरक्षित ठेवा.
-  // Login झाल्यावर index.html निवडलेली टेस्ट परत उघडेल.
-  if(!user){
-    try{
-      localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
-      sessionStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
-    }catch(e){}
-    const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
-    const loginUrl='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+encodeURIComponent(testNumber)+'#studentAuthPanel';
-    window.location.replace(loginUrl);
-    return;
-  }
+  if(!user){openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',()=>startPoliceFreeTest(testNumber));return;}
 
   // Login झालेला विद्यार्थी परत आल्यावर URL मधील freeTest असल्यास तोच test थेट सुरू होईल.
   try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
@@ -484,7 +491,7 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
 
     // इतर विद्यार्थी सुविधा स्वतंत्रपणे लोड करा.
     // URL मध्ये pendingPlanId असल्यास payment section restore होईपर्यंत पुन्हा प्रयत्न करा.
-    restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan restore:',e));
+    if(!policePaidVisible()) restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan restore:',e));
     loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
     watchPoliceApproval(user);
   }
