@@ -126,11 +126,30 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <p class="small" style="margin-top:13px">टीप: टेस्टची प्रत्यक्ष उपलब्धता आणि प्रवेश Admin Panel मध्ये तयार केलेल्या व मंजूर केलेल्या टेस्ट/प्लॅननुसार असेल.</p>
   </section>
 </main>
-<dialog id="policeLogin" style="border:0;border-radius:16px;padding:24px;width:min(90vw,380px);box-sizing:border-box;color:#17324d;background:white">
-  <h2 style="margin:0 0 6px">📚 Student Login</h2>
-  <p style="margin:0 0 12px;color:#475569">Prayag Study Hub • पोलीस भरती CBT</p>
-  <p id="policeLoginReason">पुढे जाण्यासाठी Login करा.</p>
-  <form id="policeLoginForm" style="display:grid;gap:12px">
+<style>
+#policeLogin{border:1px solid #c9dce9;border-radius:22px;padding:0;width:min(90vw,400px);max-height:90vh;box-sizing:border-box;color:#17324d;background:#eff6fa;overflow:auto;box-shadow:0 18px 50px #102c4660}
+#policeLogin::backdrop{background:rgba(20,40,60,.36)}
+#policeLogin .policeLoginHead{background:linear-gradient(120deg,#073153,#006bb2);color:white;text-align:center;padding:24px 12px}
+#policeLogin .policeLoginHead h2{color:white;margin:10px 0 8px;font-size:26px}
+#policeLogin .policeLoginHead p{color:#e1f2ff;margin:0;font-size:15px}
+#policeLoginForm{display:grid;gap:14px;padding:24px;box-sizing:border-box}
+#policeLoginForm label{display:grid;gap:8px;font-weight:700;color:#17324d}
+#policeLoginForm input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #cbd5df;border-radius:12px;background:#fff;color:#17324d;font-size:16px}
+#policeLoginForm button{width:100%;padding:13px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+#policeLoginSubmit{background:#006bb2;color:white;border:0}
+#policeLoginCancel{background:white;color:#334155;border:1px solid #cbd5df}
+#policeLoginReason{margin:0;padding:0 24px;color:#475569;font-size:13px}
+#policeLoginError:empty{display:none}
+#policeLoginError{margin:0;color:#b91c1c;font-size:14px}
+</style>
+<dialog id="policeLogin">
+  <div class="policeLoginHead">
+    <div style="font-size:38px">📚</div>
+    <h2>Student Login</h2>
+    <p>Prayag Study Hub • पोलीस भरती CBT</p>
+  </div>
+  <p id="policeLoginReason" style="padding-top:12px">पुढे जाण्यासाठी Login करा.</p>
+  <form id="policeLoginForm">
     <label>Email <input id="policeEmail" type="email" autocomplete="email" placeholder="तुमचा Email" required></label>
     <label>Password <input id="policePassword" type="password" autocomplete="current-password" placeholder="Password" required></label>
     <p id="policeLoginError" role="status"></p>
