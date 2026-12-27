@@ -116,7 +116,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <p id="paymentMessage" role="status"></p>
   </section>
   <section id="policePaidAccessPanel" class="plans-panel" style="display:none;">
-    <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PREMIUM ACCESS</span></div>
+    <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>तुमच्या प्लॅनमधील उपलब्ध टेस्ट येथे दिसतील.</p></div><span class="live-pill">PLAN ACTIVE</span></div>
     <div id="policeAccessStatus" class="status">Payment Approval तपासत आहोत...</div>
     <div id="policePaidTests" class="plan-grid"></div>
   </section>
@@ -192,6 +192,7 @@ async function restorePendingPolicePlan(){
   const params=new URLSearchParams(window.location.search);
   const pendingPlanId=params.get('pendingPlanId');
   if(!pendingPlanId)return;
+  if(auth.currentUser){const st=await db.collection('students').doc(auth.currentUser.uid).get();if(policeMembershipCurrent((st.data()||{}).memberships?.police))return;}
   const purchaseBox=document.getElementById('purchaseBox');
   const chosenPlan=document.getElementById('chosenPlan');
   const paymentMessage=document.getElementById('paymentMessage');
@@ -228,32 +229,69 @@ async function restorePendingPolicePlan(){
   }
 }
 
+function policeMembershipCurrent(m){
+  if(!m||m.active!==true)return false;
+  if(!m.expiresAt)return true;
+  const e=m.expiresAt;
+  const ms=typeof e.toMillis==='function'?e.toMillis():(typeof e.seconds==='number'?e.seconds*1000:new Date(e).getTime());
+  return Number.isFinite(ms)&&ms>Date.now();
+}
 async function loadPolicePaidTests(){
   const panel=document.getElementById('policePaidAccessPanel'),box=document.getElementById('policePaidTests'),status=document.getElementById('policeAccessStatus');
+  const plans=document.getElementById('policePremiumPlansTop'),purchase=document.getElementById('purchaseBox');
   if(!panel||!box||!status)return;
-  const user=auth.currentUser;if(!user){panel.style.display='none';return;}
+  const user=auth.currentUser;
+  if(!user){panel.style.display='none';plans.style.display='';return;}
   try{
     const snap=await db.collection('students').doc(user.uid).get();
+    if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
     const data=snap.exists?(snap.data()||{}):{};
-    const membership=data.memberships&&data.memberships.police;
-    let accessType='',planId='';
-    if(membership&&membership.active===true){accessType='paid';planId=membership.planId||'';}
-    if(!accessType){panel.style.display='none';return;}
-    panel.style.display='block';
+    const m=data.memberships&&data.memberships.police;
+    if(!policeMembershipCurrent(m)){panel.style.display='none';plans.style.display='';return;}
+    plans.style.display='none';purchase.style.display='none';
+    plans.parentNode.insertBefore(panel,plans);
+    panel.style.display='block';status.textContent='🟢 Plan Active • '+(m.planName||'पोलीस भरती');
+    if(m.expiresAt){
+      const e=m.expiresAt;const date=typeof e.toDate==='function'?e.toDate():new Date(typeof e.seconds==='number'?e.seconds*1000:e);
+      if(Number.isFinite(date.getTime()))status.textContent+=' • वैधता: '+date.toLocaleDateString('mr-IN');
+    }
+    box.replaceChildren();
     const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
-    const tests=[];seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const type=String(d.testType||'free').toLowerCase();if(type!=='paid')return;if(accessType==='paid'&&d.planId&&planId&&d.planId!==planId)return;tests.push({id:doc.id,...d});});
+    const tests=[];
+    seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId&&m.planId&&d.planId!==m.planId)return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-    if(!tests.length){status.textContent='तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.';box.innerHTML='';return;}
-    status.textContent='🟢 Premium Plan Active';
-    box.innerHTML='';
-    tests.forEach(t=>{
-      const card=document.createElement('article');card.className='plan';
-      const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Police Bharti Test');
-      const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-      const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>window.location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
-      card.append(h,p,b);box.appendChild(card);
-    });
-  }catch(e){panel.style.display='block';status.textContent='Test Series लोड करता आली नाही: '+(e.message||e);box.innerHTML='';}
+    const stats=document.createElement('p');stats.className='status';stats.textContent='📊 उपलब्ध टेस्ट: '+tests.length+' • पूर्ण: — • सरासरी: —';box.appendChild(stats);
+    const grid=document.createElement('div');grid.style.gridColumn='1 / -1';box.appendChild(grid);
+    const results=new Map();
+    function render(){
+      grid.replaceChildren();
+      const groups=new Map();
+      tests.forEach(t=>{const key=t.testMode==='sectional'?(t.subject||'other'):'full';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
+      const labels={full:'📝 Full Mock Tests',maths:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
+      for(const [key,items] of groups){
+        const h=document.createElement('h3');h.textContent=(labels[key]||key)+' • '+items.length+' टेस्ट';grid.appendChild(h);
+        const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;overflow-x:auto;padding:8px 0;scroll-snap-type:x proximity';
+        for(const t of items){
+          const c=document.createElement('article');c.className='plan';c.style.cssText='flex:0 0 220px;scroll-snap-align:start';
+          const title=document.createElement('h3');title.textContent=t.title||('Test '+(t.testNumber||''));
+          const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+          const b=document.createElement('button');b.type='button';b.textContent=results.has(t.id)?'पुन्हा सोडवा':'▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';
+          c.append(title,p,b);row.appendChild(c);
+        }
+        grid.appendChild(row);
+      }
+    }
+    if(!tests.length){stats.textContent='तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.';return;}
+    render();
+    try{
+      const rs=await db.collection('testResults').where('uid','==',user.uid).get();
+      const ids=new Set(tests.map(t=>t.id));
+      rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);if(!old||((r.submittedAt&&r.submittedAt.seconds)||0)>((old.submittedAt&&old.submittedAt.seconds)||0))results.set(r.testSeriesId,r);}});
+      const scores=[...results.values()].map(r=>Number(r.score)/Number(r.totalQuestions)*100).filter(Number.isFinite);
+      stats.textContent='📊 उपलब्ध टेस्ट: '+tests.length+' • पूर्ण: '+results.size+' • सरासरी: '+(scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—');
+      render();
+    }catch(e){console.warn('Police results:',e);}
+  }catch(e){panel.style.display='block';status.textContent='Test Series लोड करता आली नाही: '+(e.message||e);}
 }
 async function sendPolicePaymentRequest(){
   const user=auth.currentUser,txn=document.getElementById('txnId').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');
@@ -429,9 +467,10 @@ function watchPoliceApproval(user){
     const d=snap.exists?(snap.data()||{}):{};
     const m=d.memberships&&d.memberships.police;
     const active=!!(m&&m.active===true);
-    if(!active)return;
+    if(!active){loadPolicePaidTests();return;}
+    loadPolicePaidTests();
     let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='police');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
-    if(waiting)window.location.replace('test-series.html?exam=police');
+    if(waiting)loadPolicePaidTests().then(()=>document.getElementById('policePaidAccessPanel').scrollIntoView({behavior:'smooth',block:'start'}));
   },err=>console.warn('Police approval watcher:',err));
 }
 policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
