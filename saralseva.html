@@ -334,6 +334,32 @@ footer{padding:12px 8px!important;font-size:11px!important}
 #saralFreeGrid .saral-free-card p{font-size:12px!important}
 @media(max-width:600px){#saralFreeGrid .saral-free-exam-group{padding:9px!important}#saralFreeGrid .saral-free-card{flex-basis:min(210px,82%)!important}}
 </style>
+<style id="saralseva-free-dashboard-match">
+/* Match the Police Bharti Free Dashboard visual language without touching paid panels. */
+#saral-free-tests.free-series-panel{border:1px solid #cbdcf0!important;background:linear-gradient(145deg,#f2f7ff,#fff)!important;box-shadow:0 10px 28px #123d7014!important}
+#saralFreeGrid{display:block!important;margin-top:12px!important}
+#saralFreeStats:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 18px!important}
+#saralFreeStats>div{background:#fff!important;border:1px solid #d9e6f5!important;border-radius:12px!important;text-align:center!important;padding:10px 4px!important;font-size:12px!important;color:#475569!important}
+#saralFreeStats strong{display:block!important;color:#174f87!important;font-size:22px!important;line-height:1.3!important}
+#saralFreeGrid .saral-free-exam-group{border:0!important;background:transparent!important;padding:0!important;margin:0!important}
+#saralFreeGrid .saral-free-exam-title{font-size:15px!important;color:#123d70!important;margin:12px 0 8px!important;font-weight:800!important}
+#saralFreeGrid .saral-free-group,#saralFreeGrid .saral-free-subgroup{border:1px solid #d5e3f2!important;border-radius:15px!important;background:#fff!important;margin:12px 0!important;overflow:hidden!important}
+#saralFreeGrid .saral-free-group>summary,#saralFreeGrid .saral-free-subgroup>summary{cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:14px!important;font-weight:800!important;color:#123d70!important;list-style:none!important;font-size:15px!important}
+#saralFreeGrid .saral-free-group>summary::-webkit-details-marker,#saralFreeGrid .saral-free-subgroup>summary::-webkit-details-marker{display:none!important}
+#saralFreeGrid .saral-free-group>summary:after,#saralFreeGrid .saral-free-subgroup>summary:after{content:'⌄';font-size:20px!important}
+#saralFreeGrid .saral-free-group[open]>summary:after,#saralFreeGrid .saral-free-subgroup[open]>summary:after{content:'⌃'}
+#saralFreeGrid .saral-free-count{margin-left:auto!important;background:#eaf2ff!important;border-radius:20px!important;padding:3px 9px!important;font-size:12px!important;white-space:nowrap!important;color:#174f87!important}
+#saralFreeGrid .saral-free-strip{display:flex!important;gap:12px!important;overflow-x:auto!important;padding:12px!important;scroll-snap-type:x proximity!important;border-top:1px solid #e2eaf4!important;-webkit-overflow-scrolling:touch!important}
+#saralFreeGrid .saral-free-card{flex:0 0 min(240px,85%)!important;min-width:0!important;max-width:none!important;scroll-snap-align:start!important;border:1px solid #d6e3f2!important;border-radius:14px!important;background:#f8fbff!important;padding:14px!important;display:flex!important;flex-direction:column!important;gap:8px!important;box-shadow:none!important}
+#saralFreeGrid .saral-free-card h3{font-size:16px!important;line-height:1.4!important;margin:0!important;color:#123d70!important;overflow-wrap:anywhere!important}
+#saralFreeGrid .saral-free-card p{font-size:13px!important;color:#475569!important;margin:0!important;flex:1!important}
+#saralFreeGrid .saral-free-card button{border:0!important;border-radius:10px!important;background:#1769aa!important;color:#fff!important;padding:10px!important;font-size:14px!important;font-weight:700!important;cursor:pointer!important;width:100%!important;margin-top:6px!important}
+#saralFreeGrid .saral-free-no{font-size:11px!important;font-weight:700!important;color:#1769aa!important;letter-spacing:.5px!important}
+#saralFreeGrid .saral-free-empty{margin:0!important;padding:0 14px 12px!important;color:#64748b!important;font-size:13px!important}
+#saralFreeGrid .saral-free-subgroup{margin:8px 12px!important;border-radius:12px!important}
+#saralFreeGrid .saral-free-subgroup>summary{font-size:13px!important;padding:10px 12px!important}
+@media(max-width:600px){#saralFreeStats strong{font-size:18px!important}#saralFreeGrid .saral-free-group>summary{padding:11px!important;font-size:14px!important}#saralFreeGrid .saral-free-strip{padding:9px!important;gap:8px!important}#saralFreeGrid .saral-free-card{flex-basis:min(205px,85%)!important;padding:11px!important}#saralFreeGrid .saral-free-card h3{font-size:14px!important}}
+</style>
 </head>
 <body>
 <header class="saral-header">
@@ -498,20 +524,34 @@ async function loadSaralFreeTests(){
     else if(mode.includes('full')||mode.includes('mock')||!mode)fullTests.push(t);
     else otherTests.push(t);
    });
-   const ordered=[];
-   if(topicGroups.size)for(const [topic,items] of topicGroups)ordered.push({title:'📚 Topic नुसार Test • '+topic,items,kind:'topic'});
-   if(mixTests.length)ordered.push({title:'🔀 Mix Question Test',items:mixTests,kind:'mix'});
-   if(sectionalGroups.size)for(const [section,items] of sectionalGroups)ordered.push({title:'📝 Sectional Test • '+section,items,kind:'sectional'});
-   if(fullTests.length)ordered.push({title:'🏆 Full Test',items:fullTests,kind:'full'});
-   if(otherTests.length)ordered.push({title:'📋 इतर प्रकाशित टेस्ट',items:otherTests,kind:'other'});
+   const ordered=[
+    {title:'📚 Topic-wise Tests',items:[...topicGroups.entries()].flatMap(([topic,items])=>items),kind:'topic'},
+    {title:'🔀 Mix Question Tests',items:mixTests,kind:'mix'},
+    {title:'📖 Sectional Tests',items:[...sectionalGroups.entries()].flatMap(([section,items])=>items),kind:'sectional'},
+    {title:'📝 Full Tests',items:fullTests,kind:'full'}
+   ];
    const examSection=document.createElement('section');examSection.className='saral-free-exam-group';
    const examHeading=document.createElement('h3');examHeading.className='saral-free-exam-title';examHeading.textContent='📝 '+g.meta.label+' • '+g.tests.length+' Published टेस्ट';examSection.append(examHeading);
    ordered.forEach(group=>{
     const section=document.createElement('details');section.className='saral-free-group';section.open=group.kind==='full'||group.kind==='topic';
     const summary=document.createElement('summary');const name=document.createElement('span');name.textContent=group.title;const count=document.createElement('span');count.className='saral-free-count';count.textContent=group.items.length+' टेस्ट';summary.append(name,count);section.append(summary);
-    const strip=document.createElement('div');strip.className='saral-free-strip';
-    group.items.forEach((t,i)=>{const card=document.createElement('article');card.className='saral-free-card';const no=document.createElement('span');no.className='saral-free-no';no.textContent='TEST '+String(t.testNumber||i+1).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startSaralFreeTest(t));card.append(no,h,p,b);strip.append(card)});
-    section.append(strip);examSection.append(section);
+    if(!group.items.length){const empty=document.createElement('p');empty.className='saral-free-empty';empty.textContent='सध्या टेस्ट उपलब्ध नाही.';section.append(empty);examSection.append(section);return;}
+    const subgroups=new Map();
+    group.items.forEach(t=>{const key=group.kind==='topic'?String(t.subject||t.section||t.topic||'इतर विषय'):group.kind==='sectional'?String(t.subject||t.section||'विषयनिहाय सराव'):'';if(!subgroups.has(key))subgroups.set(key,[]);subgroups.get(key).push(t)});
+    if(group.kind==='topic'||group.kind==='sectional'){
+     subgroups.forEach((items,sub)=>{
+      const subdetails=document.createElement('details');subdetails.className='saral-free-subgroup';subdetails.open=true;
+      const subsummary=document.createElement('summary');subsummary.textContent=sub+' • '+items.length+' टेस्ट';subdetails.append(subsummary);
+      const strip=document.createElement('div');strip.className='saral-free-strip';
+      items.forEach((t,i)=>{const card=document.createElement('article');card.className='saral-free-card';const no=document.createElement('span');no.className='saral-free-no';no.textContent='TEST '+String(t.testNumber||i+1).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startSaralFreeTest(t));card.append(no,h,p,b);strip.append(card)});
+      subdetails.append(strip);section.append(subdetails);
+     });
+    }else{
+     const strip=document.createElement('div');strip.className='saral-free-strip';
+     group.items.forEach((t,i)=>{const card=document.createElement('article');card.className='saral-free-card';const no=document.createElement('span');no.className='saral-free-no';no.textContent='TEST '+String(t.testNumber||i+1).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startSaralFreeTest(t));card.append(no,h,p,b);strip.append(card)});
+     section.append(strip);
+    }
+    examSection.append(section);
    });
    grid.append(examSection);
   });
