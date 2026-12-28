@@ -572,74 +572,16 @@ async function buildFreeTestCards(){
 }
 async function startPoliceFreeTest(testNumber){
   testNumber=Number(testNumber);
-  if(!(testNumber>=1 && testNumber<=10)) return;
-
+  if(!Number.isInteger(testNumber) || testNumber<1 || testNumber>10) return;
   const user=auth.currentUser;
-
-  if(!user){openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',()=>startPoliceFreeTest(testNumber));return;}
-
-  // Login झालेला विद्यार्थी परत आल्यावर URL मधील freeTest असल्यास तोच test थेट सुरू होईल.
-  try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
-
-  const box=document.getElementById('freeCbtBox');
-  const status=document.getElementById('freeSeriesStatus');
-  if(!box || !status) return;
-
-  box.style.display='block';
-  box.innerHTML='<p>मोफत टेस्ट '+testNumber+' चे प्रश्न लोड होत आहेत...</p>';
-  status.textContent='Student Login यशस्वी. टेस्ट '+testNumber+' सुरू करण्यासाठी प्रश्न लोड होत आहेत...';
-
-  try{
-    const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
-    const questions=[];
-
-    snap.forEach(doc=>{
-      const d=doc.data()||{};
-      const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
-      const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
-
-      // Admin Panel मधून तयार केलेल्या Free Police Test क्रमांकानुसार प्रश्न निवडा.
-      if(
-        savedType==='free' &&
-        savedTestNumber===testNumber &&
-        d.active!==false
-      ){
-        questions.push({...d,_id:doc.id});
-      }
-    });
-
-    questions.sort((a,b)=>
-      (Number(a.questionNumber)||Number(a.order)||Number(a.questionNo)||0) -
-      (Number(b.questionNumber)||Number(b.order)||Number(b.questionNo)||0)
-    );
-
-    if(questions.length!==100){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>ही टेस्ट सुरू करण्यासाठी नेमके 100 प्रश्न आवश्यक आहेत. सध्या '+questions.length+' प्रश्न उपलब्ध आहेत. Admin Panel मध्ये पूर्ण प्रश्नसंच Publish करा.</p>';
-      status.textContent='Test '+testNumber+' मध्ये 100 प्रश्न पूर्ण नाहीत.';
-      return;
-    }
-    const subjectCounts={maths:0,gk:0,reasoning:0,marathi:0};
-    questions.forEach(q=>{const subject=String(q.subject||'').trim().toLowerCase();if(Object.prototype.hasOwnProperty.call(subjectCounts,subject))subjectCounts[subject]++;});
-    const subjectLabels={maths:'अंकगणित',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-    const wrongSubjects=Object.entries(subjectCounts).filter(([key,count])=>count!==25);
-    if(wrongSubjects.length){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>प्रत्येक विषयाचे नेमके 25 प्रश्न आवश्यक आहेत. सध्याची संख्या: '+Object.entries(subjectCounts).map(([key,count])=>subjectLabels[key]+' '+count).join(', ')+'. कृपया Admin Panel मध्ये विषय तपासा.</p>';
-      status.textContent='Test '+testNumber+' चा विषयानुसार प्रश्नवाटप अपूर्ण आहे.';
-      return;
-    }
-
-    if(!questions.length){
-      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मधून जोडलेले किंवा Publish केलेले नाहीत. कृपया Admin Panel मध्ये Test '+testNumber+' चे प्रश्न तपासा.</p>';
-      status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत.';
-      return;
-    }
-
-    launchPoliceFreeCBT(testNumber,questions);
-    status.textContent='Test '+testNumber+' सुरू झाली आहे.';
-  }catch(e){
-    box.innerHTML='<p>प्रश्न लोड करता आले नाहीत: '+escapeFreeText(e.message||e)+'</p>';
-    status.textContent='Firestore मधील mcqQuestions वाचण्याची परवानगी तपासा.';
+  if(!user){
+    openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',()=>startPoliceFreeTest(testNumber));
+    return;
   }
+  try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
+  try{ sessionStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
+  // Free CBT स्वतंत्र Police CBT पेजवर उघडा. police-cbt.html येथे test parameter वाचते.
+  location.href='police-cbt.html?test='+encodeURIComponent(testNumber);
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function launchPoliceFreeCBT(testNumber,questions){
