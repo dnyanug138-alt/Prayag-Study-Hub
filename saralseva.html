@@ -181,6 +181,21 @@ body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef5ff 0%,#
 #saralLoginMsg{margin:0;color:#b91c1c;font-size:14px}
 </style>
 
+
+<style id="mts-matching-payment-style">
+#examPurchaseBox{display:none;border:2px solid #1769aa!important;background:#f8fbff!important;border-radius:17px;padding:20px;margin:16px 0;box-shadow:0 8px 24px #102b500b}
+#examPurchaseBox h2{margin:0 0 8px;color:#123d70}
+#examChosenPlan{margin:8px 0 12px;font-weight:700;color:#123d70}
+#examPurchaseBox .saral-payment-status{padding:12px 14px;background:#f3f7fc;border:1px solid #e2eaf3;border-radius:11px;margin-top:12px;color:#42556d}
+#examPurchaseBox .exam-small{font-size:13px;color:#64748b}
+#examPurchaseBox label{display:block;font-weight:700;margin:12px 0 5px;color:#123d70}
+#examPurchaseBox input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff;color:#172554}
+#examPurchaseBox input:focus{outline:2px solid #93c5fd;border-color:#1769aa}
+#examPurchaseBox .exam-pay-button{display:block;width:100%;margin-top:13px;border:0;border-radius:10px;padding:12px 14px;background:#1769aa;color:#fff;font-weight:800;cursor:pointer}
+#examPurchaseBox .exam-pay-button:disabled{opacity:.65;cursor:wait}
+#examPaymentMessage{margin:10px 0 0;color:#174f87;font-size:14px}
+@media(max-width:600px){#examPurchaseBox{padding:15px}}
+</style>
 </head>
 <body>
 <header class="saral-header">
@@ -203,7 +218,7 @@ body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef5ff 0%,#
     <section id="saralPaidPanel" class="saral-panel" hidden><div class="plan-heading"><h2>🎯 तुमच्या Active Plan मधील Test Series</h2><span class="live-label">PLAN ACTIVE</span></div><p id="saralPaidStatus" class="saral-paid-active"></p><div id="saralPaidStats" hidden></div><div id="saralPaidGroups"></div></section>
     <section class="saral-panel" id="saral-free-tests"><h2>🎁 सरळसेवा – मोफत टेस्ट सिरीज</h2><p>Admin Panel मधील Test Series Management मध्ये Publish केलेल्या Free Tests येथे दिसतील. टेस्ट निवडल्यानंतर Student Login करून निवडलेली टेस्ट सुरू करता येईल.</p><div id="saralFreeStatus" class="saral-status">Published Free Tests लोड होत आहेत...</div><div id="saralFreeStats" class="saral-free-stats"></div><div id="saralFreeGrid"></div></section>
     <section class="plan-panel"><div class="plan-heading"><h2>📚 सरळसेवा भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>सरळसेवेतील प्रत्येक पदासाठी Admin Panel मधून Active केलेले प्लॅन्स येथे स्वतंत्रपणे दिसतील. प्रत्येक प्लॅनची किंमत, वैधता आणि सुविधा पाहा. तलाठी भरती स्वतंत्र पेजवर उपलब्ध आहे.</p><div id="examPlanStatus" class="plan-status">सरळसेवा Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
-    <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
+    <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan"><b></b></p><div class="saral-payment-status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
   </div>
 </main>
 <dialog id="saralLogin">
@@ -281,7 +296,7 @@ async function loadExamPlans(){
     status.textContent=total+' Active Plans उपलब्ध. प्लॅनची किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
   }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
-function chooseExamPlan(plan){if(!auth.currentUser){openSaralLogin(()=>chooseExamPlan(plan));return}selectedExamPlan=plan;document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('examPurchaseBox').style.display='block';document.getElementById('examPaymentMessage').textContent='';document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});} 
+function chooseExamPlan(plan){if(!auth.currentUser){openSaralLogin(()=>chooseExamPlan(plan));return}selectedExamPlan=plan;document.getElementById('examChosenPlan').textContent=plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('examPurchaseBox').style.display='block';document.getElementById('examPaymentMessage').textContent='';document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});} 
 async function sendExamPaymentRequest(){const user=auth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:selectedExamPlan.examName,examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
 async function loadSaralActiveDashboard(user){
  const panel=document.getElementById('saralPaidPanel'),status=document.getElementById('saralPaidStatus'),groups=document.getElementById('saralPaidGroups'),stats=document.getElementById('saralPaidStats');
@@ -320,11 +335,12 @@ async function loadSaralFreeTests(){
 }
 function startSaralFreeTest(t){const open=()=>{window.location.href='saralseva-cbt.html?test='+encodeURIComponent(t.testNumber)+'&exam='+encodeURIComponent(t.exam)+'&examKey='+encodeURIComponent(t.examKey)};if(!auth.currentUser){openSaralLogin(open);return}open()}
 let saralLoginAction=null;
+let saralLoginAutoCancelTimer=null;
 const saralAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err=>{console.error('Saralseva Firebase persistence setup failed:',err);throw err});
-function openSaralLogin(afterLogin){saralLoginAction=afterLogin;const d=document.getElementById('saralLogin'),f=document.getElementById('saralLoginForm');document.getElementById('saralLoginReason').textContent='Plan निवडण्यासाठी Student Login करा.';document.getElementById('saralLoginMsg').textContent='';if(!d.open)d.showModal();}
+function openSaralLogin(afterLogin){saralLoginAction=afterLogin;const d=document.getElementById('saralLogin');document.getElementById('saralLoginReason').textContent='Plan निवडण्यासाठी Student Login करा.';document.getElementById('saralLoginMsg').textContent='';if(!d.open){d.showModal();clearTimeout(saralLoginAutoCancelTimer);saralLoginAutoCancelTimer=setTimeout(()=>{if(d.open){saralLoginAction=null;d.close();}},10*60*1000);}}
 const saralLoginDialog=document.getElementById('saralLogin');
-document.getElementById('saralCancel').onclick=()=>saralLoginDialog.close();
-saralLoginDialog.addEventListener('close',()=>{saralLoginAction=null;document.getElementById('saralPass').value='';});
+document.getElementById('saralCancel').onclick=()=>{clearTimeout(saralLoginAutoCancelTimer);saralLoginAction=null;saralLoginDialog.close();};
+saralLoginDialog.addEventListener('close',()=>{clearTimeout(saralLoginAutoCancelTimer);saralLoginAutoCancelTimer=null;saralLoginAction=null;document.getElementById('saralPass').value='';});
 document.getElementById('saralLoginForm').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('saralLoginBtn'),m=document.getElementById('saralLoginMsg');b.disabled=true;m.textContent='Login होत आहे...';try{await saralAuthPersistenceReady;await auth.signInWithEmailAndPassword(document.getElementById('saralEmail').value.trim(),document.getElementById('saralPass').value);const action=saralLoginAction;saralLoginAction=null;saralLoginDialog.close();if(typeof action==='function')action();}catch(err){m.textContent='Login करता आले नाही. Email आणि Password तपासा. '+(err.code||'');}finally{b.disabled=false;}});
 loadExamPlans();loadSaralFreeTests();
 </script>
