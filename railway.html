@@ -277,9 +277,19 @@ main>nav a{display:inline-block;background:#fff!important;color:#174f87!importan
 .exam-plan-card button,.exam-pay-button{background:linear-gradient(100deg,#1769aa,#174f87);border-radius:11px}
 .exam-plan-card.best button{background:linear-gradient(100deg,#087d75,#08645e)}
 .exam-plan-card.best .exam-plan-price{color:#087d58}
-#railwayFreeTestsPanel{border:2px solid #b8e2c2}
-#railwayFreeTestsPanel h2{color:#166534}
-#railwayFreeTestGrid .free-test-card{border-radius:13px;background:#f7fff8;border:1px solid #d7eadb}
+#railwayFreeTestsPanel{border:1px solid #cbdcf0!important;background:linear-gradient(145deg,#f2f7ff,#fff)!important;box-shadow:0 10px 28px #123d7014!important;padding:16px!important}
+#railwayFreeTestsPanel h2{color:#123d70!important}
+.rail-free-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.rail-free-stat{background:#fff;border:1px solid #d7e3f2;border-radius:12px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.rail-free-stat strong{font-size:23px;color:#1769aa}.rail-free-stat span{font-size:12px;color:#52647a;font-weight:700}
+.rail-free-group{border:1px solid #d5e1ef;border-radius:13px;background:#fff;overflow:hidden;margin-top:12px}
+.rail-free-group summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;background:#eaf2fc;color:#123d70;font-weight:800}
+.rail-free-group summary::-webkit-details-marker{display:none}.rail-free-count{font-size:12px;background:#d7e8fb;border-radius:20px;padding:5px 10px;white-space:nowrap}
+.rail-free-strip{display:flex;gap:12px;overflow-x:auto;padding:14px;scroll-snap-type:x mandatory}
+.rail-free-card{flex:0 0 235px;scroll-snap-align:start;border:1px solid #d7e3f2;background:#f8fbff;border-radius:13px;padding:13px;min-height:165px;display:flex;flex-direction:column;gap:8px}
+.rail-free-testno{font-size:11px;font-weight:900;letter-spacing:.7px;color:#1769aa;margin-bottom:4px}
+.rail-free-card h3{color:#123d70;font-size:15px;margin:0}.rail-free-card p{color:#52647a;font-size:13px;margin:0;flex:1}.rail-free-card a{display:block;text-align:center;text-decoration:none;color:#fff;padding:10px;border-radius:10px;font-weight:800;background:linear-gradient(100deg,#1769aa,#174f87)}
+@media(max-width:600px){#railwayFreeTestsPanel{padding:13px!important}.rail-free-stats{gap:7px}.rail-free-stat{padding:10px 5px}.rail-free-stat strong{font-size:20px}.rail-free-stat span{font-size:10px}.rail-free-card{flex-basis:min(235px,82vw)}}
 #railPaidAccessPanel{border:1px solid #cbdcf0;background:#fff}
 .exam-info-tile{background:#f8fbff;border-radius:13px}
 @media(max-width:600px){
@@ -322,7 +332,7 @@ main>nav a{display:inline-block;background:#fff!important;color:#174f87!importan
     <section id="railPaidAccessPanel" class="plan-panel" style="display:none"><div class="plan-heading"><h2>🎯 तुमच्या Plan मधील Railway Test Series</h2></div><div id="railAccessStatus" role="status"></div><div id="railPaidTests"></div></section>
     <section id="railPlanPanel" class="plan-panel"><div class="plan-heading"><h2>🚆 Railway भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><div id="examPlanStatus" class="plan-status">Railway Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
     <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button> <button id="examCancelPayment" type="button" style="border:0;border-radius:11px;padding:12px 14px;background:#64748b;color:#fff;font-weight:800;cursor:pointer;margin-top:8px;width:100%">Cancel</button><p id="examPaymentMessage" role="status"></p></section>
-    <section class="plan-panel" id="railwayFreeTestsPanel"><div class="plan-heading"><h2>📝 Railway • मोफत CBT टेस्ट</h2></div><p>Admin Panel मधील Published Free Test येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="railwayFreeTestStatus" class="plan-status">मोफत टेस्ट लोड होत आहेत...</div><div id="railwayFreeTestGrid" class="exam-plan-grid"></div></section>
+    <section class="plan-panel" id="railwayFreeTestsPanel"><div class="plan-heading"><h2>📝 Railway • मोफत CBT टेस्ट</h2></div><p>Admin Panel मधील Published Free Tests येथे दिसतील. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</p><div id="railwayFreeTestStatus" class="plan-status">मोफत टेस्ट लोड होत आहेत...</div><div id="railwayFreeTestStats" class="rail-free-stats" aria-label="मोफत टेस्ट माहिती"></div><div id="railwayFreeTestGrid"></div></section>
     <section class="plan-panel" id="railwayPreviousPaper"><div class="plan-heading"><h2>📄 Railway • जुनी प्रश्नपत्रिका</h2></div><p>सर्वांसाठी मोफत प्रश्नपत्रिका PDF</p><div id="railwayPaperList">प्रश्नपत्रिका लोड होत आहेत…</div></section>
     <section class="feature-panel"><h2>✨ Railway Test Series मध्ये काय मिळेल?</h2><div class="exam-info-grid"><div class="exam-info-tile"><strong>🚆 RRB NTPC</strong><span>NTPC परीक्षेच्या तयारीसाठी सराव</span></div><div class="exam-info-tile"><strong>🛤️ RRB Group D</strong><span>Group D भरतीसाठी Mock Tests</span></div><div class="exam-info-tile"><strong>⚙️ ALP / Technician</strong><span>इतर Railway पदांसाठी अभ्यास</span></div><div class="exam-info-tile"><strong>📊 Performance Analysis</strong><span>निकाल व कामगिरीचा आढावा</span></div></div></section>
   </div>
@@ -491,6 +501,7 @@ async function restorePendingExamPlan(authUser){
 async function loadRailwayFreeTests(){
   const status=document.getElementById('railwayFreeTestStatus');
   const grid=document.getElementById('railwayFreeTestGrid');
+  const stats=document.getElementById('railwayFreeTestStats');
   if(!status||!grid)return;
   try{
     const snap=await examDb.collection('testSeries').get();
@@ -504,16 +515,41 @@ async function loadRailwayFreeTests(){
       tests.push({id:doc.id,...d,testNumber:no});
     });
     tests.sort((a,b)=>a.testNumber-b.testNumber);
-    grid.innerHTML='';
-    tests.forEach(test=>{
-      const card=document.createElement('article');card.className='exam-plan-card';
-      const tag=document.createElement('span');tag.className='live-label';tag.textContent='FREE TEST';
-      const h=document.createElement('h3');h.textContent=test.title||test.name||('Railway Test '+test.testNumber);
-      const p=document.createElement('p');p.textContent=(Number(test.questionCount)>0?Number(test.questionCount)+' प्रश्न':'प्रश्न अद्याप जोडलेले नाहीत')+' • '+(Number(test.duration)||90)+' मिनिटे';
-      const a=document.createElement('a');a.className='exam-pay-button';a.href='railway-cbt.html?test='+test.testNumber+'&exam='+encodeURIComponent(test.exam||'Railway');a.textContent='▶️ मोफत टेस्ट सुरू करा';
-      card.append(tag,h,p,a);grid.appendChild(card);
+    grid.replaceChildren();
+    if(stats){
+      stats.replaceChildren();
+      const totalQuestions=tests.reduce((sum,t)=>sum+(Number(t.questionCount)||0),0);
+      [[String(tests.length),'Published Free Tests'],[String(tests.filter(t=>String(t.testMode||'full_mock').toLowerCase()!=='sectional').length),'Full Mock Tests'],[String(totalQuestions),'एकूण प्रश्न']].forEach(([value,label])=>{
+        const tile=document.createElement('div');tile.className='rail-free-stat';
+        const strong=document.createElement('strong');strong.textContent=value;
+        const span=document.createElement('span');span.textContent=label;
+        tile.append(strong,span);stats.append(tile);
+      });
+    }
+    if(!tests.length){status.textContent='सध्या Published Free Test उपलब्ध नाही. Admin Panel मधून Railway Free Test Publish करा.';return;}
+    const groups=[
+      {key:'full',title:'📝 Full Mock Tests',items:tests.filter(t=>String(t.testMode||'full_mock').toLowerCase()!=='sectional')},
+      {key:'sectional',title:'📚 Sectional / Topic-wise Tests',items:tests.filter(t=>String(t.testMode||'').toLowerCase()==='sectional')}
+    ];
+    groups.forEach(g=>{
+      if(!g.items.length)return;
+      const group=document.createElement('details');group.className='rail-free-group';group.open=true;
+      const summary=document.createElement('summary');
+      const title=document.createElement('span');title.textContent=g.title;
+      const count=document.createElement('span');count.className='rail-free-count';count.textContent=g.items.length+' Published टेस्ट';
+      summary.append(title,count);group.append(summary);
+      const strip=document.createElement('div');strip.className='rail-free-strip';
+      g.items.forEach(test=>{
+        const card=document.createElement('article');card.className='rail-free-card';
+        const tag=document.createElement('div');tag.className='rail-free-testno';tag.textContent='TEST '+String(test.testNumber).padStart(2,'0');
+        const h=document.createElement('h3');h.textContent=test.title||test.name||('Railway Test '+test.testNumber);
+        const p=document.createElement('p');p.textContent=(Number(test.questionCount)||0)+' प्रश्न • '+(Number(test.duration)||90)+' मिनिटे • '+(Number(test.marks)||0)+' गुण';
+        const a=document.createElement('a');a.href='railway-cbt.html?test='+encodeURIComponent(test.testNumber)+'&exam='+encodeURIComponent(test.exam||'Railway');a.textContent='▶️ टेस्ट सुरू करा';
+        card.append(tag,h,p,a);strip.append(card);
+      });
+      group.append(strip);grid.append(group);
     });
-    status.textContent=tests.length?tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही. Admin Panel मधून Railway Free Test Publish करा.';
+    status.textContent='एकूण '+tests.length+' Published Free Test उपलब्ध.';
   }catch(e){status.textContent='मोफत टेस्ट लोड करता आल्या नाहीत: '+(e.message||e);}
 }
 async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));localStorage.setItem('prayagRailDashboardChoice:'+user.uid,selectedExamPlan.examKey);railDashboardChoice=selectedExamPlan.examKey;}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
