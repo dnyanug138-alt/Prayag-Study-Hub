@@ -253,3 +253,73 @@ loadFreeTestSeries();
 function gdLoginPopup(){return new Promise(resolve=>{const d=document.getElementById('gdLogin'),f=document.getElementById('gdLoginForm'),m=document.getElementById('gdLoginMsg'),b=document.getElementById('gdLoginBtn');m.textContent='';f.reset();d.onclose=()=>resolve(!!auth.currentUser);document.getElementById('gdCancel').onclick=()=>d.close();f.onsubmit=async e=>{e.preventDefault();const email=document.getElementById('gdEmail').value.trim(),password=document.getElementById('gdPass').value;if(!email||!password){m.textContent='कृपया Email आणि Password भरा.';return;}b.disabled=true;m.textContent='Login तपासत आहे...';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(email,password);d.close();}catch(err){const messages={'auth/user-not-found':'या Email वर खाते सापडले नाही. आधी Register करा.','auth/wrong-password':'Password चुकीचा आहे. पुन्हा तपासा.','auth/invalid-credential':'Email किंवा Password चुकीचा आहे.','auth/invalid-email':'Email योग्य स्वरूपात टाका.','auth/too-many-requests':'खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet connection तपासा आणि पुन्हा प्रयत्न करा.','auth/user-disabled':'हे खाते सध्या बंद आहे. Admin शी संपर्क करा.','auth/operation-not-allowed':'Firebase मध्ये Email/Password Login सुरू नाही. Admin ने Authentication तपासावे.'};m.textContent=messages[err.code]||('Login Error: '+(err.message||err.code||'अज्ञात त्रुटी'));console.error('SSC GD login failed:',err);}finally{b.disabled=false;}};d.showModal();});}
 </script>
 </body></html>
+
+
+<style>
+/* SSC GD visual theme matched to SSC MTS. Presentation only. */
+
+/* SSC MTS visual theme aligned with Police Bharti page. Presentation only. */
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{margin:0!important;font-family:Arial,sans-serif!important;background:linear-gradient(180deg,#eef5ff 0%,#f7f9fc 42%,#fff 100%)!important;color:#172554!important;line-height:1.6!important}
+header{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 85% 10%,#3c8bd0 0,transparent 28%),linear-gradient(130deg,#0b2447,#155b9a 58%,#0b7c87)!important;color:#fff!important;text-align:center!important;padding:38px 14px 34px!important;border:0!important;border-radius:0 0 22px 22px}
+header:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;border:1px solid #ffffff24;border-radius:50%;right:-90px;bottom:-180px;pointer-events:none}
+header h1{margin:0 0 7px!important;font-size:clamp(24px,4vw,34px)!important;letter-spacing:.2px}
+header p{margin:5px 0!important;color:#e4efff!important;font-size:15px}
+main{width:100%!important;max-width:1080px!important;margin:22px auto!important;padding:0 14px!important}
+.nav{display:flex!important;gap:9px!important;flex-wrap:wrap!important;margin:0 0 16px!important}
+.nav a{display:inline-block!important;text-decoration:none!important;background:#fff!important;color:#174f87!important;border:1px solid #d6e3f2!important;border-radius:10px!important;padding:9px 13px!important;font-weight:700!important;box-shadow:0 3px 10px #102b5008!important;white-space:nowrap}
+.panel{background:#fff!important;border:1px solid #dbe5f0!important;border-radius:18px!important;padding:21px!important;margin:16px 0!important;box-shadow:0 8px 24px #102b500b!important}
+.panel h2{margin:0 0 8px!important;color:#123d70!important;font-size:22px!important;line-height:1.35}
+.panel p{color:#475569}
+.status{padding:12px 14px!important;border-radius:11px!important;background:#f3f7fc!important;color:#42556d!important;border:1px solid #e2eaf3!important}
+.grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:15px!important;margin-top:18px!important;min-width:0}
+.plan{position:relative!important;overflow:hidden!important;min-width:0!important;background:#fff!important;border:1px solid #d5e2ef!important;border-radius:17px!important;padding:18px!important;box-shadow:0 7px 18px #123d700d!important;display:flex!important;flex-direction:column!important;transition:transform .18s ease,box-shadow .18s ease!important}
+.plan:hover{transform:translateY(-3px);box-shadow:0 12px 25px #123d7018!important}
+.plan h3{margin:3px 0 5px!important;color:#123d70!important;font-size:18px!important}
+.plan .tag{display:inline-flex!important;align-self:flex-start!important;border-radius:30px!important;background:#edf5ff!important;color:#205b91!important;padding:4px 9px!important;font-size:11px!important;font-weight:800!important;letter-spacing:.3px}
+.plan .price{font-size:32px!important;font-weight:900!important;color:#087d58!important;line-height:1.2}
+.plan .muted{font-size:13px!important;color:#64748b!important;font-weight:700}
+.plan ul{padding-left:20px!important;margin:13px 0 17px!important;flex:1;color:#43536b!important;font-size:14px}
+.plan li{margin:5px 0}
+button,.btn{border:0!important;border-radius:11px!important;padding:12px 14px!important;background:linear-gradient(100deg,#1769aa,#174f87)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important;box-shadow:0 5px 12px #1769aa26!important}
+.plan button{width:100%!important;margin-top:auto!important}
+button:hover{filter:brightness(1.06)}
+#paymentBox{display:none;border:2px solid #1769aa!important;background:linear-gradient(140deg,#fff,#f2f8ff)!important}
+#paymentBox label{display:block;font-weight:700;margin:12px 0 5px;color:#123d70}
+#paymentBox input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff;color:#172554}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:14px}
+.info-grid .info{border:1px solid #e0eaf4!important;background:#f8fbff!important;border-radius:13px!important;padding:13px!important;box-shadow:none!important;margin:0!important}
+.info-grid .info b{display:block;color:#174f87;margin-bottom:3px}
+.info-grid .info span{font-size:13px;color:#64748b}
+.test-card{border:1px solid #d5e2ef!important;background:#f8fbff!important;border-radius:14px!important;padding:15px!important;box-shadow:0 5px 15px #123d7009!important;display:flex;flex-direction:column;gap:8px}
+.test-card h3{margin:0;color:#123d70}
+.test-card p{margin:0;color:#64748b;font-size:13px;flex:1}
+.test-card button{margin-top:auto}
+#gdPaidPanel{border:1px solid #cbdcf0!important;background:linear-gradient(145deg,#f2f7ff,#fff)!important;box-shadow:0 10px 28px #123d7014!important}
+#gdPaidPanel .mts-active{background:#123d70!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:16px!important}
+#gdPaidStats>div{background:#fff;border:1px solid #d9e6f5;border-radius:12px}
+footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+@media(max-width:600px){
+ body{font-size:14px!important;line-height:1.5!important}
+ header{padding:20px 12px 18px!important;border-radius:0 0 20px 20px}
+ header h1{font-size:21px!important;line-height:1.35}
+ header p{font-size:12px!important;margin:3px 0!important}
+ main{padding:0 10px!important;margin-top:12px!important}
+ .nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:7px!important;padding:3px 0 9px!important;scrollbar-width:thin}
+ .nav a{flex:0 0 auto!important;font-size:12px!important;padding:8px 10px!important;border-radius:20px!important}
+ .panel{padding:13px!important;margin:12px 0!important;border-radius:16px!important}
+ .panel h2{font-size:17px!important;line-height:1.4}
+ .panel p{font-size:13px}
+ .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .plan{padding:14px!important;border-radius:14px!important}
+ .plan h3{font-size:16px!important}
+ .plan .price{font-size:29px!important}
+ .info-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #gdPaidPanel{padding:14px!important}
+ #gdPaidPanel .mts-heading{align-items:flex-start}
+ #gdPaidPanel .mts-active{padding:14px!important}
+}
+@media(max-width:360px){.info-grid{grid-template-columns:1fr!important}}
+
+</style>
