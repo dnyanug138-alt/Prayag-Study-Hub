@@ -322,6 +322,18 @@ footer{padding:12px 8px!important;font-size:11px!important}
 }
 </style>
 
+<style id="saralseva-free-category-dashboard">
+/* Free-test dashboard category layout mirrors the Active Plan dashboard. */
+#saralFreeGrid .saral-free-exam-group{border:1px solid #d4e0ec;border-radius:13px;padding:11px;margin:9px 0;background:#fff}
+#saralFreeGrid .saral-free-exam-title{font-size:14px;line-height:1.4;color:#123d70;margin:0 0 8px;font-weight:800}
+#saralFreeGrid .saral-free-group{margin:8px 0!important;border:1px solid #d5e3f2!important;border-radius:11px!important;background:#fff!important}
+#saralFreeGrid .saral-free-group>summary{display:flex;align-items:center;gap:8px;padding:10px 12px!important;font-size:13px!important;color:#123d70!important}
+#saralFreeGrid .saral-free-strip{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:9px!important;border-top:1px solid #e2eaf4!important;scroll-snap-type:x proximity!important}
+#saralFreeGrid .saral-free-card{flex:0 0 min(210px,78%)!important;min-height:0!important;padding:10px!important;gap:5px!important;border-radius:11px!important;background:#f8fbff!important}
+#saralFreeGrid .saral-free-card h3{font-size:14px!important;line-height:1.4!important}
+#saralFreeGrid .saral-free-card p{font-size:12px!important}
+@media(max-width:600px){#saralFreeGrid .saral-free-exam-group{padding:9px!important}#saralFreeGrid .saral-free-card{flex-basis:min(210px,82%)!important}}
+</style>
 </head>
 <body>
 <header class="saral-header">
@@ -472,9 +484,38 @@ async function loadSaralFreeTests(){
  const status=document.getElementById('saralFreeStatus'),grid=document.getElementById('saralFreeGrid'),stats=document.getElementById('saralFreeStats');
  const groups=Object.entries(examMeta).filter(([key])=>!HIDDEN_SARAL_EXAM_KEYS.has(key));let total=0,totalQ=0;grid.replaceChildren();status.textContent='Admin Panel मधील Published Free Tests लोड होत आहेत...';
  try{
-  const results=await Promise.all(groups.map(async([key,meta])=>{const snap=await db.collection('testSeries').where('exam','==',meta.exam).get();const tests=[];snap.forEach(doc=>{const d=doc.data()||{},type=String(d.testType||'').trim().toLowerCase(),mode=String(d.testMode||'full_mock').trim().toLowerCase(),no=Number(d.testNumber||0);if(type==='free'&&mode!=='sectional'&&Number.isInteger(no)&&no>=1&&d.active!==false){tests.push({id:doc.id,testNumber:no,title:d.title||meta.name+' Free Mock Test '+no,questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0,exam:meta.exam,examKey:key,name:meta.name})}});tests.sort((a,b)=>a.testNumber-b.testNumber);return {key,meta,tests}}));
-  results.forEach(g=>{if(!g.tests.length)return;total+=g.tests.length;totalQ+=g.tests.reduce((a,t)=>a+t.questionCount,0);const section=document.createElement('details');section.className='saral-free-group';section.open=true;const summary=document.createElement('summary');const name=document.createElement('span');name.textContent='📝 '+g.meta.label;const count=document.createElement('span');count.className='saral-free-count';count.textContent=g.tests.length+' Published टेस्ट';summary.append(name,count);section.append(summary);const strip=document.createElement('div');strip.className='saral-free-strip';g.tests.forEach(t=>{const card=document.createElement('article');card.className='saral-free-card';const no=document.createElement('span');no.className='saral-free-no';no.textContent='TEST '+String(t.testNumber).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startSaralFreeTest(t));card.append(no,h,p,b);strip.append(card)});section.append(strip);grid.append(section)});
-  stats.replaceChildren();[[String(total),'Published Free Tests'],[String(results.reduce((n,g)=>n+g.tests.length,0)),'उपलब्ध Mock Tests'],[String(totalQ),'एकूण प्रश्न']].forEach(([v,l])=>{const d=document.createElement('div');d.className='saral-stat';const strong=document.createElement('strong');strong.textContent=v;const span=document.createElement('span');span.textContent=l;d.append(strong,span);stats.append(d)});
+  const results=await Promise.all(groups.map(async([key,meta])=>{const snap=await db.collection('testSeries').where('exam','==',meta.exam).get();const tests=[];snap.forEach(doc=>{const d=doc.data()||{},type=String(d.testType||d.category||'').trim().toLowerCase(),no=Number(d.testNumber||0);if(type==='free'&&Number.isInteger(no)&&no>=1&&d.active!==false){tests.push({...d,id:doc.id,testNumber:no,title:d.title||meta.name+' Free Test '+no,questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0,exam:meta.exam,examKey:key,name:meta.name})}});tests.sort((a,b)=>a.testNumber-b.testNumber);return {key,meta,tests}}));
+  results.forEach(g=>{
+   if(!g.tests.length)return;
+   total+=g.tests.length;totalQ+=g.tests.reduce((a,t)=>a+t.questionCount,0);
+   const topicGroups=new Map(),mixTests=[],sectionalGroups=new Map(),fullTests=[],otherTests=[];
+   g.tests.forEach(t=>{
+    const mode=String(t.testMode||t.test_mode||t.mode||t.testCategory||t.test_category||t.categoryType||t.category_type||'full_mock').trim().toLowerCase().replace(/[\s-]+/g,'_');
+    const subject=String(t.subject||t.section||t.topic||'').trim();
+    if(mode.includes('topic')||mode.includes('topic_wise')||mode.includes('topicwise')){const topic=subject||'इतर विषय';if(!topicGroups.has(topic))topicGroups.set(topic,[]);topicGroups.get(topic).push(t)}
+    else if(mode.includes('mix')||mode.includes('mixed'))mixTests.push(t);
+    else if(mode.includes('section')||mode.includes('subject')){const section=subject||'विषयनिहाय सराव';if(!sectionalGroups.has(section))sectionalGroups.set(section,[]);sectionalGroups.get(section).push(t)}
+    else if(mode.includes('full')||mode.includes('mock')||!mode)fullTests.push(t);
+    else otherTests.push(t);
+   });
+   const ordered=[];
+   if(topicGroups.size)for(const [topic,items] of topicGroups)ordered.push({title:'📚 Topic नुसार Test • '+topic,items,kind:'topic'});
+   if(mixTests.length)ordered.push({title:'🔀 Mix Question Test',items:mixTests,kind:'mix'});
+   if(sectionalGroups.size)for(const [section,items] of sectionalGroups)ordered.push({title:'📝 Sectional Test • '+section,items,kind:'sectional'});
+   if(fullTests.length)ordered.push({title:'🏆 Full Test',items:fullTests,kind:'full'});
+   if(otherTests.length)ordered.push({title:'📋 इतर प्रकाशित टेस्ट',items:otherTests,kind:'other'});
+   const examSection=document.createElement('section');examSection.className='saral-free-exam-group';
+   const examHeading=document.createElement('h3');examHeading.className='saral-free-exam-title';examHeading.textContent='📝 '+g.meta.label+' • '+g.tests.length+' Published टेस्ट';examSection.append(examHeading);
+   ordered.forEach(group=>{
+    const section=document.createElement('details');section.className='saral-free-group';section.open=group.kind==='full'||group.kind==='topic';
+    const summary=document.createElement('summary');const name=document.createElement('span');name.textContent=group.title;const count=document.createElement('span');count.className='saral-free-count';count.textContent=group.items.length+' टेस्ट';summary.append(name,count);section.append(summary);
+    const strip=document.createElement('div');strip.className='saral-free-strip';
+    group.items.forEach((t,i)=>{const card=document.createElement('article');card.className='saral-free-card';const no=document.createElement('span');no.className='saral-free-no';no.textContent='TEST '+String(t.testNumber||i+1).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startSaralFreeTest(t));card.append(no,h,p,b);strip.append(card)});
+    section.append(strip);examSection.append(section);
+   });
+   grid.append(examSection);
+  });
+  stats.replaceChildren();[[String(total),'Published Free Tests'],[String(total),'उपलब्ध टेस्ट'],[String(totalQ),'एकूण प्रश्न']].forEach(([v,l])=>{const d=document.createElement('div');d.className='saral-stat';const strong=document.createElement('strong');strong.textContent=v;const span=document.createElement('span');span.textContent=l;d.append(strong,span);stats.append(d)});
   status.textContent='';status.hidden=true;
  }catch(e){status.textContent='Free Tests लोड करता आल्या नाहीत: '+(e.message||e)}
 }
