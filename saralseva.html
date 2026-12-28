@@ -230,6 +230,37 @@ body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef5ff 0%,#
 @media(max-width:380px){#saralFreeGrid .saral-free-strip{grid-template-columns:1fr}}
 </style>
 
+
+<style id="saral-mts-dashboard-style">
+/* Saralseva paid + free dashboards use the same card, typography and horizontal test strips as SSC MTS. */
+#saralPaidPanel{border:1px solid #d4e0ec!important;border-radius:18px!important;padding:20px!important;background:#fff!important;box-shadow:0 10px 28px #123d7014!important}
+#saralPaidPanel .plans-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+#saralPaidPanel .plans-top h2{margin:0;color:#123d70;font-size:22px;line-height:1.35}
+#saralPaidPanel .plans-top p{margin:5px 0;color:#64748b;font-size:14px}
+#saralPaidPanel .live-pill{background:#e8f8ee;color:#16804a;border-radius:30px;padding:7px 16px;font-weight:900;font-size:13px;white-space:nowrap}
+#saralPaidPanel .mts-active{margin:14px 0 4px!important;background:#123d70!important;color:#fff!important;border-radius:14px!important;padding:16px!important;font-weight:800!important;line-height:1.65!important;font-size:clamp(17px,3vw,22px)!important;border:0!important}
+#saralPaidStats:not([hidden]),#saralFreeStats:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 18px!important}
+#saralPaidStats>div,#saralFreeStats>div{background:#fff!important;border:1px solid #d9e6f5!important;border-radius:12px!important;text-align:center!important;padding:10px 4px!important;font-size:12px!important;color:#475569!important;min-width:0}
+#saralPaidStats strong,#saralFreeStats strong{display:block!important;color:#174f87!important;font-size:22px!important;line-height:1.3!important}
+#saralPaidStats span,#saralFreeStats span{display:block!important}
+#saralPaidPanel details,#saral-free-tests .saral-free-group{border:1px solid #d5e3f2!important;border-radius:15px!important;background:#fff!important;margin:12px 0!important;overflow:hidden!important}
+#saralPaidPanel summary,#saral-free-tests .saral-free-group>summary{cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:14px!important;font-weight:800!important;color:#123d70!important;list-style:none!important;font-size:15px!important}
+#saralPaidPanel summary::-webkit-details-marker,#saral-free-tests .saral-free-group>summary::-webkit-details-marker{display:none}
+#saralPaidPanel summary:after,#saral-free-tests .saral-free-group>summary:after{content:'⌄';font-size:20px}
+#saralPaidPanel details[open]>summary:after,#saral-free-tests .saral-free-group[open]>summary:after{content:'⌃'}
+#saralPaidPanel .saral-paid-strip,#saral-free-tests .saral-free-strip{display:flex!important;gap:12px!important;overflow-x:auto!important;padding:12px!important;scroll-snap-type:x proximity!important;border-top:1px solid #e2eaf4!important;-webkit-overflow-scrolling:touch!important}
+#saralPaidPanel .saral-paid-card,#saral-free-tests .saral-free-card{flex:0 0 min(240px,85%)!important;min-width:0!important;max-width:none!important;scroll-snap-align:start!important;border:1px solid #d6e3f2!important;border-radius:14px!important;background:#f8fbff!important;padding:14px!important;display:flex!important;flex-direction:column!important;gap:8px!important;box-shadow:none!important}
+#saralPaidPanel .saral-paid-card h3,#saral-free-tests .saral-free-card h3{font-size:16px!important;line-height:1.4!important;margin:0!important;color:#123d70!important;overflow-wrap:anywhere!important}
+#saralPaidPanel .saral-paid-card p,#saral-free-tests .saral-free-card p{font-size:13px!important;color:#475569!important;margin:0!important;flex:1!important}
+#saralPaidPanel .saral-paid-card button,#saral-free-tests .saral-free-card button{border:0!important;border-radius:10px!important;background:#1769aa!important;color:#fff!important;padding:10px!important;font-size:14px!important;font-weight:700!important;cursor:pointer!important;width:100%!important;margin-top:6px!important}
+#saralPaidPanel .saral-paid-card button:hover,#saral-free-tests .saral-free-card button:hover{background:#123d70!important}
+#saralPaidPanel .saral-paid-card .saral-paid-no,#saral-free-tests .saral-free-card .saral-free-no{font-size:11px!important;font-weight:700!important;color:#1769aa!important;letter-spacing:.5px!important}
+#saral-free-tests.free-series-panel{border:1px solid #d4e0ec!important;border-radius:18px!important;padding:20px!important;background:#fff!important;box-shadow:0 10px 28px #123d7014!important}
+#saral-free-tests>h2{margin:0!important;color:#123d70!important;font-size:22px!important;line-height:1.35!important}
+#saral-free-tests .saral-free-count{margin-left:auto!important;background:#eaf2ff!important;border-radius:20px!important;padding:3px 9px!important;font-size:12px!important;white-space:nowrap!important;color:#174f87!important}
+@media(max-width:600px){#saralPaidPanel,#saral-free-tests.free-series-panel{padding:14px!important}#saralPaidPanel .plans-top{align-items:flex-start!important}#saralPaidPanel .mts-active{padding:16px!important}#saralPaidPanel summary,#saral-free-tests .saral-free-group>summary{padding:14px!important}#saralPaidPanel .saral-paid-card,#saral-free-tests .saral-free-card{flex-basis:min(240px,85%)!important}#saralPaidStats strong,#saralFreeStats strong{font-size:20px!important}}
+</style>
+
 </head>
 <body>
 <header class="saral-header">
@@ -250,7 +281,7 @@ body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef5ff 0%,#
   <div class="exam-center">
     <section id="saralPaidPanel" class="plans-panel" hidden>
       <div class="plans-top"><div><h2>🎯 तुमच्या Plan मधील Test Series</h2><p>Admin Approval झाल्यानंतर उपलब्ध Test Series येथे दिसतील.</p></div><span class="live-pill">PAID TEST ACCESS</span></div>
-      <div id="saralPaidStatus" class="status"></div><div id="saralPaidStats" hidden></div><div id="saralPaidGroups" class="saral-police-paid-groups"></div>
+      <div id="saralPaidStatus" class="status mts-active"></div><div id="saralPaidStats" hidden></div><div id="saralPaidGroups" class="saral-police-paid-groups"></div>
     </section>
     <section class="free-series-panel" id="saral-free-tests"><h2>🎁 सरळसेवा – मोफत टेस्ट सिरीज</h2>
     <section class="saral-panel saral-intro"><h2>🎯 सरळसेवा भरतीची तयारी एका ठिकाणी</h2><p>तुमच्या पदानुसार मोफत टेस्ट सुरू करा किंवा संबंधित पदाचा Active Plan निवडून Paid Test Series चा लाभ घ्या.</p><div class="saral-points"><span>🆓 Admin Published Free Tests</span><span>📝 CBT Mock Test</span><span>💳 सुरक्षित Payment Request</span><span>📊 Test Result</span></div></section><div id="saralFreeStatus" class="free-status" role="status" aria-live="polite" hidden></div><div id="saralFreeStats" class="saral-free-stats"></div><div id="saralFreeGrid"></div></section>
@@ -352,7 +383,9 @@ async function loadSaralActiveDashboard(user){
   series.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||d.category||'').trim().toLowerCase()!=='paid')return;if(d.planId&&membership.planId&&d.planId!==membership.planId)return;tests.push({...d,id:doc.id});});
   tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
   let completed=new Set();try{const rs=await db.collection('testResults').where('uid','==',user.uid).get();const ids=new Set(tests.map(t=>t.id));rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId))completed.add(r.testSeriesId)});}catch(e){console.warn('Saralseva results:',e)}
-  stats.replaceChildren();stats.hidden=true;
+  stats.replaceChildren();
+  for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[completed.size,'पूर्ण टेस्ट'],[Math.max(0,tests.length-completed.size),'बाकी टेस्ट']]){const tile=document.createElement('div'),value=document.createElement('strong'),caption=document.createElement('span');value.textContent=n;caption.textContent=label;tile.append(value,caption);stats.append(tile);}
+  stats.hidden=false;
   if(!tests.length){groups.textContent='तुमचा Plan Active आहे, पण सध्या Published Paid Test Series उपलब्ध नाही.';return;}
   const full=[],subjects=new Map();tests.forEach(t=>{const mode=String(t.testMode||t.test_mode||t.mode||'').trim().toLowerCase().replace(/[\\s-]+/g,'_');if(mode==='sectional'||mode.includes('section')||mode.includes('subject')){const sub=String(t.subject||t.section||t.topic||'विषयनिहाय सराव');if(!subjects.has(sub))subjects.set(sub,[]);subjects.get(sub).push(t)}else full.push(t)});
   const ordered=[];if(full.length)ordered.push({title:'📝 Full Mock Tests',items:full});for(const [title,items] of subjects)ordered.push({title,items});
