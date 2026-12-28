@@ -268,6 +268,8 @@ const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persiste
   .catch(e=>{console.error('Firebase LOCAL persistence setup failed:',e);throw e;});
 
 let policeLoginAction=null;
+function policeFreeOnlySession(){try{return sessionStorage.getItem('prayagPoliceLoginPurpose')==='free';}catch(e){return false;}}
+function setPoliceLoginPurpose(value){try{if(value)sessionStorage.setItem('prayagPoliceLoginPurpose',value);else sessionStorage.removeItem('prayagPoliceLoginPurpose');}catch(e){}}
 function openPoliceLogin(reason,action){
   policeLoginAction=action;
   document.getElementById('policeLoginReason').textContent=reason;
@@ -338,6 +340,7 @@ async function loadPolicePlans(){
   }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
 }
 function choosePlan(plan){
+  setPoliceLoginPurpose('paid');
   if(!auth.currentUser){openPoliceLogin('Plan निवडण्यासाठी Student Login करा.',()=>choosePlan(plan));return;}
   if(policePaidVisible()){document.getElementById('policePaidAccessPanel').scrollIntoView({behavior:'smooth'});return;}
   selectedPlan=plan;
@@ -406,6 +409,7 @@ async function loadPolicePaidTests(){
   const plans=document.getElementById('policePremiumPlansTop'),purchase=document.getElementById('purchaseBox');
   if(!panel||!box||!status)return;
   const user=auth.currentUser;
+  if(policeFreeOnlySession()){panel.style.display='none';if(plans)plans.style.display='';if(purchase)purchase.style.display='none';return;}
   if(!user){panel.style.display='none';plans.style.display='';return;}
   try{
     const snap=await db.collection('students').doc(user.uid).get();
@@ -481,7 +485,7 @@ async function loadPolicePaidTests(){
           const tag=document.createElement('span');tag.className='paid-tag';tag.textContent='TEST '+String(t.testNumber||'').padStart(2,'0')+(results.has(t.id)?' · पूर्ण':'');
           const title=document.createElement('h3');title.textContent=t.title||('Test '+(t.testNumber||''));
           const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-          const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
+          const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{setPoliceLoginPurpose('paid');location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
           c.append(tag,title,p,b);row.appendChild(c);
         }
         group.appendChild(row);outer.appendChild(group);
@@ -570,18 +574,21 @@ async function buildFreeTestCards(){
     status.textContent='Free Tests लोड करता आल्या नाहीत: '+(e.message||e);
   }
 }
-async function startPoliceFreeTest(testNumber){
+function startPoliceFreeTest(testNumber){
   testNumber=Number(testNumber);
-  if(!Number.isInteger(testNumber) || testNumber<1 || testNumber>10) return;
-  const user=auth.currentUser;
-  if(!user){
-    openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',()=>startPoliceFreeTest(testNumber));
+  setPoliceLoginPurpose('free');
+  if(!Number.isInteger(testNumber)||testNumber<1||testNumber>10)return;
+  const openCbt=()=>{
+    try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
+    try{sessionStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
+    // Free Test आता स्वतंत्र Police CBT पेजवर सुरू करा.
+    window.location.href='police-cbt.html?test='+encodeURIComponent(testNumber);
+  };
+  if(!auth.currentUser){
+    openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',openCbt);
     return;
   }
-  try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
-  try{ sessionStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
-  // Free CBT स्वतंत्र Police CBT पेजवर उघडा. police-cbt.html येथे test parameter वाचते.
-  location.href='police-cbt.html?test='+encodeURIComponent(testNumber);
+  openCbt();
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function launchPoliceFreeCBT(testNumber,questions){
@@ -643,7 +650,7 @@ function autoStartPendingPoliceFreeTest(){
   setTimeout(()=>startPoliceFreeTest(n),150);
 }
 function watchPoliceApproval(user){
-  if(!user)return;
+  if(!user||policeFreeOnlySession())return;
   db.collection('students').doc(user.uid).onSnapshot(snap=>{
     const d=snap.exists?(snap.data()||{}):{};
     const m=d.memberships&&d.memberships.police;
@@ -666,8 +673,12 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
     // इतर विद्यार्थी सुविधा स्वतंत्रपणे लोड करा.
     // URL मध्ये pendingPlanId असल्यास payment section restore होईपर्यंत पुन्हा प्रयत्न करा.
     if(!policePaidVisible()) restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan restore:',e));
-    loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
-    watchPoliceApproval(user);
+    if(!policeFreeOnlySession()){
+      loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
+      watchPoliceApproval(user);
+    }else{
+      const panel=document.getElementById('policePaidAccessPanel');if(panel)panel.style.display='none';
+    }
   }
 })).catch(e=>console.error('Police Firebase Auth initialization failed:',e));
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
