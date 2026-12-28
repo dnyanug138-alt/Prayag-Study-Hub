@@ -9,6 +9,83 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#183153;font-family:Arial,'Noto Sans Devanagari',sans-serif;line-height:1.65}header{background:linear-gradient(135deg,#09264b,#1769aa);color:#fff;text-align:center;padding:38px 15px}header h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}header p{margin:4px 0}main{max-width:1080px;margin:22px auto;padding:0 14px}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.nav a{background:#fff;border:1px solid #d6e3f2;border-radius:10px;padding:9px 12px;text-decoration:none;color:#174f87;font-weight:700}.panel{background:#fff;border:1px solid #dbe5f0;border-radius:17px;padding:20px;margin:15px 0;box-shadow:0 7px 22px #102b500b}.panel h2{margin:0 0 8px;color:#123d70}.status{padding:12px;background:#f3f7fc;border:1px solid #e2eaf3;border-radius:10px;margin-top:12px;color:#42556d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:15px}.plan{background:#fff;border:1px solid #d5e2ef;border-radius:15px;padding:17px;display:flex;flex-direction:column;min-height:225px}.plan h3{margin:7px 0;color:#123d70}.tag{font-size:11px;font-weight:800;color:#205b91;background:#edf5ff;border-radius:20px;padding:4px 9px;align-self:flex-start}.price{font-size:30px;font-weight:900;color:#087d58}.muted{font-size:13px;color:#64748b}.plan ul{padding-left:20px;flex:1}.btn,button{border:0;border-radius:10px;padding:12px 14px;background:#1769aa;color:white;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.plan button{width:100%;margin-top:auto}.pay{display:none;border:2px solid #1769aa;background:#f8fbff}.pay label{display:block;font-weight:700;margin:12px 0 5px}.pay input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.info{padding:13px;border:1px solid #e0eaf4;background:#f8fbff;border-radius:12px}.info b{display:block;color:#174f87}.notice{margin:15px 0;padding:13px 15px;border-left:4px solid #d99a22;background:#fff8e8;border-radius:9px;color:#614b20}footer{text-align:center;color:#64748b;padding:24px}@media(max-width:600px){main{padding:0 10px}.panel{padding:15px}.grid{grid-template-columns:1fr}.nav a{font-size:13px}}
+</style>
+<style id="aarogya-sevak-mts-visual-theme">
+/* Shared MTS-style visual theme for Aarogya Sevak page. Presentation only. */
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{margin:0!important;font-family:Arial,sans-serif!important;background:linear-gradient(180deg,#eef5ff 0%,#f7f9fc 42%,#fff 100%)!important;color:#172554!important;line-height:1.6!important}
+header{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 85% 10%,#3c8bd0 0,transparent 28%),linear-gradient(130deg,#0b2447,#155b9a 58%,#0b7c87)!important;color:#fff!important;text-align:center!important;padding:38px 14px 34px!important;border:0!important;border-radius:0 0 22px 22px}
+header:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;border:1px solid #ffffff24;border-radius:50%;right:-90px;bottom:-180px;pointer-events:none}
+header h1{margin:0 0 7px!important;font-size:clamp(24px,4vw,34px)!important;letter-spacing:.2px}
+header p{margin:5px 0!important;color:#e4efff!important;font-size:15px}
+main{width:100%!important;max-width:1080px!important;margin:22px auto!important;padding:0 14px!important}
+.nav{display:flex!important;gap:9px!important;flex-wrap:wrap!important;margin:0 0 16px!important}
+.nav a{display:inline-block!important;text-decoration:none!important;background:#fff!important;color:#174f87!important;border:1px solid #d6e3f2!important;border-radius:10px!important;padding:9px 13px!important;font-weight:700!important;box-shadow:0 3px 10px #102b5008!important;white-space:nowrap}
+.panel{background:#fff!important;border:1px solid #dbe5f0!important;border-radius:18px!important;padding:21px!important;margin:16px 0!important;box-shadow:0 8px 24px #102b500b!important}
+.panel h2{margin:0 0 8px!important;color:#123d70!important;font-size:22px!important;line-height:1.35}
+.panel p{color:#475569}
+.status{padding:12px 14px!important;border-radius:11px!important;background:#f3f7fc!important;color:#42556d!important;border:1px solid #e2eaf3!important}
+.grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:15px!important;margin-top:18px!important;min-width:0}
+.plan{position:relative!important;overflow:hidden!important;min-width:0!important;background:#fff!important;border:1px solid #d5e2ef!important;border-radius:17px!important;padding:18px!important;box-shadow:0 7px 18px #123d700d!important;display:flex!important;flex-direction:column!important;transition:transform .18s ease,box-shadow .18s ease!important}
+.plan:hover{transform:translateY(-3px);box-shadow:0 12px 25px #123d7018!important}
+.plan h3{margin:3px 0 5px!important;color:#123d70!important;font-size:18px!important}
+.plan .tag{display:inline-flex!important;align-self:flex-start!important;border-radius:30px!important;background:#edf5ff!important;color:#205b91!important;padding:4px 9px!important;font-size:11px!important;font-weight:800!important;letter-spacing:.3px}
+.plan .price{font-size:32px!important;font-weight:900!important;color:#087d58!important;line-height:1.2}
+.plan .muted{font-size:13px!important;color:#64748b!important;font-weight:700}
+.plan ul{padding-left:20px!important;margin:13px 0 17px!important;flex:1;color:#43536b!important;font-size:14px}
+.plan li{margin:5px 0}
+button,.btn{border:0!important;border-radius:11px!important;padding:12px 14px!important;background:linear-gradient(100deg,#1769aa,#174f87)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important;box-shadow:0 5px 12px #1769aa26!important}
+.plan button{width:100%!important;margin-top:auto!important}
+button:hover{filter:brightness(1.06)}
+#healthPurchaseBox{display:none;border:2px solid #1769aa!important;background:linear-gradient(140deg,#fff,#f2f8ff)!important}
+#healthPurchaseBox label{display:block;font-weight:700;margin:12px 0 5px;color:#123d70}
+#healthPurchaseBox input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff;color:#172554}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:14px}
+.info-grid .info{border:1px solid #e0eaf4!important;background:#f8fbff!important;border-radius:13px!important;padding:13px!important;box-shadow:none!important;margin:0!important}
+.info-grid .info b{display:block;color:#174f87;margin-bottom:3px}
+.info-grid .info span{font-size:13px;color:#64748b}
+.test-card{border:1px solid #d5e2ef!important;background:#f8fbff!important;border-radius:14px!important;padding:15px!important;box-shadow:0 5px 15px #123d7009!important;display:flex;flex-direction:column;gap:8px}
+.test-card h3{margin:0;color:#123d70}
+.test-card p{margin:0;color:#64748b;font-size:13px;flex:1}
+.test-card button{margin-top:auto}
+#healthPaid{border:1px solid #cbdcf0!important;background:linear-gradient(145deg,#f2f7ff,#fff)!important;box-shadow:0 10px 28px #123d7014!important}
+#healthPaid .health-active{background:#123d70!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:16px!important}
+#healthPaidStats>div{background:#fff;border:1px solid #d9e6f5;border-radius:12px}
+footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+@media(max-width:600px){
+ body{font-size:14px!important;line-height:1.5!important}
+ header{padding:20px 12px 18px!important;border-radius:0 0 20px 20px}
+ header h1{font-size:21px!important;line-height:1.35}
+ header p{font-size:12px!important;margin:3px 0!important}
+ main{padding:0 10px!important;margin-top:12px!important}
+ .nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:7px!important;padding:3px 0 9px!important;scrollbar-width:thin}
+ .nav a{flex:0 0 auto!important;font-size:12px!important;padding:8px 10px!important;border-radius:20px!important}
+ .panel{padding:13px!important;margin:12px 0!important;border-radius:16px!important}
+ .panel h2{font-size:17px!important;line-height:1.4}
+ .panel p{font-size:13px}
+ .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .plan{padding:14px!important;border-radius:14px!important}
+ .plan h3{font-size:16px!important}
+ .plan .price{font-size:29px!important}
+ .info-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #healthPaid{padding:14px!important}
+ #healthPaid .mts-heading{align-items:flex-start}
+ #healthPaid .health-active{padding:14px!important}
+}
+@media(max-width:360px){.info-grid{grid-template-columns:1fr!important}}
+
+
+/* Health page-specific cards, visual styling only. */
+.health-plan-card{position:relative;overflow:hidden;min-width:0;background:#fff;border:1px solid #d5e2ef;border-radius:17px;padding:18px;box-shadow:0 7px 18px #123d700d;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+.health-plan-card h3{margin:3px 0 5px;color:#123d70;font-size:18px}
+.health-plan-price{font-size:32px;font-weight:900;color:#087d58;line-height:1.2}
+.health-plan-days{font-size:13px;color:#64748b;font-weight:700}
+.health-plan-card ul{padding-left:20px;margin:13px 0 17px;flex:1;color:#43536b;font-size:14px}
+.health-plan-card li{margin:5px 0}
+.health-plan-card button{width:100%;margin-top:auto}
+#healthPaid .plan{background:#f8fbff}
+@media(max-width:600px){.health-plan-card{padding:14px;border-radius:14px}.health-plan-card h3{font-size:16px}.health-plan-price{font-size:29px}}
 </style></head><body>
 <header><h1>🏥 आरोग्य सेवक अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
