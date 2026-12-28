@@ -448,9 +448,23 @@ async function loadSaralActiveDashboard(user){
   for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[completed.size,'पूर्ण टेस्ट'],[Math.max(0,tests.length-completed.size),'बाकी टेस्ट']]){const tile=document.createElement('div'),value=document.createElement('strong'),caption=document.createElement('span');value.textContent=n;caption.textContent=label;tile.append(value,caption);stats.append(tile);}
   stats.hidden=false;
   if(!tests.length){groups.textContent='तुमचा Plan Active आहे, पण सध्या Published Paid Test Series उपलब्ध नाही.';return;}
-  const full=[],subjects=new Map();tests.forEach(t=>{const mode=String(t.testMode||t.test_mode||t.mode||'').trim().toLowerCase().replace(/[\\s-]+/g,'_');if(mode==='sectional'||mode.includes('section')||mode.includes('subject')){const sub=String(t.subject||t.section||t.topic||'विषयनिहाय सराव');if(!subjects.has(sub))subjects.set(sub,[]);subjects.get(sub).push(t)}else full.push(t)});
-  const ordered=[];if(full.length)ordered.push({title:'📝 Full Mock Tests',items:full});for(const [title,items] of subjects)ordered.push({title,items});
-  ordered.forEach(g=>{const details=document.createElement('details');details.open=g.title.includes('Full');const summary=document.createElement('summary');summary.textContent=g.title+' • '+g.items.length+' टेस्ट';const strip=document.createElement('div');strip.className='saral-paid-strip';g.items.forEach((t,i)=>{const card=document.createElement('article');card.className='saral-paid-card';const h=document.createElement('h3');h.textContent=t.title||('Test '+(t.testNumber||i+1));const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='saralseva-cbt.html?seriesId='+encodeURIComponent(t.id);card.append(h,p,b);strip.append(card)});details.append(summary,strip);groups.append(details)});
+  const topicGroups=new Map(),mixTests=[],sectionalGroups=new Map(),fullTests=[],otherTests=[];
+  tests.forEach(t=>{
+   const mode=String(t.testMode||t.test_mode||t.mode||t.testCategory||t.test_category||t.categoryType||t.category_type||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+   const subject=String(t.subject||t.section||t.topic||'').trim();
+   if(mode.includes('topic')||mode.includes('topic_wise')||mode.includes('topicwise')){const topic=subject||'इतर विषय';if(!topicGroups.has(topic))topicGroups.set(topic,[]);topicGroups.get(topic).push(t)}
+   else if(mode.includes('mix')||mode.includes('mixed'))mixTests.push(t);
+   else if(mode.includes('section')||mode.includes('subject')){const section=subject||'विषयनिहाय सराव';if(!sectionalGroups.has(section))sectionalGroups.set(section,[]);sectionalGroups.get(section).push(t)}
+   else if(mode.includes('full')||mode.includes('mock')||!mode)fullTests.push(t);
+   else otherTests.push(t);
+  });
+  const ordered=[];
+  if(topicGroups.size)for(const [topic,items] of topicGroups)ordered.push({title:'📚 Topic नुसार Test • '+topic,items,kind:'topic'});
+  if(mixTests.length)ordered.push({title:'🔀 Mix Question Test',items:mixTests,kind:'mix'});
+  if(sectionalGroups.size)for(const [section,items] of sectionalGroups)ordered.push({title:'📝 Sectional Test • '+section,items,kind:'sectional'});
+  if(fullTests.length)ordered.push({title:'🏆 Full Test',items:fullTests,kind:'full'});
+  if(otherTests.length)ordered.push({title:'📋 इतर प्रकाशित टेस्ट',items:otherTests,kind:'other'});
+  ordered.forEach(g=>{const details=document.createElement('details');details.className='saral-mts-paid-group';details.open=g.kind==='full'||g.kind==='topic';const summary=document.createElement('summary');summary.textContent=g.title+' • '+g.items.length+' टेस्ट';const strip=document.createElement('div');strip.className='saral-paid-strip';g.items.forEach((t,i)=>{const card=document.createElement('article');card.className='saral-paid-card';const no=document.createElement('div');no.className='saral-paid-no';no.textContent='TEST '+String(t.testNumber||i+1).padStart(2,'0')+(completed.has(t.id)?' · पूर्ण':'');const h=document.createElement('h3');h.textContent=t.title||('Test '+(t.testNumber||i+1));const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>location.href='saralseva-cbt.html?seriesId='+encodeURIComponent(t.id);card.append(no,h,p,b);strip.append(card)});details.append(summary,strip);groups.append(details)});
  }catch(e){panel.hidden=false;status.textContent='Active Plan Dashboard लोड करता आला नाही: '+(e.message||e)}
 }
 auth.onAuthStateChanged(async user=>{const nav=document.querySelector('.saral-nav');if(nav&&user&&!document.getElementById('examStudentLink')){const a=document.createElement('a');a.id='examStudentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}try{await loadSaralActiveDashboard(user)}catch(e){console.warn(e)}});
