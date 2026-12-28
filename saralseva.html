@@ -223,6 +223,8 @@ const examFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDo
 if(!firebase.apps.length) firebase.initializeApp(examFirebaseConfig);
 const examAuth=firebase.auth(), examDb=firebase.firestore();
 let selectedExamPlan=null;
+// खाली Active Plan असलेले हे ८ विभाग सरळसेवा पेजवर दाखवू नयेत.
+const HIDDEN_SARAL_EXAM_KEYS=new Set(['saral_health_worker','saral_health_sevika','saral_health_supervisor','saral_junior_assistant','saral_junior_accounts','saral_extension_agri','saral_extension_education','saral_livestock']);
 const examMeta={
   saral_gramsevak:{name:"ग्रामसेवक",exam:"Saralseva - Gramsevak",label:"ग्रामसेवक"},
   saral_health_worker:{name:"आरोग्य सेवक",exam:"Saralseva - Health Worker",label:"आरोग्य सेवक"},
@@ -258,6 +260,7 @@ async function loadExamPlans(){
       const d=doc.data()||{};
       const center=String(d.studyCenterKey||'').trim().toLowerCase();
       const key=String(d.examKey||'').trim();
+      if(HIDDEN_SARAL_EXAM_KEYS.has(key))return;
       if(center!=='saralseva_center' && center!=='saralseva' && !key.toLowerCase().startsWith('saral_') && key.toLowerCase()!=='saralseva')return;
       if(d.active===false)return;
       const groupKey=key||'saralseva';
@@ -282,7 +285,7 @@ async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=docu
 examAuth.onAuthStateChanged(user=>{const nav=document.querySelector('.exam-nav');if(nav&&user&&!document.getElementById('examStudentLink')){const a=document.createElement('a');a.id='examStudentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}});
 async function loadSaralFreeTests(){
  const status=document.getElementById('saralFreeStatus'),grid=document.getElementById('saralFreeGrid'),stats=document.getElementById('saralFreeStats');
- const groups=Object.entries(examMeta);let total=0,totalQ=0;grid.replaceChildren();status.textContent='Admin Panel मधील Published Free Tests लोड होत आहेत...';
+ const groups=Object.entries(examMeta).filter(([key])=>!HIDDEN_SARAL_EXAM_KEYS.has(key));let total=0,totalQ=0;grid.replaceChildren();status.textContent='Admin Panel मधील Published Free Tests लोड होत आहेत...';
  try{
   const results=await Promise.all(groups.map(async([key,meta])=>{const snap=await examDb.collection('testSeries').where('exam','==',meta.exam).get();const tests=[];snap.forEach(doc=>{const d=doc.data()||{},type=String(d.testType||'').trim().toLowerCase(),mode=String(d.testMode||'full_mock').trim().toLowerCase(),no=Number(d.testNumber||0);if(type==='free'&&mode!=='sectional'&&Number.isInteger(no)&&no>=1&&d.active!==false){tests.push({id:doc.id,testNumber:no,title:d.title||meta.name+' Free Mock Test '+no,questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0,exam:meta.exam,examKey:key,name:meta.name})}});tests.sort((a,b)=>a.testNumber-b.testNumber);return {key,meta,tests}}));
   results.forEach(g=>{if(!g.tests.length)return;total+=g.tests.length;totalQ+=g.tests.reduce((a,t)=>a+t.questionCount,0);const section=document.createElement('details');section.className='saral-free-group';section.open=true;const summary=document.createElement('summary');const name=document.createElement('span');name.textContent='📝 '+g.meta.label;const count=document.createElement('span');count.className='saral-free-count';count.textContent=g.tests.length+' Published टेस्ट';summary.append(name,count);section.append(summary);const strip=document.createElement('div');strip.className='saral-free-strip';g.tests.forEach(t=>{const card=document.createElement('article');card.className='saral-free-card';const no=document.createElement('span');no.className='saral-free-no';no.textContent='TEST '+String(t.testNumber).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startSaralFreeTest(t));card.append(no,h,p,b);strip.append(card)});section.append(strip);grid.append(section)});
