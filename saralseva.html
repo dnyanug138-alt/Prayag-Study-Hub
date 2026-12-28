@@ -217,7 +217,7 @@ body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef5ff 0%,#
     <section class="saral-panel saral-intro"><h2>🎯 सरळसेवा भरतीची तयारी एका ठिकाणी</h2><p>तुमच्या पदानुसार मोफत टेस्ट सुरू करा किंवा संबंधित पदाचा Active Plan निवडून Paid Test Series चा लाभ घ्या.</p><div class="saral-points"><span>🆓 Admin Published Free Tests</span><span>📝 CBT Mock Test</span><span>💳 सुरक्षित Payment Request</span><span>📊 Test Result</span></div></section>
     <section id="saralPaidPanel" class="saral-panel" hidden><div class="plan-heading"><h2>🎯 तुमच्या Active Plan मधील Test Series</h2><span class="live-label">PLAN ACTIVE</span></div><p id="saralPaidStatus" class="saral-paid-active"></p><div id="saralPaidStats" hidden></div><div id="saralPaidGroups"></div></section>
     <section class="saral-panel" id="saral-free-tests"><h2>🎁 सरळसेवा – मोफत टेस्ट सिरीज</h2><div id="saralFreeStatus" class="saral-status" hidden></div><div id="saralFreeStats" class="saral-free-stats"></div><div id="saralFreeGrid"></div></section>
-    <section class="plan-panel"><div class="plan-heading"><h2>📚 सरळसेवा भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>सरळसेवेतील प्रत्येक पदासाठी Admin Panel मधून Active केलेले प्लॅन्स येथे स्वतंत्रपणे दिसतील. प्रत्येक प्लॅनची किंमत, वैधता आणि सुविधा पाहा. तलाठी भरती स्वतंत्र पेजवर उपलब्ध आहे.</p><div id="examPlanStatus" class="plan-status">सरळसेवा Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
+    <section class="plan-panel"><div class="plan-heading"><h2>📚 सरळसेवा भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><div id="examPlanStatus" class="plan-status">सरळसेवा Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
     <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan"><b></b></p><div class="saral-payment-status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
   </div>
 </main>
@@ -293,7 +293,7 @@ async function loadExamPlans(){
       plans.forEach(plan=>grid.appendChild(createExamPlanCard(plan)));
       section.appendChild(grid);root.appendChild(section);total+=plans.length;
     });
-    status.textContent=total+' Active Plans उपलब्ध. प्लॅनची किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
+    status.textContent='';
   }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
 function chooseExamPlan(plan){if(!auth.currentUser){openSaralLogin(()=>chooseExamPlan(plan));return}selectedExamPlan=plan;document.getElementById('examChosenPlan').textContent=plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('examPurchaseBox').style.display='block';document.getElementById('examPaymentMessage').textContent='';document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});} 
