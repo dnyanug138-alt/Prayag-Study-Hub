@@ -524,10 +524,9 @@ async function buildFreeTestCards(){
   const status=document.getElementById('freeSeriesStatus');
   const stats=document.getElementById('policeFreeStats');
   if(!grid||!status)return;
-  grid.innerHTML='';
+  grid.replaceChildren();
   status.textContent='Admin Panel मधील Published Free Tests लोड होत आहेत...';
   try{
-    // Admin Panel > Test Series Management मधील Published Police Bharti Free Full Mock Tests दाखवा.
     const snap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     const tests=[];
     snap.forEach(doc=>{
@@ -535,44 +534,58 @@ async function buildFreeTestCards(){
       const type=String(d.testType||'').trim().toLowerCase();
       const mode=String(d.testMode||'full_mock').trim().toLowerCase();
       const no=Number(d.testNumber||0);
-      if(type==='free' && mode!=='sectional' && Number.isInteger(no) && no>=1 && no<=10 && d.active!==false){
-        tests.push({id:doc.id,testNumber:no,title:d.title||('पोलीस भरती Free Mock Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0});
+      if(type==='free' && Number.isInteger(no) && no>=1 && no<=10 && d.active!==false){
+        tests.push({id:doc.id,testNumber:no,title:d.title||('पोलीस भरती Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0,testMode:mode,gkMode:String(d.gkMode||'').toLowerCase(),subject:String(d.subject||'').toLowerCase(),subtopic:String(d.subtopic||'')});
       }
     });
     tests.sort((a,b)=>a.testNumber-b.testNumber);
+    const sections=[['topic','📚 Topic-wise Tests'],['mixed','🔀 Mix Question Tests'],['sectional','📖 Sectional Tests'],['full','📝 Full Tests']];
+    const buckets=new Map(sections.map(([key])=>[key,[]]));
+    tests.forEach(t=>{
+      const section=t.testMode!=='sectional'?(t.testMode==='topic'?'topic':t.testMode==='mixed'?'mixed':'full'):(t.gkMode==='topic'?'topic':t.gkMode==='mixed'?'mixed':'sectional');
+      buckets.get(section).push(t);
+    });
     if(stats){
       stats.replaceChildren();
-      const totalQuestions=tests.reduce((sum,t)=>sum+(t.questionCount||0),0);
-      [[String(tests.length),'Published Free Tests'],[String(tests.length),'Full Mock Tests'],[String(totalQuestions),'एकूण प्रश्न']].forEach(([value,label])=>{
+      const totalQuestions=tests.reduce((sum,t)=>sum+t.questionCount,0);
+      [[String(tests.length),'उपलब्ध मोफत टेस्ट'],[String(tests.reduce((n,t)=>n+(t.testMode==='sectional'?0:1),0)),'Full / Mix / Topic टेस्ट'],[String(totalQuestions),'एकूण प्रश्न']].forEach(([value,label])=>{
         const tile=document.createElement('div');tile.className='police-free-stat';
         const strong=document.createElement('strong');strong.textContent=value;
         const span=document.createElement('span');span.textContent=label;
         tile.append(strong,span);stats.append(tile);
       });
     }
-    if(!tests.length){
-      status.textContent='सध्या कोणतीही Published Free Test उपलब्ध नाही. Admin Panel मधील Test Series Management मध्ये Police Bharti → Free → Full Mock Test तयार करून Publish करा.';
-      return;
-    }
-    const group=document.createElement('details');group.className='police-free-group';group.open=true;
-    const summary=document.createElement('summary');
-    const title=document.createElement('span');title.textContent='📝 Full Mock Tests';
-    const count=document.createElement('span');count.className='police-free-count';count.textContent=tests.length+' Published टेस्ट';
-    summary.append(title,count);group.append(summary);
-    const strip=document.createElement('div');strip.className='police-free-strip';
-    tests.forEach(t=>{
-      const card=document.createElement('article');card.className='free-test-card police-free-card';
-      const no=document.createElement('div');no.className='police-free-testno';no.textContent='TEST '+String(t.testNumber).padStart(2,'0');
-      const h=document.createElement('h3');h.textContent=t.title;
-      const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-      const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startPoliceFreeTest(t.testNumber));
-      card.append(no,h,p,b);strip.appendChild(card);
+    if(!tests.length){status.textContent='सध्या कोणतीही Published Free Test उपलब्ध नाही. Admin Panel मधील Test Series Management मध्ये Police Bharti → Free Test तयार करून Publish करा.';return;}
+    const labels={maths:'अंकगणित',arithmetic:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
+    const topicLabels={history:'इतिहास',geography:'भूगोल',polity:'राज्यशास्त्र',static_gk:'Static GK',current_affairs:'चालू घडामोडी'};
+    sections.forEach(([section,label])=>{
+      const items=buckets.get(section);if(!items.length)return;
+      const outer=document.createElement('details');outer.className='police-free-group';outer.open=true;
+      const summary=document.createElement('summary');
+      const title=document.createElement('span');title.textContent=label;
+      const count=document.createElement('span');count.className='police-free-count';count.textContent=items.length+' टेस्ट';
+      summary.append(title,count);outer.append(summary);
+      const groups=new Map();
+      items.forEach(t=>{const key=section==='topic'?t.subtopic||'other':section==='sectional'?t.subject||'other':section;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
+      groups.forEach((groupItems,key)=>{
+        const group=document.createElement('details');group.className='police-free-group';group.open=true;
+        const head=document.createElement('summary');head.textContent=section==='topic'?(topicLabels[key]||key):section==='sectional'?(labels[key]||key):label;
+        const qty=document.createElement('span');qty.className='police-free-count';qty.textContent=groupItems.length+' टेस्ट';head.append(qty);group.append(head);
+        const strip=document.createElement('div');strip.className='police-free-strip';
+        groupItems.forEach(t=>{
+          const card=document.createElement('article');card.className='free-test-card police-free-card';
+          const no=document.createElement('div');no.className='police-free-testno';no.textContent='TEST '+String(t.testNumber).padStart(2,'0');
+          const h=document.createElement('h3');h.textContent=t.title;
+          const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';
+          const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startPoliceFreeTest(t.testNumber));
+          card.append(no,h,p,b);strip.append(card);
+        });
+        group.append(strip);outer.append(group);
+      });
+      grid.append(outer);
     });
-    group.append(strip);grid.appendChild(group);
-    status.textContent='एकूण '+tests.length+' Published Free Test उपलब्ध.';
-  }catch(e){
-    status.textContent='Free Tests लोड करता आल्या नाहीत: '+(e.message||e);
-  }
+    status.textContent='एकूण '+tests.length+' Published Free Tests उपलब्ध.';
+  }catch(e){status.textContent='Free Tests लोड करता आल्या नाहीत: '+(e.message||e);}
 }
 function startPoliceFreeTest(testNumber){
   testNumber=Number(testNumber);
