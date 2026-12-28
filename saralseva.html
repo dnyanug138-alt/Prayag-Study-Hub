@@ -249,12 +249,33 @@ function createExamPlanCard(plan){
   card.append(badge,title,price,days,list,button);return card;
 }
 async function loadExamPlans(){
-  const keys=window.EXAM_PLAN_KEYS;const root=document.getElementById('examPlanSections');const status=document.getElementById('examPlanStatus');root.innerHTML='';
+  const root=document.getElementById('examPlanSections');const status=document.getElementById('examPlanStatus');root.innerHTML='';
   try{
-    const groups=await Promise.all(keys.map(async key=>{const snap=await examDb.collection('examStudyCenterPlans').where('examKey','==',key).get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:key,planId:d.planId||'',name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:examMeta[key].name,exam:examMeta[key].exam})});plans.sort((a,b)=>a.price-b.price);return {key,plans}}));
-    let total=0;groups.forEach(group=>{const section=document.createElement('section');const h=document.createElement('h3');h.className='exam-subheading';h.textContent=examMeta[group.key].label+' टेस्ट सिरीज';section.appendChild(h);const grid=document.createElement('div');grid.className='exam-plan-grid';if(!group.plans.length){const p=document.createElement('p');p.className='plan-status';p.textContent='या विभागासाठी सध्या Active Plan उपलब्ध नाही. Admin Panel मधून '+examMeta[group.key].label+' Plan तयार करून Active करा.';section.appendChild(p)}else{group.plans.forEach(plan=>grid.appendChild(createExamPlanCard(plan)));section.appendChild(grid);total+=group.plans.length}root.appendChild(section)});
+    // Admin Panel मधील Study Center Plans हे examStudyCenterPlans collection मध्ये save होतात.
+    const snap=await examDb.collection('examStudyCenterPlans').get();
+    const grouped=new Map();
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const center=String(d.studyCenterKey||'').trim().toLowerCase();
+      const key=String(d.examKey||'').trim();
+      if(center!=='saralseva_center' && center!=='saralseva' && !key.toLowerCase().startsWith('saral_') && key.toLowerCase()!=='saralseva')return;
+      if(d.active===false)return;
+      const groupKey=key||'saralseva';
+      if(!grouped.has(groupKey))grouped.set(groupKey,[]);
+      grouped.get(groupKey).push({docId:doc.id,examKey:groupKey,planId:d.planId||'',name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:d.examName||'सरळसेवा',exam:d.examName||'Saralseva'});
+    });
+    let total=0;
+    if(!grouped.size){status.textContent='सध्या सरळसेवेसाठी Active Plan उपलब्ध नाही. Admin Panel → Study Center Plans मध्ये सरळसेवा Plan तयार करून Active करा.';return;}
+    [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([key,plans])=>{
+      plans.sort((a,b)=>a.price-b.price);
+      const section=document.createElement('section');
+      const h=document.createElement('h3');h.className='exam-subheading';h.textContent=(plans[0].examName||'सरळसेवा')+' टेस्ट सिरीज';section.appendChild(h);
+      const grid=document.createElement('div');grid.className='exam-plan-grid';
+      plans.forEach(plan=>grid.appendChild(createExamPlanCard(plan)));
+      section.appendChild(grid);root.appendChild(section);total+=plans.length;
+    });
     status.textContent=total+' Active Plans उपलब्ध. प्लॅनची किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
-  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
+  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
 function chooseExamPlan(plan){if(!examAuth.currentUser){alert('Plan निवडण्यासाठी आधी Student Login करा.');window.location.href='index.html#studentAuthPanel';return}selectedExamPlan=plan;document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('examPurchaseBox').style.display='block';document.getElementById('examPaymentMessage').textContent='';document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});}
 async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
