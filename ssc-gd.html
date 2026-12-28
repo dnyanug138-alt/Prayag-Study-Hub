@@ -139,11 +139,33 @@
 }
 
 
-</style></head>
+</style><style>
+#gdPaidPanel{border:1px solid #d4e0ec;border-radius:18px;padding:20px;background:#fff;box-shadow:0 10px 28px #123d7014}
+#gdPaidPanel .mts-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#gdPaidPanel .mts-heading h2{margin:0;color:#123d70}
+#gdPaidPanel .mts-live{background:#e8f8ee;color:#16804a;border-radius:30px;padding:7px 16px;font-weight:900;font-size:13px;white-space:nowrap}
+#gdPaidPanel .mts-active{margin:14px 0 4px;background:#123d70;color:#fff;border-radius:14px;padding:16px;font-weight:800;line-height:1.65;font-size:clamp(17px,3vw,22px)}
+#gdPaidStats:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+#gdPaidStats>div{background:#fff;border:1px solid #d9e6f5;border-radius:12px;text-align:center;padding:10px 4px;font-size:12px;color:#475569}
+#gdPaidStats strong{display:block;color:#174f87;font-size:22px;line-height:1.3}#gdPaidStats span{display:block}
+#gdPaidPanel details{border:1px solid #d5e3f2;border-radius:15px;background:#fff;margin:12px 0;overflow:hidden}
+#gdPaidPanel summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:800;color:#123d70;list-style:none}
+#gdPaidPanel summary::-webkit-details-marker{display:none}#gdPaidPanel summary:after{content:'⌄';font-size:20px}#gdPaidPanel details[open] summary:after{content:'⌃'}
+#gdPaidPanel .mts-count{margin-left:auto;background:#eaf2ff;border-radius:20px;padding:3px 9px;font-size:12px;white-space:nowrap}
+#gdPaidPanel .mts-strip{display:flex;gap:12px;overflow-x:auto;padding:12px;scroll-snap-type:x proximity;border-top:1px solid #e2eaf4;-webkit-overflow-scrolling:touch}
+#gdPaidPanel .mts-card{flex:0 0 min(240px,85%);min-width:0;scroll-snap-align:start;border:1px solid #d6e3f2;border-radius:14px;background:#f8fbff;padding:14px;display:flex;flex-direction:column;gap:8px}
+#gdPaidPanel .mts-testno{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
+#gdPaidPanel .mts-card h3{font-size:16px;line-height:1.4;margin:0;color:#123d70;overflow-wrap:anywhere}
+#gdPaidPanel .mts-card p{font-size:13px;color:#475569;margin:0;flex:1}
+#gdPaidPanel .mts-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
+@media(max-width:600px){#gdPaidPanel{padding:14px}#gdPaidPanel .mts-heading{align-items:flex-start}#gdPaidPanel .mts-active{padding:16px}#gdPaidPanel summary{padding:14px}#gdPaidPanel .mts-card{flex-basis:min(240px,85%)}}
+</style>
+</head>
 <body>
 <header><h1>📝 SSC GD अभ्यास केंद्र</h1><p>PRAYAG STUDY HUB • मराठी ऑनलाइन टेस्ट व Mock Test तयारी</p></header>
 <main>
 <nav class="nav"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="ssc.html">SSC विभाग</a><a href="ssc-chsl.html">SSC CHSL</a><a href="ssc-cgl.html">SSC CGL</a><a href="police-bharti.html">पोलीस भरती</a><a href="railway.html">Railway</a><a href="result.html">निकाल</a></nav>
+<section id="gdPaidPanel" class="panel" hidden><div class="mts-heading"><h2>🎯 तुमच्या Plan मधील Test Series</h2><span class="mts-live">PLAN ACTIVE</span></div><p id="gdPaidStatus" class="mts-active"></p><div id="gdPaidStats" hidden></div><div id="gdPaidGroups"></div></section>
 <section class="panel"><h2>🎯 SSC GD Test Series Plans</h2><p>Admin Panel मधील SSC GD Study Center चे Active Plans येथे दिसतील.</p><div id="planStatus" class="status">Plans लोड होत आहेत...</div><div id="planGrid" class="grid"></div></section>
 <section id="paymentBox" class="panel pay"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="chosenPlan"><b></b></p><div class="status"><b>UPI ID:</b> dmgaik138@ybl<br><span class="muted">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतर Plan Active होईल.</span></div><label for="utr">Payment Transaction ID / UTR नंबर</label><input id="utr" type="text" autocomplete="off" placeholder="UTR नंबर भरा"><button id="sendRequest" type="button">Payment केले – Request पाठवा</button><button type="button" onclick="closePayment()">Cancel</button><p id="paymentMessage" role="status"></p></section>
 <section class="panel"><h2>📚 SSC GD तयारी</h2><div class="info-grid"><div class="info"><b>General Intelligence & Reasoning</b><span>तर्कशक्ती व विश्लेषण</span></div><div class="info"><b>General Knowledge & Awareness</b><span>इतिहास, भूगोल, विज्ञान व चालू घडामोडी</span></div><div class="info"><b>Elementary Mathematics</b><span>मूलभूत अंकगणित व संख्यात्मक क्षमता</span></div><div class="info"><b>English / Hindi</b><span>भाषा आकलन व व्याकरण</span></div></div></section>
@@ -160,12 +182,70 @@ function planCard(p){const el=document.createElement('article');el.className='pl
 async function loadPlans(){const status=document.getElementById('planStatus'),grid=document.getElementById('planGrid');try{const snap=await db.collection('examStudyCenterPlans').where('examKey','==','ssc_gd').get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:'ssc_gd',planId:d.planId||doc.id,name:d.name||d.planId||'SSC GD Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC GD',exam:'SSC GD'})});plans.sort((a,b)=>a.price-b.price);plans.forEach(p=>grid.appendChild(planCard(p)));status.textContent=plans.length?plans.length+' Active SSC GD Plan उपलब्ध.':'SSC GD साठी Active Plan उपलब्ध नाही. Admin Panel → Plans → SSC Study Center मध्ये SSC GD Plan Active करा.'}catch(e){status.textContent='Plans लोड करता आले नाहीत: '+(e.message||e)}}
 async function choosePlan(p){if(!auth.currentUser){if(!await gdLoginPopup())return;}showPayment(p)}
 async function restorePlan(user){const params=new URLSearchParams(location.search);let id=params.get('pendingPlanId');if(!id){try{const x=JSON.parse(localStorage.getItem('prayagPendingStudyCenter')||'null');if(x&&x.url){const u=new URL(x.url,location.href);if(u.pathname.endsWith('/ssc-gd.html'))id=u.searchParams.get('pendingPlanId')}}catch(e){}}if(!id)return;let p=null;try{const saved=JSON.parse(localStorage.getItem('prayagPendingSSCGDPlan')||'null');if(saved&&String(saved.docId)===String(id))p=saved}catch(e){}if(!p){const doc=await db.collection('examStudyCenterPlans').doc(id).get();if(!doc.exists){document.getElementById('paymentMessage').textContent='निवडलेला Plan सापडला नाही. पुन्हा Plan निवडा.';return}const d=doc.data()||{};p={docId:doc.id,examKey:'ssc_gd',planId:d.planId||doc.id,name:d.name||d.planId||'SSC GD Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'SSC GD',exam:'SSC GD'}}showPayment(p);if(user){try{localStorage.removeItem('prayagPendingSSCGDPlan');localStorage.removeItem('prayagPendingStudyCenter')}catch(e){}history.replaceState({},document.title,'ssc-gd.html#paymentBox')}}
+async function renderGdDashboard(user,studentSnap=null){
+ const panel=document.getElementById('gdPaidPanel'),status=document.getElementById('gdPaidStatus'),groups=document.getElementById('gdPaidGroups'),stats=document.getElementById('gdPaidStats');
+ const plansPanel=document.getElementById('planGrid')?.closest('.panel'),paymentBox=document.getElementById('paymentBox');
+ panel.hidden=true;stats.hidden=true;groups.replaceChildren();
+ if(!user)return;
+ try{
+  const snap=studentSnap||await db.collection('students').doc(user.uid).get();
+  if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
+  const memberships=(snap.data()||{}).memberships||{};
+  const knownKeys=['ssc_gd','sscgd','ssc-gd'];
+  let membership=knownKeys.map(k=>memberships[k]).find(x=>x&&x.active===true);
+  if(!membership)membership=Object.values(memberships).find(x=>x&&x.active===true&&(/ssc.?gd|\bgd\b/i.test(String(x.examKey||''))||/ssc.?gd|\bgd\b/i.test(String(x.examName||x.exam||''))));
+  if(!membership)return;
+  const exp=membership.expiresAt;
+  const date=exp?(typeof exp.toDate==='function'?exp.toDate():new Date(typeof exp.seconds==='number'?exp.seconds*1000:exp)):null;
+  if(date&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now())return;
+  panel.hidden=false;
+  if(paymentBox)paymentBox.style.display='none';
+  if(plansPanel&&panel.parentNode!==plansPanel.parentNode)plansPanel.parentNode.insertBefore(panel,plansPanel);
+  status.textContent='🟢 Plan Active • '+(membership.planName||'SSC GD')+(date&&Number.isFinite(date.getTime())?' • वैधता: '+date.toLocaleDateString('mr-IN'):'');
+  const series=await db.collection('testSeries').where('exam','==','SSC - GD').get();
+  const tests=[];
+  series.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||d.category||'').trim().toLowerCase()!=='paid')return;if(d.planId&&membership.planId&&d.planId!==membership.planId)return;tests.push({...d,id:doc.id});});
+  tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  const results=new Map();
+  try{const rs=await db.collection('testResults').where('uid','==',user.uid).get();const ids=new Set(tests.map(t=>t.id));rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);const stamp=x=>(x&&x.submittedAt&&x.submittedAt.seconds)||0;if(!old||stamp(r)>stamp(old))results.set(r.testSeriesId,r);}});}catch(e){console.warn('SSC GD test results:',e);}
+  stats.replaceChildren();
+  for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[results.size,'पूर्ण टेस्ट'],[Math.max(0,tests.length-results.size),'बाकी टेस्ट']]){const tile=document.createElement('div'),value=document.createElement('strong'),caption=document.createElement('span');value.textContent=n;caption.textContent=label;tile.append(value,caption);stats.append(tile);}
+  stats.hidden=false;
+  if(!tests.length){groups.textContent='तुमचा Plan Active आहे, पण सध्या Published Paid Test Series उपलब्ध नाही.';return;}
+  const fullItems=[],subjectGroups=new Map();
+  for(const t of tests){
+   const mode=String(t.testMode||t.test_mode||t.mode||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+   const sectional=mode==='sectional'||mode.includes('section')||mode.includes('subject');
+   if(!sectional){fullItems.push(t);continue;}
+   const subject=String(t.subject||t.section||t.topic||'विषयनिहाय सराव').trim();
+   if(!subjectGroups.has(subject))subjectGroups.set(subject,[]);subjectGroups.get(subject).push(t);
+  }
+  const ordered=[];if(fullItems.length)ordered.push({title:'📝 Full Mock Tests',items:fullItems,isFull:true});
+  for(const [subject,items] of subjectGroups)ordered.push({title:subject,items,isFull:false});
+  for(const group of ordered){
+   const details=document.createElement('details');details.className='mts-paid-group';details.open=group.isFull;
+   const summary=document.createElement('summary'),label=document.createElement('span'),count=document.createElement('span');label.textContent=group.title;count.className='mts-count';count.textContent=group.items.length+' टेस्ट';summary.replaceChildren(label,count);details.append(summary);
+   const strip=document.createElement('div');strip.className='mts-strip';
+   group.items.forEach((t,index)=>{const card=document.createElement('article');card.className='mts-card';const no=document.createElement('div');no.className='mts-testno';no.textContent='TEST '+String(t.testNumber||index+1).padStart(2,'0')+(results.has(t.id)?' · पूर्ण':'');const heading=document.createElement('h3');heading.textContent=t.title||('SSC GD '+(group.isFull?'Paid Mock Test ':'Sectional Test ')+(t.testNumber||index+1));const info=document.createElement('p');info.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';const button=document.createElement('button');button.type='button';button.textContent='▶️ टेस्ट सुरू करा';button.onclick=()=>{location.href='ssc-gd-cbt.html?seriesId='+encodeURIComponent(t.id);};card.append(no,heading,info,button);strip.append(card);});
+   details.append(strip);groups.append(details);
+  }
+  if(!ordered.length)groups.textContent='तुमचा Plan Active आहे, पण Full Mock किंवा Sectional प्रकारातील Published Paid Test उपलब्ध नाही.';
+ }catch(e){panel.hidden=false;status.textContent='Dashboard लोड करता आला नाही: '+(e.message||e);}
+}
+
 async function sendRequest(){const user=auth.currentUser,txn=document.getElementById('utr').value.trim(),msg=document.getElementById('paymentMessage'),btn=document.getElementById('sendRequest');if(!user){msg.textContent='कृपया Student Login करा.';return}if(!selectedPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await db.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:'ssc_gd',examName:'SSC GD',exam:'SSC GD',planId:selectedPlan.planId,offerId:selectedPlan.docId,planName:selectedPlan.name,amount:selectedPlan.price,days:selectedPlan.days,durationDays:selectedPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'ssc_gd',examKey:'ssc_gd',planId:selectedPlan.planId}));msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('utr').value=''}catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}}
 
 async function loadFreeTestSeries(){const status=document.getElementById('testStatus'),grid=document.getElementById('freeTestGrid');try{const snap=await db.collection('testSeries').where('exam','==','SSC - GD').get();const tests=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='free'||String(d.testMode||'').toLowerCase()!=='full_mock')return;tests.push({number:Number(d.testNumber)||0,title:d.title||('SSC GD Free Test '+(d.testNumber||'')),questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||60,marks:Number(d.marks)||0})});tests.sort((a,b)=>a.number-b.number);grid.innerHTML='';tests.forEach(t=>{const card=document.createElement('article');card.className='plan';const h=document.createElement('h3');h.textContent=t.title;const info=document.createElement('p');info.textContent=(t.questionCount||'--')+' प्रश्न • '+t.duration+' मिनिटे • '+(t.marks||'--')+' गुण';const b=document.createElement('button');b.textContent='टेस्ट सुरू करा';b.onclick=()=>location.href='ssc-gd-cbt.html?test='+encodeURIComponent(t.number)+'&duration='+encodeURIComponent(t.duration)+'&title='+encodeURIComponent(t.title);card.append(h,info,b);grid.appendChild(card)});status.textContent=tests.length?tests.length+' Published Free Test उपलब्ध.':'सध्या Published Free Test उपलब्ध नाही.'}catch(e){status.textContent='Free Tests लोड करता आले नाहीत: '+(e.message||e)}}
 
 document.getElementById('sendRequest').addEventListener('click',sendRequest);
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Auth persistence:',e)).finally(()=>{auth.onAuthStateChanged(async user=>{if(user){const nav=document.querySelector('.nav');if(!document.getElementById('studentLink')){const a=document.createElement('a');a.id='studentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}}try{await restorePlan(user)}catch(e){document.getElementById('paymentMessage').textContent='Plan पुन्हा उघडता आला नाही: '+(e.message||e)}})});
+let gdStudentUnsubscribe=null;
+auth.onAuthStateChanged(user=>{
+ if(gdStudentUnsubscribe){gdStudentUnsubscribe();gdStudentUnsubscribe=null;}
+ if(!user){renderGdDashboard(null);return;}
+ gdStudentUnsubscribe=db.collection('students').doc(user.uid).onSnapshot(snap=>{renderGdDashboard(user,snap);},error=>{console.warn('SSC GD membership live update:',error);renderGdDashboard(user);});
+});
+
 loadPlans();
 loadFreeTestSeries();
 </script>
