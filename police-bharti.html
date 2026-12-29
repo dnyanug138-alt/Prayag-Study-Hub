@@ -105,6 +105,15 @@ input,select,textarea,button{max-width:100%;font:inherit}
 .free-category-heading{margin-top:16px;padding:12px 14px;border-radius:12px;background:#edf5ff;color:#123d70;font-weight:800}
 @media(max-width:700px){.free-dashboard-grid,.free-series-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.free-category-card{min-height:140px;padding:17px}}
 @media(max-width:560px){.free-series-panel{padding:15px}.free-dashboard-grid,.free-series-grid{grid-template-columns:1fr}.free-category-card{min-height:130px}}
+#free-tests .police-topic-subject,#free-tests .police-topic-item{width:100%;margin:8px 0;border:1px solid #d5e2ef;border-radius:13px;background:#f8fbff;overflow:hidden}
+#free-tests .police-topic-subject>summary,#free-tests .police-topic-item>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;cursor:pointer;list-style:none;font-weight:800;color:#174f87}
+#free-tests .police-topic-subject>summary::-webkit-details-marker,#free-tests .police-topic-item>summary::-webkit-details-marker{display:none}
+#free-tests .police-topic-subject[open]>summary{background:#eaf4ff;border-bottom:1px solid #d5e2ef}
+#free-tests .police-topic-list{padding:5px 10px 10px}
+#free-tests .police-topic-item{background:#fff;margin:7px 0}
+#free-tests .police-topic-item>summary{font-size:14px;padding:11px 12px}
+#free-tests .police-topic-cards{padding:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+@media(max-width:600px){#free-tests .police-topic-subject>summary{padding:14px 12px;font-size:15px}#free-tests .police-topic-list{padding:5px 8px 9px}#free-tests .police-topic-cards{grid-template-columns:1fr;padding:9px;gap:9px}#free-tests .police-topic-cards .paid-card{width:100%;min-width:0}}
 </style>
 
 <style id="police-mobile-app-ui">
@@ -462,7 +471,12 @@ function goToStudentLoginForFreeTest(){
   openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',()=>{if(n>=1&&n<=10)startPoliceFreeTest(n);});
 }
 function freeSubjectLabel(subject){
-  return ({maths:'अंकगणित',gk:'सामान्य ज्ञान',ga:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'})[String(subject||'').toLowerCase()]||'इतर विषय';
+  const key=String(subject||'').trim().toLowerCase();
+  return ({maths:'अंकगणित',math:'अंकगणित',gk:'सामान्य ज्ञान',ga:'सामान्य ज्ञान',general_awareness:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण',science:'सामान्य विज्ञान',english:'इंग्रजी'})[key]|| (key ? key.replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) : 'इतर विषय');
+}
+function freeTopicLabel(topic){
+  const key=String(topic||'').trim().toLowerCase();
+  return ({history:'इतिहास',geography:'भूगोल',polity:'राज्यव्यवस्था',constitution:'भारतीय संविधान',static_gk:'स्थिर सामान्यज्ञान',staticgk:'स्थिर सामान्यज्ञान',current_affairs:'चालू घडामोडी',currentaffairs:'चालू घडामोडी',science:'सामान्य विज्ञान',maths:'अंकगणित',reasoning:'बुद्धिमत्ता',grammar:'व्याकरण'})[key]|| (key ? key.replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) : 'सर्व उपविषय');
 }
 function freeQuestionOptions(q){return q.options||{A:q.optionA||q.A,B:q.optionB||q.B,C:q.optionC||q.C,D:q.optionD||q.D};}
 async function loadPoliceFreeQuestions(){
@@ -526,16 +540,37 @@ async function loadPoliceFreeDashboard(){
       const count=document.createElement('span');count.className='paid-count';count.textContent=items.length+' टेस्ट';summary.append(count);group.append(summary);
       if(!items.length){const empty=document.createElement('p');empty.style.cssText='padding:12px;margin:0;color:#64748b;font-size:13px';empty.textContent='सध्या टेस्ट उपलब्ध नाही.';group.append(empty);grid.append(group);return;}
       const row=document.createElement('div');row.className='paid-row';
-      const grouped=new Map();
-      items.forEach(t=>{const nested=key==='topic'||key==='sectional';const groupKey=nested?(key==='topic'?(t.subtopic||labels[t.subject]||t.subject||'other'):(t.subject||'other')):key;if(!grouped.has(groupKey))grouped.set(groupKey,[]);grouped.get(groupKey).push(t);});
-      grouped.forEach((groupItems,groupKey)=>{
-        if((key==='topic'||key==='sectional')&&grouped.size>1){
-          const sub=document.createElement('details');sub.className='paid-group';sub.open=true;
-          const head=document.createElement('summary');head.append(document.createTextNode(labels[groupKey]||groupKey));
+      if(key==='topic'){
+        // प्रथम स्तर: Admin मधील subject. दुसरा स्तर: त्याच subject मधील subtopic.
+        const subjects=new Map();
+        items.forEach(t=>{const subject=String(t.subject||'other').trim().toLowerCase()||'other';if(!subjects.has(subject))subjects.set(subject,[]);subjects.get(subject).push(t);});
+        subjects.forEach((subjectTests,subjectKey)=>{
+          const subjectBox=document.createElement('details');subjectBox.className='paid-group police-topic-subject';
+          const subjectHead=document.createElement('summary');subjectHead.append(document.createTextNode(freeSubjectLabel(subjectKey)));
+          const subjectCount=document.createElement('span');subjectCount.className='paid-count';subjectCount.textContent=subjectTests.length+' टेस्ट';subjectHead.append(subjectCount);subjectBox.append(subjectHead);
+          const topics=new Map();
+          subjectTests.forEach(t=>{const topic=String(t.subtopic||'').trim().toLowerCase()||'__all__';if(!topics.has(topic))topics.set(topic,[]);topics.get(topic).push(t);});
+          const topicList=document.createElement('div');topicList.className='police-topic-list';
+          topics.forEach((topicTests,topicKey)=>{
+            const topicBox=document.createElement('details');topicBox.className='paid-group police-topic-item';
+            const topicHead=document.createElement('summary');topicHead.append(document.createTextNode(topicKey==='__all__'?'विषयानुसार टेस्ट':freeTopicLabel(topicKey)));
+            const topicCount=document.createElement('span');topicCount.className='paid-count';topicCount.textContent=topicTests.length+' टेस्ट';topicHead.append(topicCount);topicBox.append(topicHead);
+            const cards=document.createElement('div');cards.className='paid-row police-topic-cards';
+            topicTests.forEach(t=>cards.append(createPoliceFreeDashboardCard(t,key)));
+            topicBox.append(cards);topicList.append(topicBox);
+          });
+          subjectBox.append(topicList);row.append(subjectBox);
+        });
+      }else if(key==='sectional'){
+        const grouped=new Map();
+        items.forEach(t=>{const subject=String(t.subject||'other').trim().toLowerCase()||'other';if(!grouped.has(subject))grouped.set(subject,[]);grouped.get(subject).push(t);});
+        grouped.forEach((groupItems,groupKey)=>{
+          const sub=document.createElement('details');sub.className='paid-group police-topic-subject';
+          const head=document.createElement('summary');head.append(document.createTextNode(freeSubjectLabel(groupKey)));
           const c=document.createElement('span');c.className='paid-count';c.textContent=groupItems.length+' टेस्ट';head.append(c);sub.append(head);
           const subrow=document.createElement('div');subrow.className='paid-row';groupItems.forEach(t=>subrow.append(createPoliceFreeDashboardCard(t,key)));sub.append(subrow);row.append(sub);
-        }else groupItems.forEach(t=>row.append(createPoliceFreeDashboardCard(t,key)));
-      });
+        });
+      }else items.forEach(t=>row.append(createPoliceFreeDashboardCard(t,key)));
       group.append(row);grid.append(group);
     });
     status.textContent='एकूण '+tests.length+' Published Free Tests उपलब्ध.';
@@ -556,7 +591,10 @@ async function startPolicePublishedFreeTest(test,category){
     status.textContent='टेस्टचे प्रश्न लोड होत आहेत...';
     loadPoliceFreeQuestions().then(all=>{
       let questions=all.filter(q=>q.testNumber===Number(test.testNumber));
-      if(category==='topic'&&test.subtopic)questions=questions.filter(q=>String(q.subtopic||q.gkSubtopic||'').trim().toLowerCase()===String(test.subtopic).trim().toLowerCase());
+      if(category==='topic'){
+        if(test.subject)questions=questions.filter(q=>String(q.subject||'').trim().toLowerCase()===String(test.subject).trim().toLowerCase());
+        if(test.subtopic)questions=questions.filter(q=>String(q.subtopic||q.gkSubtopic||'').trim().toLowerCase()===String(test.subtopic).trim().toLowerCase());
+      }
       if(category==='sectional'&&test.subject)questions=questions.filter(q=>String(q.subject||'').trim().toLowerCase()===String(test.subject).trim().toLowerCase());
       if(category==='mixed')questions=[...questions].sort(()=>Math.random()-.5);
       if(!questions.length){status.textContent='या टेस्टसाठी प्रश्न उपलब्ध नाहीत. Admin Panel मध्ये प्रश्न Publish करा.';return;}
