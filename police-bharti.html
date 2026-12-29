@@ -113,12 +113,14 @@ input,select,textarea,button{max-width:100%;font:inherit}
 #free-tests .police-topic-item{background:#fff;margin:7px 0}
 #free-tests .police-topic-item>summary{font-size:14px;padding:11px 12px}
 #free-tests .police-topic-cards{padding:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-/* Topic-wise hierarchy: one subject per row, then its topics, then full-width test cards. */
-#free-tests .paid-row.police-topic-root-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow:visible;scroll-snap-type:none;padding:12px}
+/* Topic-wise subjects are swipeable horizontally on mobile; topics and tests open inside each subject. */
+#free-tests .paid-row.police-topic-root-row{display:flex;flex-wrap:nowrap;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding:12px;max-width:100%}
+#free-tests .paid-row.police-topic-root-row>.police-topic-subject{flex:0 0 285px;width:285px;min-width:0;scroll-snap-align:start;margin:0}
 #free-tests .police-topic-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));overflow:visible;scroll-snap-type:none}
+#free-tests .police-topic-subject>summary{min-height:58px}
 @media(max-width:600px){
-  #free-tests .police-topic-root-row{grid-template-columns:minmax(0,1fr)!important;padding:8px!important;gap:10px!important}
-  #free-tests .police-topic-subject{width:100%;min-width:0}
+  #free-tests .paid-row.police-topic-root-row{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;padding:9px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important}
+  #free-tests .paid-row.police-topic-root-row>.police-topic-subject{flex:0 0 min(82vw,300px)!important;width:min(82vw,300px)!important;min-width:0!important}
   #free-tests .police-topic-subject>summary{padding:14px 12px;font-size:15px}
   #free-tests .police-topic-list{padding:5px 8px 9px}
   #free-tests .police-topic-cards{display:grid;grid-template-columns:minmax(0,1fr);padding:9px;gap:9px}
