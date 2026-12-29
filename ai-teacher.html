@@ -27,8 +27,17 @@ document.getElementById('sample').onclick=()=>{q.value=examples[subject];q.focus
 document.getElementById('clear').onclick=()=>{q.value='';out.style.display='none';q.focus()};
 function show(title,lines,practice){out.replaceChildren();const h=document.createElement('h3');h.textContent=title;out.appendChild(h);lines.forEach(line=>{const p=document.createElement('p');p.textContent=line;out.appendChild(p)});if(practice){const p=document.createElement('p');p.textContent='सराव प्रश्न: '+practice;out.appendChild(p)}out.style.display='block'}
 function solveMath(v){
- let m=v.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|ऑफ)?\s*(\d+(?:\.\d+)?)/i)||v.match(/(\d+(?:\.\d+)?)\s*टक्के\s*(?:चे|ची|चा)?\s*(\d+(?:\.\d+)?)/i);
- if(m){let a=+m[1],b=+m[2],ans=b*a/100;show('उत्तर: '+ans,[`टप्पा 1: ${a}% म्हणजे ${a}/100.`,`टप्पा 2: ${b} × ${a} ÷ 100 = ${ans}.`,`म्हणून अंतिम उत्तर ${ans}.`],'10% of 300 किती?');return true}
+ // टक्केवारीचे दोन्ही शब्दक्रम ओळखा: 25% of 200 आणि 200 चे 25%.
+ let m=v.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|ऑफ)?\s*(\d+(?:\.\d+)?)/i);
+ if(!m) m=v.match(/(\d+(?:\.\d+)?)\s*(?:चे|ची|चा|च्या)\s*(\d+(?:\.\d+)?)\s*%/i);
+ if(!m) m=v.match(/(\d+(?:\.\d+)?)\s*टक्के\s*(?:चे|ची|चा|च्या)?\s*(\d+(?:\.\d+)?)/i);
+ if(m){
+  let a,b;
+  if(/%/.test(m[0]) && /(?:चे|ची|चा|च्या)/i.test(m[0])){b=+m[1];a=+m[2]}
+  else {a=+m[1];b=+m[2]}
+  const ans=b*a/100;
+  show('उत्तर: '+ans,[`टप्पा 1: ${a}% म्हणजे ${a}/100.`,`टप्पा 2: ${b} × ${a} ÷ 100 = ${ans}.`,`म्हणून ${b} चे ${a}% = ${ans}.`],'200 चे 10% किती?');return true
+ }
  m=v.match(/(-?\d+(?:\.\d+)?)\s*([+\-×x*/÷])\s*(-?\d+(?:\.\d+)?)/);
  if(m){let a=+m[1],op=m[2],b=+m[3];if((op==='/'||op==='÷')&&b===0){show('भागाकार शक्य नाही',['शून्याने भागाकार करता येत नाही.']);return true}let ans=({'+' :a+b,'-':a-b,'×':a*b,'x':a*b,'*':a*b,'/':a/b,'÷':a/b})[op];show('उत्तर: '+ans,[`दिलेली उदाहरणे: ${a} ${op} ${b}.`,`गणना केल्यावर उत्तर ${ans} येते.`,'म्हणून अंतिम उत्तर '+ans+'.'],'18 ÷ 3 किती?');return true}
  return false;
