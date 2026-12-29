@@ -284,17 +284,17 @@ window.studentLogout = studentLogout;
     button.addEventListener('click', async function(event){
       event.preventDefault();
       button.disabled = true;
-      const oldText = button.textContent;
+      const oldHTML = button.innerHTML;
       button.textContent = label;
       if (status) { status.textContent = 'कृपया थांबा...'; status.style.color = 'var(--muted)'; }
       try {
         await handler();
       } catch (error) {
         console.error('Student Login action failed:', error);
-        if (status) { status.textContent = 'प्रक्रिया पूर्ण झाली नाही. Internet आणि Firebase सेटिंग तपासा.'; status.style.color = '#b45309'; }
+        if (status) { const detail = error && (error.code || error.message) ? (error.code || error.message) : 'Unknown error'; status.textContent = 'Login त्रुटी: ' + detail; status.style.color = '#b45309'; }
       } finally {
         button.disabled = false;
-        button.textContent = oldText;
+        button.innerHTML = oldHTML;
       }
     });
   };
