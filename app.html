@@ -246,25 +246,42 @@ function showAppHome(){document.body.classList.remove('feature-view');document.q
 function openAppFeature(id){const el=document.getElementById(id);if(!el)return;document.body.classList.add('feature-view');document.querySelectorAll('.feature-section').forEach(x=>x.classList.remove('feature-open'));if(id==='tests'){['tests','demoTestList','testPanel','demoTestNotice','demoActions','demoAttemptCount'].forEach(k=>document.getElementById(k)?.classList.add('feature-open'))}else{el.classList.add('feature-open')}toggleAppMenu(false);setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 </script>
 <script>
-// Reliable Student Login button binding (keeps the existing Firebase functions).
+// Explicitly expose app-auth handlers and bind buttons directly.
+// This avoids relying on window[name] lookup for top-level script functions.
+window.studentRegister = studentRegister;
+window.studentLogin = studentLogin;
+window.studentGoogleLogin = studentGoogleLogin;
+window.studentResetPassword = studentResetPassword;
+window.studentLogout = studentLogout;
 (function(){
-  const bind = (id, fnName) => {
+  const status = document.getElementById('authStatus');
+  const bind = (id, handler, label) => {
     const button = document.getElementById(id);
-    if (!button) return;
-    button.addEventListener('click', function(event){
+    if (!button) {
+      console.error('Student Login button not found:', id);
+      return;
+    }
+    button.addEventListener('click', async function(event){
       event.preventDefault();
-      const fn = window[fnName];
-      if (typeof fn === 'function') fn();
-      else {
-        const status = document.getElementById('authStatus');
-        if (status) { status.textContent = 'Login सेवा सुरू झाली नाही. पेज Refresh करा.'; status.style.color = '#b45309'; }
+      button.disabled = true;
+      const oldText = button.textContent;
+      button.textContent = label;
+      if (status) { status.textContent = 'कृपया थांबा...'; status.style.color = 'var(--muted)'; }
+      try {
+        await handler();
+      } catch (error) {
+        console.error('Student Login action failed:', error);
+        if (status) { status.textContent = 'प्रक्रिया पूर्ण झाली नाही. Internet आणि Firebase सेटिंग तपासा.'; status.style.color = '#b45309'; }
+      } finally {
+        button.disabled = false;
+        button.textContent = oldText;
       }
     });
   };
-  bind('studentRegisterBtn', 'studentRegister');
-  bind('studentLoginBtn', 'studentLogin');
-  bind('studentGoogleLoginBtn', 'studentGoogleLogin');
-  bind('studentResetPasswordBtn', 'studentResetPassword');
+  bind('studentRegisterBtn', studentRegister, 'खाते तयार होत आहे...');
+  bind('studentLoginBtn', studentLogin, 'Login होत आहे...');
+  bind('studentGoogleLoginBtn', studentGoogleLogin, 'Google Login सुरू आहे...');
+  bind('studentResetPasswordBtn', studentResetPassword, 'ईमेल पाठवत आहे...');
 })();
 </script>
 </body></html>
