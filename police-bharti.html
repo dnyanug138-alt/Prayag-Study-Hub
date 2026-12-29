@@ -113,7 +113,17 @@ input,select,textarea,button{max-width:100%;font:inherit}
 #free-tests .police-topic-item{background:#fff;margin:7px 0}
 #free-tests .police-topic-item>summary{font-size:14px;padding:11px 12px}
 #free-tests .police-topic-cards{padding:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-@media(max-width:600px){#free-tests .police-topic-subject>summary{padding:14px 12px;font-size:15px}#free-tests .police-topic-list{padding:5px 8px 9px}#free-tests .police-topic-cards{grid-template-columns:1fr;padding:9px;gap:9px}#free-tests .police-topic-cards .paid-card{width:100%;min-width:0}}
+/* Topic-wise hierarchy: one subject per row, then its topics, then full-width test cards. */
+#free-tests .paid-row.police-topic-root-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow:visible;scroll-snap-type:none;padding:12px}
+#free-tests .police-topic-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));overflow:visible;scroll-snap-type:none}
+@media(max-width:600px){
+  #free-tests .police-topic-root-row{grid-template-columns:minmax(0,1fr)!important;padding:8px!important;gap:10px!important}
+  #free-tests .police-topic-subject{width:100%;min-width:0}
+  #free-tests .police-topic-subject>summary{padding:14px 12px;font-size:15px}
+  #free-tests .police-topic-list{padding:5px 8px 9px}
+  #free-tests .police-topic-cards{display:grid;grid-template-columns:minmax(0,1fr);padding:9px;gap:9px}
+  #free-tests .police-topic-cards .paid-card{width:100%;min-width:0;max-width:none}
+}
 </style>
 
 <style id="police-mobile-app-ui">
@@ -472,7 +482,7 @@ function goToStudentLoginForFreeTest(){
 }
 function freeSubjectLabel(subject){
   const key=String(subject||'').trim().toLowerCase();
-  return ({maths:'अंकगणित',math:'अंकगणित',gk:'सामान्य ज्ञान',ga:'सामान्य ज्ञान',general_awareness:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण',science:'सामान्य विज्ञान',english:'इंग्रजी'})[key]|| (key ? key.replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) : 'इतर विषय');
+  return ({maths:'अंकगणित',math:'अंकगणित',gk:'सामान्य ज्ञान',ga:'सामान्य ज्ञान',general_awareness:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण',science:'सामान्य विज्ञान',english:'इंग्रजी',other:'इतर विषय'})[key]|| (key ? key.replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) : 'इतर विषय');
 }
 function freeTopicLabel(topic){
   const key=String(topic||'').trim().toLowerCase();
@@ -539,7 +549,7 @@ async function loadPoliceFreeDashboard(){
       const summary=document.createElement('summary');summary.append(document.createTextNode(label));
       const count=document.createElement('span');count.className='paid-count';count.textContent=items.length+' टेस्ट';summary.append(count);group.append(summary);
       if(!items.length){const empty=document.createElement('p');empty.style.cssText='padding:12px;margin:0;color:#64748b;font-size:13px';empty.textContent='सध्या टेस्ट उपलब्ध नाही.';group.append(empty);grid.append(group);return;}
-      const row=document.createElement('div');row.className='paid-row';
+      const row=document.createElement('div');row.className='paid-row'+(key==='topic'?' police-topic-root-row':'');
       if(key==='topic'){
         // प्रथम स्तर: Admin मधील subject. दुसरा स्तर: त्याच subject मधील subtopic.
         const subjects=new Map();
