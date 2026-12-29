@@ -44,38 +44,12 @@
 .cbt-free-actions button.secondary{background:#475569}
 @media(max-width:560px){.free-series-panel{padding:14px}.free-series-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cbt-free-box{padding:10px}}
 
-/* Compact mobile app layout: presentation only */
-@media(max-width:600px){
- body{font-size:14px;line-height:1.5;background:#f1f5fa}
- .header{padding:18px 12px 15px;border-radius:0 0 20px 20px}
- .header h1{font-size:20px;letter-spacing:0}
- .header p{font-size:12px;margin:3px 0}
- .header .tag{font-size:11px;padding:4px 9px;margin-top:6px}
- .wrap{margin:10px auto;padding:0 10px}
- .nav{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:3px 0 8px;margin-bottom:8px;scrollbar-width:none}
- .nav::-webkit-scrollbar{display:none}
- .nav a{white-space:nowrap;font-size:12px;padding:7px 10px;border-radius:20px}
- .intro,.info,.plans-panel,.purchase,.free-series-panel{padding:13px;margin:10px 0;border-radius:15px;box-shadow:0 3px 12px #102b500a}
- .intro h2,.info h2,.plans-panel h2,.free-series-panel h2{font-size:17px;line-height:1.4}
- .intro p,.plans-top p{font-size:13px}
- .intro-points{gap:5px;margin-top:8px}
- .intro-points span{font-size:11px;padding:4px 8px}
- .plan-grid{gap:10px;margin-top:10px}
- .plan{padding:13px;border-radius:14px}
- .plan h3{font-size:16px}
- .price{font-size:25px}
- .plan ul{font-size:13px;margin:8px 0 12px}
- .plan button,.primary{padding:10px 12px;font-size:14px}
- .free-series-grid{gap:8px}
- .free-test-card{padding:10px;gap:5px}
- .free-test-card h3{font-size:14px}
- .free-test-card p{font-size:12px}
- .free-test-card button{font-size:12px;padding:8px}
- .syllabus-subject summary{padding:11px;font-size:14px}
- .syllabus-subject-body{font-size:13px}
- .info-grid,.syllabus-grid{gap:8px}
- .footer{padding:12px;font-size:11px}
-}
+.free-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.free-category-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:125px;padding:15px;border:1px solid #cfe0f1;border-radius:14px;background:linear-gradient(145deg,#f4f9ff,#fff);color:#174f87;cursor:pointer}
+.free-category-card strong{font-size:16px}.free-category-card span{font-size:13px;color:#64748b;flex:1}.free-category-card b{font-size:13px;color:#087d58}
+.free-category-heading{margin-top:16px;padding:12px 14px;border-radius:12px;background:#edf5ff;color:#123d70;font-weight:800}
+.free-test-card{background:#f7fbff;border-color:#d5e2ef}.free-test-card button{background:linear-gradient(100deg,#1769aa,#174f87)}
+@media(max-width:700px){.free-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.free-category-card{min-height:116px;padding:12px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -113,74 +87,24 @@ input,select,textarea,button{max-width:100%;font:inherit}
   gtag('config', 'G-SFPRZNGT3E');
 </script>
 
-<style id="paid-dashboard-ui">
-#policePaidAccessPanel{border:1px solid #cbdcf0;background:linear-gradient(145deg,#f2f7ff,#fff);box-shadow:0 10px 28px #123d7014}
-#policeAccessStatus{margin:14px 0 4px;background:#123d70;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:700}
-#policePaidTests{display:block;margin-top:12px}
-#policePaidTests .paid-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
-#policePaidTests .paid-stat{background:#fff;border:1px solid #d9e6f5;border-radius:12px;text-align:center;padding:10px 4px;font-size:12px;color:#475569}
-#policePaidTests .paid-stat strong{display:block;color:#174f87;font-size:22px;line-height:1.3}
-#policePaidTests .paid-group{border:1px solid #d5e3f2;border-radius:15px;background:#fff;margin:12px 0;overflow:hidden}
-#policePaidTests .paid-group summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:800;color:#123d70;list-style:none}
-#policePaidTests .paid-group summary::-webkit-details-marker{display:none}
-#policePaidTests .paid-group summary:after{content:'⌄';font-size:20px}
-#policePaidTests .paid-group[open] summary:after{content:'⌃'}
-#policePaidTests .paid-count{margin-left:auto;background:#eaf2ff;border-radius:20px;padding:3px 9px;font-size:12px}
-#policePaidTests .paid-row{display:flex;gap:12px;overflow-x:auto;padding:12px;scroll-snap-type:x proximity;border-top:1px solid #e2eaf4}
-#policePaidTests .paid-card{flex:0 0 min(240px,85%);min-width:0;scroll-snap-align:start;border:1px solid #d6e3f2;border-radius:14px;background:#f8fbff;padding:14px;display:flex;flex-direction:column;gap:8px}
-#policePaidTests .paid-card h3{font-size:16px;line-height:1.4;margin:0;color:#123d70}
-#policePaidTests .paid-card p{font-size:13px;color:#475569;margin:0;flex:1}
-#policePaidTests .paid-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer}
-#policePaidTests .paid-tag{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
-</style><style id="mobile-app-polish">
-@media (max-width:600px){
- body{font-size:14px;line-height:1.5;background:#f2f6fb}
- .header{padding:20px 12px 18px;border-radius:0 0 20px 20px}
- .header h1{font-size:21px;line-height:1.35;margin:0 0 4px}
- .header p{font-size:12px;margin:3px 0}.header .tag{font-size:11px;margin-top:6px;padding:4px 9px}
- main,.wrap{padding-left:10px!important;padding-right:10px!important;margin-top:12px!important}
- .nav,.exam-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:3px 0 9px;scrollbar-width:thin}
- .nav a,.exam-nav a{flex:0 0 auto;font-size:12px;padding:8px 10px;border-radius:20px;white-space:nowrap}
- .intro,.info,.plans-panel,.purchase,.free-series-panel,#policePaidAccessPanel{padding:13px!important;margin:12px 0;border-radius:16px}
- h2,.intro h2,.info h2,.plans-panel h2{font-size:17px!important;line-height:1.4}
- .intro p,.plans-top p,.small{font-size:13px}
- .plan,.free-test-card,.info-tile,.syllabus-subject{border-radius:12px}
- .plan{padding:13px}.plan h3{font-size:16px}.price{font-size:24px}.plan ul{font-size:13px}
- .free-series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .free-test-card{padding:10px;min-width:0}.free-test-card h3{font-size:14px}.free-test-card p{font-size:12px}
- .free-test-card button,.plan button,.primary{font-size:14px;min-height:42px;padding:9px}
- #policePaidTests .paid-group summary{padding:11px;font-size:14px}
- #policePaidTests .paid-row{padding:9px;gap:8px}
- #policePaidTests .paid-card{flex-basis:min(205px,85%);padding:11px}
- #policePaidTests .paid-card h3{font-size:14px}
- #policePaidTests .paid-stat strong{font-size:18px}
- #policeAccessStatus{padding:11px;font-size:14px}
- #policeLogin .policeLoginHead h2{font-size:21px}
- #policeLoginForm{padding:16px;gap:10px}
-}
-</style>
-
-<style id="police-free-dashboard-theme">
-/* Free dashboard deliberately reuses the exact Paid Active Plan dashboard styling. */
-#free-tests{border:1px solid #cbdcf0!important;background:linear-gradient(145deg,#f2f7ff,#fff)!important;box-shadow:0 10px 28px #123d7014!important}
-#freeTestSeriesGrid{display:block;margin-top:12px}
-#free-tests .paid-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
-#free-tests .paid-stat{background:#fff;border:1px solid #d9e6f5;border-radius:12px;text-align:center;padding:10px 4px;font-size:12px;color:#475569}
-#free-tests .paid-stat strong{display:block;color:#174f87;font-size:22px;line-height:1.3}
-#free-tests .paid-group{border:1px solid #d5e3f2;border-radius:15px;background:#fff;margin:12px 0;overflow:hidden}
-#free-tests .paid-group summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;font-weight:800;color:#123d70;list-style:none}
-#free-tests .paid-group summary::-webkit-details-marker{display:none}
-#free-tests .paid-group summary:after{content:'⌄';font-size:20px}
-#free-tests .paid-group[open] summary:after{content:'⌃'}
-#free-tests .paid-count{margin-left:auto;background:#eaf2ff;border-radius:20px;padding:3px 9px;font-size:12px;white-space:nowrap}
-#free-tests .paid-row{display:flex;gap:12px;overflow-x:auto;padding:12px;scroll-snap-type:x proximity;border-top:1px solid #e2eaf4}
-#free-tests .paid-card{flex:0 0 min(240px,85%);min-width:0;scroll-snap-align:start;border:1px solid #d6e3f2;border-radius:14px;background:#f8fbff;padding:14px;display:flex;flex-direction:column;gap:8px}
-#free-tests .paid-card h3{font-size:16px;line-height:1.4;margin:0;color:#123d70}
-#free-tests .paid-card p{font-size:13px;color:#475569;margin:0;flex:1}
-#free-tests .paid-card button{border:0;border-radius:10px;background:#1769aa;color:#fff;padding:10px;font-weight:700;cursor:pointer}
-#free-tests .paid-tag{font-size:11px;font-weight:700;color:#1769aa;letter-spacing:.5px}
-#free-tests .free-status{margin-top:12px;padding:12px 14px;border-radius:11px;background:#f3f7fc;color:#42556d;border:1px solid #e2eaf3}
-@media(max-width:600px){#free-tests .paid-group summary{padding:11px;font-size:14px}#free-tests .paid-row{padding:9px;gap:8px}#free-tests .paid-card{flex-basis:min(205px,85%);padding:11px}#free-tests .paid-card h3{font-size:14px}#free-tests .paid-stat strong{font-size:18px}}
+<style id="free-dashboard-match-active-plan">
+/* Free Test Dashboard: Active Plan Dashboard प्रमाणेच card, font, spacing आणि panel style */
+.free-series-panel{background:#fff;border:1px solid #dbe5f0;border-radius:18px;padding:21px;margin:16px 0;box-shadow:0 8px 24px #102b500b}
+.free-series-panel h2{margin:0 0 8px;color:#123d70}
+.free-dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:18px}
+.free-category-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:150px;padding:18px;border:1px solid #d5e2ef;border-radius:17px;background:#fff;color:#123d70;box-shadow:0 7px 18px #123d700d;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.free-category-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #123d7018}
+.free-category-card strong{font-size:18px;color:#123d70}
+.free-category-card span{font-size:14px;color:#64748b;flex:1}
+.free-category-card b{font-size:14px;color:#087d58}
+.free-series-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:18px}
+.free-test-card{position:relative;overflow:hidden;background:#fff;border:1px solid #d5e2ef;border-radius:17px;padding:18px;box-shadow:0 7px 18px #123d700d;display:flex;flex-direction:column;gap:7px;min-width:0}
+.free-test-card h3{margin:3px 0 5px;color:#123d70;font-size:18px}
+.free-test-card p{margin:6px 0 17px;color:#64748b;font-size:14px;flex:1}
+.free-test-card button{width:100%;margin-top:auto;border:0;border-radius:11px;padding:12px 14px;background:linear-gradient(100deg,#1769aa,#174f87);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 5px 12px #1769aa26}
+.free-category-heading{margin-top:16px;padding:12px 14px;border-radius:12px;background:#edf5ff;color:#123d70;font-weight:800}
+@media(max-width:700px){.free-dashboard-grid,.free-series-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.free-category-card{min-height:140px;padding:17px}}
+@media(max-width:560px){.free-series-panel{padding:15px}.free-dashboard-grid,.free-series-grid{grid-template-columns:1fr}.free-category-card{min-height:130px}}
 </style>
 </head>
 <body>
@@ -202,10 +126,15 @@ input,select,textarea,button{max-width:100%;font:inherit}
     <div class="intro-points"><span>👮 Police Bharti Special</span><span>📝 CBT Mock Tests</span><span>📊 सविस्तर विश्लेषण</span><span>📚 PDF Notes</span></div>
   </section>
 <section id="free-tests" class="free-series-panel">
-    <div class="plans-top"><div><h2>🎁 पोलीस भरती – मोफत Test Series</h2><p>Admin Panel मध्ये प्रकाशित केलेल्या मोफत टेस्ट येथे दिसतील.</p></div><span class="live-pill">FREE TESTS</span></div>
-    <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
-    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
-    <div id="policeFreeStats" class="police-free-stats" aria-label="मोफत टेस्ट माहिती"></div>
+    <div class="plans-top"><div><h2>🎁 पोलीस भरती – मोफत टेस्ट सिरीज</h2><p>तुमच्या तयारीनुसार टेस्टचा प्रकार निवडा आणि सराव सुरू करा.</p></div><span class="live-pill">FREE TESTS</span></div>
+    <div class="free-dashboard-grid" id="freeDashboardCategories">
+      <button type="button" class="free-category-card" data-category="topic"><strong>📚 Topic-wise Test</strong><span>उपविषयानुसार सराव</span><b>टेस्ट पहा →</b></button>
+      <button type="button" class="free-category-card" data-category="mix"><strong>🔀 Mix Test</strong><span>चारही विषयांचा मिश्र सराव</span><b>टेस्ट पहा →</b></button>
+      <button type="button" class="free-category-card" data-category="sectional"><strong>📝 Sectional Test</strong><span>विषयानुसार स्वतंत्र सराव</span><b>टेस्ट पहा →</b></button>
+      <button type="button" class="free-category-card" data-category="full"><strong>🏆 Full Test</strong><span>संपूर्ण परीक्षेचा Mock Test</span><b>टेस्ट पहा →</b></button>
+    </div>
+    <div id="freeCategoryHeading" class="free-category-heading" hidden></div>
+    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite">टेस्ट पाहण्यासाठी व सुरू करण्यासाठी Student Login करा.</div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
     <div id="freeCbtBox" class="cbt-free-box"></div>
   </section>
@@ -275,8 +204,6 @@ const policeAuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persiste
   .catch(e=>{console.error('Firebase LOCAL persistence setup failed:',e);throw e;});
 
 let policeLoginAction=null;
-function policeFreeOnlySession(){try{return sessionStorage.getItem('prayagPoliceLoginPurpose')==='free';}catch(e){return false;}}
-function setPoliceLoginPurpose(value){try{if(value)sessionStorage.setItem('prayagPoliceLoginPurpose',value);else sessionStorage.removeItem('prayagPoliceLoginPurpose');}catch(e){}}
 function openPoliceLogin(reason,action){
   policeLoginAction=action;
   document.getElementById('policeLoginReason').textContent=reason;
@@ -347,7 +274,6 @@ async function loadPolicePlans(){
   }catch(e){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(e.message||e)}
 }
 function choosePlan(plan){
-  setPoliceLoginPurpose('paid');
   if(!auth.currentUser){openPoliceLogin('Plan निवडण्यासाठी Student Login करा.',()=>choosePlan(plan));return;}
   if(policePaidVisible()){document.getElementById('policePaidAccessPanel').scrollIntoView({behavior:'smooth'});return;}
   selectedPlan=plan;
@@ -409,14 +335,11 @@ function policeMembershipCurrent(m){
   const ms=typeof e.toMillis==='function'?e.toMillis():(typeof e.seconds==='number'?e.seconds*1000:new Date(e).getTime());
   return Number.isFinite(ms)&&ms>Date.now();
 }
-let policePaidLoadVersion=0;
 async function loadPolicePaidTests(){
-  const loadVersion=++policePaidLoadVersion;
   const panel=document.getElementById('policePaidAccessPanel'),box=document.getElementById('policePaidTests'),status=document.getElementById('policeAccessStatus');
   const plans=document.getElementById('policePremiumPlansTop'),purchase=document.getElementById('purchaseBox');
   if(!panel||!box||!status)return;
   const user=auth.currentUser;
-  if(policeFreeOnlySession()){panel.style.display='none';if(plans)plans.style.display='';if(purchase)purchase.style.display='none';return;}
   if(!user){panel.style.display='none';plans.style.display='';return;}
   try{
     const snap=await db.collection('students').doc(user.uid).get();
@@ -431,82 +354,40 @@ async function loadPolicePaidTests(){
       const e=m.expiresAt;const date=typeof e.toDate==='function'?e.toDate():new Date(typeof e.seconds==='number'?e.seconds*1000:e);
       if(Number.isFinite(date.getTime()))status.textContent+=' • वैधता: '+date.toLocaleDateString('mr-IN');
     }
-    const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
-    // Older approvals may store the plan document ID rather than its planId.
-    // Resolve only the approved plan; never grant access to other plans.
-    let approvedPlanId=String(m.planId||'');
-    if(approvedPlanId && !approvedPlanId.includes('/')){
-      try{
-        const planDoc=await db.collection('examStudyCenterPlans').doc(approvedPlanId).get();
-        if(planDoc.exists){
-          const planData=planDoc.data()||{};
-          if(planData.examKey==='police' && planData.planId) approvedPlanId=String(planData.planId);
-        }
-      }catch(e){console.warn('Police plan lookup:',e);}
-    }
-    if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
-    if(loadVersion!==policePaidLoadVersion)return;
     box.replaceChildren();
+    const seriesSnap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
     const tests=[];
-    seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(!approvedPlanId||!d.planId||String(d.planId)!==approvedPlanId)return;tests.push({id:doc.id,...d});});
+    seriesSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false||String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId&&m.planId&&d.planId!==m.planId)return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-    const stats=document.createElement('div');stats.className='paid-stats';box.appendChild(stats);
-    function updateStats(completed,average){
-      stats.replaceChildren();
-      for(const [n,label] of [[tests.length,'उपलब्ध टेस्ट'],[completed,'पूर्ण टेस्ट'],[tests.length-completed,'बाकी टेस्ट']]){
-        const tile=document.createElement('div');tile.className='paid-stat';const num=document.createElement('strong');num.textContent=n;tile.append(num,document.createTextNode(label));stats.appendChild(tile);
-      }
-      if(average!==null){const avg=document.createElement('p');avg.className='small';avg.style.gridColumn='1 / -1';avg.textContent='सरासरी गुण: '+average;stats.appendChild(avg);}
-    }
-    updateStats(0,null);
-    const grid=document.createElement('div');box.appendChild(grid);
+    const stats=document.createElement('p');stats.className='status';stats.textContent='📊 उपलब्ध टेस्ट: '+tests.length+' • पूर्ण: — • सरासरी: —';box.appendChild(stats);
+    const grid=document.createElement('div');grid.style.gridColumn='1 / -1';box.appendChild(grid);
     const results=new Map();
     function render(){
       grid.replaceChildren();
       const groups=new Map();
-      const topicLabels={history:'इतिहास',geography:'भूगोल',polity:'राज्यशास्त्र',static_gk:'Static GK',current_affairs:'चालू घडामोडी'};
-      const sections=[['topic','📚 Topic-wise Tests'],['mixed','🔀 Mix Question Tests'],['sectional','📖 Sectional Tests'],['full','📝 Full Tests']];
-      const buckets=new Map(sections.map(([k])=>[k,[]]));
-      tests.forEach(t=>{
-        const mode=String(t.testMode||'').toLowerCase();
-        const gk=String(t.gkMode||'').toLowerCase();
-        const section=mode!=='sectional'?'full':gk==='topic'?'topic':gk==='mixed'?'mixed':'sectional';
-        buckets.get(section).push(t);
-      });
-      const labels={maths:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-      for(const [section,label] of sections){
-        const items=buckets.get(section);
-        const outer=document.createElement('details');outer.className='paid-group';
-        const heading=document.createElement('summary');heading.textContent=label;
-        const total=document.createElement('span');total.className='paid-count';total.textContent=items.length+' टेस्ट';heading.appendChild(total);outer.appendChild(heading);grid.appendChild(outer);
-        if(!items.length){const empty=document.createElement('p');empty.className='small';empty.textContent='सध्या टेस्ट उपलब्ध नाही.';outer.appendChild(empty);continue;}
-        const groups=new Map();
-        items.forEach(t=>{const key=section==='topic'?String(t.subtopic||'other'):section==='sectional'?String(t.subject||'other'):section;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
-        for(const [key,items] of groups){
-        const group=document.createElement('details');group.className='paid-group';group.open=true;
-        const head=document.createElement('summary');head.append(document.createTextNode(section==='topic'?(topicLabels[key]||key):section==='sectional'?(labels[key]||key):label));
-        const count=document.createElement('span');count.className='paid-count';count.textContent=items.length+' टेस्ट';head.appendChild(count);group.appendChild(head);
-        const row=document.createElement('div');row.className='paid-row';
+      tests.forEach(t=>{const key=t.testMode==='sectional'?(t.subject||'other'):'full';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
+      const labels={full:'📝 Full Mock Tests',maths:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
+      for(const [key,items] of groups){
+        const h=document.createElement('h3');h.textContent=(labels[key]||key)+' • '+items.length+' टेस्ट';grid.appendChild(h);
+        const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;overflow-x:auto;padding:8px 0;scroll-snap-type:x proximity';
         for(const t of items){
-          const c=document.createElement('article');c.className='paid-card';
-          const tag=document.createElement('span');tag.className='paid-tag';tag.textContent='TEST '+String(t.testNumber||'').padStart(2,'0')+(results.has(t.id)?' · पूर्ण':'');
+          const c=document.createElement('article');c.className='plan';c.style.cssText='flex:0 0 220px;scroll-snap-align:start';
           const title=document.createElement('h3');title.textContent=t.title||('Test '+(t.testNumber||''));
           const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
-          const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{setPoliceLoginPurpose('paid');location.href='police-cbt.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
-          c.append(tag,title,p,b);row.appendChild(c);
+          const b=document.createElement('button');b.type='button';b.textContent=results.has(t.id)?'पुन्हा सोडवा':'▶️ टेस्ट सुरू करा';b.onclick=()=>{const go=()=>{location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam=police';};if(!auth.currentUser)openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);else go();};
+          c.append(title,p,b);row.appendChild(c);
         }
-        group.appendChild(row);outer.appendChild(group);
-        }
+        grid.appendChild(row);
       }
     }
-    if(!tests.length){box.replaceChildren(document.createTextNode('तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.'));return;}
+    if(!tests.length){stats.textContent='तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.';return;}
     render();
     try{
       const rs=await db.collection('testResults').where('uid','==',user.uid).get();
       const ids=new Set(tests.map(t=>t.id));
       rs.forEach(doc=>{const r=doc.data()||{};if(ids.has(r.testSeriesId)){const old=results.get(r.testSeriesId);if(!old||((r.submittedAt&&r.submittedAt.seconds)||0)>((old.submittedAt&&old.submittedAt.seconds)||0))results.set(r.testSeriesId,r);}});
       const scores=[...results.values()].map(r=>Number(r.score)/Number(r.totalQuestions)*100).filter(Number.isFinite);
-      updateStats(results.size,scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':null);
+      stats.textContent='📊 उपलब्ध टेस्ट: '+tests.length+' • पूर्ण: '+results.size+' • सरासरी: '+(scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—');
       render();
     }catch(e){console.warn('Police results:',e);}
   }catch(e){panel.style.display='block';status.textContent='Test Series लोड करता आली नाही: '+(e.message||e);}
@@ -519,92 +400,92 @@ async function sendPolicePaymentRequest(){
   catch(e){msg.textContent='Request पाठवता आली नाही: '+(e.message||e)}finally{btn.disabled=false}
 }
 
-// 10 कायमस्वरूपी Free Tests. प्रश्न Admin Panel मधील mcqQuestions collection मधून घेतले जातात.
+// Police Free Test Dashboard: Topic-wise, Mix, Sectional आणि Full Test.
 let freeCbtState = null;
 let freeCbtTimer = null;
+let policeFreeQuestionCache = null;
+let currentFreeCategory = 'full';
 function goToStudentLoginForFreeTest(){
   const n=Number(new URLSearchParams(location.search).get('freeTest'));
   openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',()=>{if(n>=1&&n<=10)startPoliceFreeTest(n);});
 }
-async function buildFreeTestCards(){
-  const grid=document.getElementById('freeTestSeriesGrid');
-  const status=document.getElementById('freeSeriesStatus');
-  const stats=document.getElementById('policeFreeStats');
-  if(!grid||!status)return;
-  grid.replaceChildren();
-  status.textContent='Admin Panel मधील Published Free Tests लोड होत आहेत...';
-  try{
-    const snap=await db.collection('testSeries').where('exam','==','Police Bharti').get();
-    const tests=[];
-    snap.forEach(doc=>{
-      const d=doc.data()||{};
-      const type=String(d.testType||'').trim().toLowerCase();
-      const no=Number(d.testNumber||0);
-      if(type==='free' && Number.isInteger(no) && no>=1 && no<=10 && d.active!==false){
-        tests.push({id:doc.id,testNumber:no,title:d.title||('पोलीस भरती Free Test '+no),description:d.description||'',questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0,marks:Number(d.marks)||0,testMode:String(d.testMode||'').trim().toLowerCase(),gkMode:String(d.gkMode||'').trim().toLowerCase(),subject:String(d.subject||'').trim().toLowerCase(),subtopic:String(d.subtopic||'').trim()});
-      }
-    });
-    tests.sort((a,b)=>a.testNumber-b.testNumber);
-
-    // Paid Active Plan dashboard सारखीच विभागणी आणि UI; फक्त Free Tests डेटा.
-    const sections=[['topic','📚 Topic-wise Tests'],['mixed','🔀 Mix Question Tests'],['sectional','📖 Sectional Tests'],['full','📝 Full Tests']];
-    const buckets=new Map(sections.map(([key])=>[key,[]]));
-    tests.forEach(t=>{
-      const mode=t.testMode;
-      const section=mode!=='sectional'?'full':t.gkMode==='topic'?'topic':t.gkMode==='mixed'?'mixed':'sectional';
-      buckets.get(section).push(t);
-    });
-    if(stats){
-      stats.className='paid-stats';stats.replaceChildren();
-      const totalQuestions=tests.reduce((sum,t)=>sum+t.questionCount,0);
-      [[String(tests.length),'उपलब्ध मोफत टेस्ट'],[String(buckets.get('full').length+buckets.get('mixed').length+buckets.get('topic').length),'Full / Mix / Topic टेस्ट'],[String(totalQuestions),'एकूण प्रश्न']].forEach(([value,label])=>{
-        const tile=document.createElement('div');tile.className='paid-stat';const strong=document.createElement('strong');strong.textContent=value;tile.append(strong,document.createTextNode(label));stats.append(tile);
-      });
-    }
-    if(!tests.length){status.textContent='सध्या कोणतीही Published Free Test उपलब्ध नाही. Admin Panel मधील Test Series Management मध्ये Police Bharti → Free Test तयार करून Publish करा.';return;}
-    const topicLabels={history:'इतिहास',geography:'भूगोल',polity:'राज्यशास्त्र',static_gk:'Static GK',current_affairs:'चालू घडामोडी'};
-    const labels={maths:'अंकगणित',arithmetic:'अंकगणित',ga:'सामान्य ज्ञान',gk:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'};
-    sections.forEach(([section,label])=>{
-      const items=buckets.get(section);
-      const outer=document.createElement('details');outer.className='paid-group';
-      const heading=document.createElement('summary');heading.append(document.createTextNode(label));
-      const total=document.createElement('span');total.className='paid-count';total.textContent=items.length+' टेस्ट';heading.append(total);outer.append(heading);
-      if(!items.length){const empty=document.createElement('p');empty.className='small';empty.style.padding='0 14px 12px';empty.textContent='सध्या टेस्ट उपलब्ध नाही.';outer.append(empty);grid.append(outer);return;}
-      const groups=new Map();
-      items.forEach(t=>{const key=section==='topic'?String(t.subtopic||'other'):section==='sectional'?String(t.subject||'other'):section;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);});
-      for(const [key,groupItems] of groups){
-        const nested=section==='topic'||section==='sectional';
-        const holder=nested?document.createElement('details'):document.createElement('div');
-        if(nested){holder.className='paid-group';holder.open=true;const head=document.createElement('summary');head.append(document.createTextNode(section==='topic'?(topicLabels[key]||key): (labels[key]||key)));const count=document.createElement('span');count.className='paid-count';count.textContent=groupItems.length+' टेस्ट';head.append(count);holder.append(head);}
-        const row=document.createElement('div');row.className='paid-row';
-        groupItems.forEach(t=>{const card=document.createElement('article');card.className='paid-card';const tag=document.createElement('span');tag.className='paid-tag';tag.textContent='TEST '+String(t.testNumber).padStart(2,'0');const h=document.createElement('h3');h.textContent=t.title;const p=document.createElement('p');p.textContent=t.questionCount+' प्रश्न • '+t.duration+' मिनिटे • '+t.marks+' गुण';const b=document.createElement('button');b.type='button';b.textContent='▶️ टेस्ट सुरू करा';b.addEventListener('click',()=>startPoliceFreeTest(t.testNumber));card.append(tag,h,p,b);row.append(card);});
-        if(nested){holder.append(row);outer.append(holder);}else outer.append(row);
-      }
-      grid.append(outer);
-    });
-    status.textContent='एकूण '+tests.length+' Published Free Tests उपलब्ध.';
-  }catch(e){status.textContent='Free Tests लोड करता आल्या नाहीत: '+(e.message||e);}
+function freeSubjectLabel(subject){
+  return ({maths:'अंकगणित',gk:'सामान्य ज्ञान',ga:'सामान्य ज्ञान',reasoning:'बुद्धिमत्ता',marathi:'मराठी व्याकरण'})[String(subject||'').toLowerCase()]||'इतर विषय';
 }
-function startPoliceFreeTest(testNumber){
-  testNumber=Number(testNumber);
-  setPoliceLoginPurpose('free');
-  if(!Number.isInteger(testNumber)||testNumber<1||testNumber>10)return;
-  const openCbt=()=>{
-    try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
-    try{sessionStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
-    // Free Test आता स्वतंत्र Police CBT पेजवर सुरू करा.
-    window.location.href='police-cbt.html?test='+encodeURIComponent(testNumber);
-  };
-  if(!auth.currentUser){
-    openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',openCbt);
-    return;
-  }
-  openCbt();
+function freeQuestionOptions(q){return q.options||{A:q.optionA||q.A,B:q.optionB||q.B,C:q.optionC||q.C,D:q.optionD||q.D};}
+async function loadPoliceFreeQuestions(){
+  if(policeFreeQuestionCache)return policeFreeQuestionCache;
+  const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
+  const all=[];
+  snap.forEach(doc=>{const d=doc.data()||{};const type=String(d.testType||d.category||d.type||'free').trim().toLowerCase();if(type==='free'&&d.active!==false){all.push({...d,_id:doc.id,testNumber:Number(d.testNumber||d.testNo||d.test||0),subject:String(d.subject||d.sectionalSubject||'').trim().toLowerCase(),subtopic:String(d.subtopic||d.gkSubtopic||d.topic||d.topicName||d.subTopic||'').trim()});}});
+  all.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0)||(Number(a.questionNumber)||Number(a.order)||0)-(Number(b.questionNumber)||Number(b.order)||0));
+  policeFreeQuestionCache=all;return all;
+}
+function freeCard(title,description,action){
+  const card=document.createElement('article');card.className='free-test-card';
+  const h=document.createElement('h3');h.textContent=title;
+  const p=document.createElement('p');p.textContent=description;
+  const b=document.createElement('button');b.type='button';b.textContent='टेस्ट सुरू करा';b.addEventListener('click',action);
+  card.append(h,p,b);return card;
+}
+function showFreeCategory(category){
+  currentFreeCategory=category;
+  const grid=document.getElementById('freeTestSeriesGrid'),heading=document.getElementById('freeCategoryHeading'),status=document.getElementById('freeSeriesStatus');
+  if(!grid||!heading)return;grid.replaceChildren();heading.hidden=false;
+  const titles={topic:'📚 Topic-wise Test',mix:'🔀 Mix Test',sectional:'📝 Sectional Test',full:'🏆 Full Test'};
+  heading.textContent=titles[category]||'मोफत टेस्ट';
+  const user=auth.currentUser;
+  if(!user){status.textContent='या विभागातील टेस्ट पाहण्यासाठी Student Login करा.';if(category==='full'||category==='mix'){for(let n=1;n<=10;n++)grid.appendChild(freeCard((category==='mix'?'Mix Test ':'Full Test ')+n,'100 प्रश्न • 90 मिनिटे • मोफत',()=>startPoliceFreeTest(n,category)));}else{const login=freeCard('Student Login','विषय आणि उपविषयानुसार उपलब्ध मोफत टेस्ट पाहण्यासाठी Login करा.',()=>openPoliceLogin('मोफत टेस्ट पाहण्यासाठी Student Login करा.',()=>showFreeCategory(category)));grid.appendChild(login);}return;}
+  status.textContent='उपलब्ध मोफत टेस्ट लोड होत आहेत...';
+  loadPoliceFreeQuestions().then(all=>{
+    grid.replaceChildren();
+    if(category==='full'||category==='mix'){
+      for(let n=1;n<=10;n++){
+        const qs=all.filter(q=>q.testNumber===n);
+        if(!qs.length)continue;
+        const ordered=category==='mix'?[...qs].sort(()=>Math.random()-.5):qs;
+        grid.appendChild(freeCard((category==='mix'?'Mix Test ':'Full Test ')+n,qs.length+' प्रश्न • '+(category==='mix'?'मिश्र सराव':'संपूर्ण Mock Test'),()=>startPoliceFreeQuestionSet(ordered,(category==='mix'?'Mix Test ':'Full Test ')+n,category,90)));
+      }
+    }else if(category==='sectional'){
+      const groups=new Map();
+      all.forEach(q=>{const key=q.subject||'other';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(q);});
+      for(const [subject,qs] of groups)grid.appendChild(freeCard(freeSubjectLabel(subject),qs.length+' प्रश्न • विषयानुसार सराव',()=>startPoliceFreeQuestionSet(qs,freeSubjectLabel(subject)+' Sectional','sectional',Math.max(15,Math.ceil(qs.length*.9)))));
+    }else{
+      const groups=new Map();
+      all.forEach(q=>{const topic=String(q.subtopic||'').trim()||freeSubjectLabel(q.subject);const subject=String(q.subject||'other').trim().toLowerCase();const key=subject+'::'+topic.toLocaleLowerCase();if(!groups.has(key))groups.set(key,{topic,subject,questions:[]});groups.get(key).questions.push(q);});
+      [...groups.values()].sort((a,b)=>a.subject.localeCompare(b.subject,'mr')||a.topic.localeCompare(b.topic,'mr')).forEach(group=>{const qs=group.questions;grid.appendChild(freeCard(group.topic,freeSubjectLabel(group.subject)+' • '+qs.length+' प्रश्न',()=>startPoliceFreeQuestionSet(qs,group.topic,'topic',Math.max(10,Math.ceil(qs.length*.9)))));});
+    }
+    status.textContent=grid.children.length?'उपलब्ध टेस्ट निवडा आणि सराव सुरू करा.':'या प्रकारातील Published प्रश्न/टेस्ट सध्या उपलब्ध नाहीत.';
+  }).catch(e=>{status.textContent='टेस्ट लोड करता आली नाही: '+(e.message||e);});
+}
+function buildFreeTestCards(){
+  document.querySelectorAll('#freeDashboardCategories [data-category]').forEach(b=>b.addEventListener('click',()=>showFreeCategory(b.dataset.category)));
+  showFreeCategory('full');
+}
+function startPoliceFreeTest(testNumber,category='full'){
+  testNumber=Number(testNumber);if(!(testNumber>=1&&testNumber<=10))return;
+  const user=auth.currentUser;
+  if(!user){openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',()=>startPoliceFreeTest(testNumber,category));return;}
+  const status=document.getElementById('freeSeriesStatus');
+  status.textContent='मोफत टेस्ट '+testNumber+' चे प्रश्न लोड होत आहेत...';
+  loadPoliceFreeQuestions().then(all=>{
+    const questions=all.filter(q=>q.testNumber===testNumber);
+    if(!questions.length){status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत. Admin Panel मध्ये प्रश्न Publish करा.';return;}
+    if(questions.length!==100){status.textContent='Test '+testNumber+' मध्ये '+questions.length+' प्रश्न आहेत. सध्या पूर्ण टेस्टसाठी 100 प्रश्न अपेक्षित आहेत.';return;}
+    startPoliceFreeQuestionSet(category==='mix'?[...questions].sort(()=>Math.random()-.5):questions,(category==='mix'?'Mix Test ':'Full Test ')+testNumber,category,90);
+  }).catch(e=>{status.textContent='प्रश्न लोड करता आले नाहीत: '+(e.message||e);});
+}
+function startPoliceFreeQuestionSet(questions,title,category,durationMinutes){
+  if(!auth.currentUser){openPoliceLogin('मोफत टेस्ट सुरू करण्यासाठी Login करा.',()=>startPoliceFreeQuestionSet(questions,title,category,durationMinutes));return;}
+  if(!questions||!questions.length){document.getElementById('freeSeriesStatus').textContent='या टेस्टसाठी प्रश्न उपलब्ध नाहीत.';return;}
+  try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
+  launchPoliceFreeCBT(title,questions,durationMinutes,category);
+  document.getElementById('freeSeriesStatus').textContent=title+' सुरू झाली आहे.';
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function launchPoliceFreeCBT(testNumber,questions){
+function launchPoliceFreeCBT(testNumber,questions,durationMinutes=90,category="full"){
   if(freeCbtTimer)clearInterval(freeCbtTimer);
-  freeCbtState={testNumber,questions,answers:{},review:{},index:0,seconds:90*60,submitted:false};
+  freeCbtState={testNumber,questions,category,answers:{},review:{},index:0,seconds:Math.max(1,Number(durationMinutes)||90)*60,submitted:false};
   renderPoliceFreeCBT();
   freeCbtTimer=setInterval(()=>{if(!freeCbtState||freeCbtState.submitted)return;freeCbtState.seconds--;const timer=document.getElementById('freeCbtTimer');if(timer)timer.textContent=formatFreeTime(freeCbtState.seconds);if(freeCbtState.seconds<=0)submitPoliceFreeCBT(true);},1000);
   document.getElementById('freeCbtBox').scrollIntoView({behavior:'smooth',block:'start'});
@@ -616,7 +497,7 @@ function renderPoliceFreeCBT(){
   const keys=['A','B','C','D'].filter(k=>opts[k]!==undefined && opts[k]!==null && String(opts[k]).trim()!=='');
   box.innerHTML='';
   const top=document.createElement('div');top.className='cbt-free-top';
-  const progress=document.createElement('strong');progress.textContent='पोलीस भरती • मोफत टेस्ट '+s.testNumber+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
+  const progress=document.createElement('strong');progress.textContent='पोलीस भरती • '+s.testNumber+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
   const timer=document.createElement('strong');timer.id='freeCbtTimer';timer.textContent=formatFreeTime(s.seconds);top.append(progress,timer);box.appendChild(top);
   const palette=document.createElement('div');palette.className='free-series-grid';palette.style.gridTemplateColumns='repeat(auto-fill,minmax(38px,1fr))';palette.style.marginTop='12px';
   s.questions.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.style.padding='8px 3px';b.style.border='1px solid #cbd5e1';b.style.borderRadius='7px';b.style.background=s.index===i?'#bfdbfe':(s.answers[i]?'#bbf7d0':(s.review[i]?'#fde68a':'#fff'));b.style.color='#172554';b.addEventListener('click',()=>{s.index=i;renderPoliceFreeCBT();});palette.appendChild(b);});box.appendChild(palette);
@@ -634,8 +515,8 @@ async function submitPoliceFreeCBT(autoSubmit){
   const s=freeCbtState;if(!s||s.submitted)return;s.submitted=true;if(freeCbtTimer)clearInterval(freeCbtTimer);
   let score=0; s.questions.forEach((q,i)=>{const answer=String(q.answer??q.correctAnswer??'').trim().toUpperCase();const chosen=String(s.answers[i]||'').trim().toUpperCase();if(answer && (answer===chosen || answer===String((q.options||{})[chosen]||'').trim().toUpperCase()))score++;});
   const total=s.questions.length,box=document.getElementById('freeCbtBox');
-  box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><button class="primary" type="button" onclick="document.getElementById(\'freeCbtBox\').style.display=\'none\';document.getElementById(\'free-tests\').scrollIntoView({behavior:\'smooth\'});">मोफत टेस्टच्या यादीत परत जा</button>';
-  try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Police Bharti',examKey:'police',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
+  box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>'+escapeFreeText(s.testNumber)+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><button class="primary" type="button" onclick="document.getElementById(\'freeCbtBox\').style.display=\'none\';document.getElementById(\'free-tests\').scrollIntoView({behavior:\'smooth\'});">मोफत टेस्ट Dashboard वर परत जा</button>';
+  try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Police Bharti',examKey:'police',testNumber:s.testNumber,testType:'free',testCategory:s.category||'full',score,total,totalQuestions:total,answers:s.answers,submittedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
 buildFreeTestCards();
@@ -661,7 +542,7 @@ function autoStartPendingPoliceFreeTest(){
   setTimeout(()=>startPoliceFreeTest(n),150);
 }
 function watchPoliceApproval(user){
-  if(!user||policeFreeOnlySession())return;
+  if(!user)return;
   db.collection('students').doc(user.uid).onSnapshot(snap=>{
     const d=snap.exists?(snap.data()||{}):{};
     const m=d.memberships&&d.memberships.police;
@@ -684,12 +565,8 @@ policeAuthPersistenceReady.then(()=>auth.onAuthStateChanged(async user=>{
     // इतर विद्यार्थी सुविधा स्वतंत्रपणे लोड करा.
     // URL मध्ये pendingPlanId असल्यास payment section restore होईपर्यंत पुन्हा प्रयत्न करा.
     if(!policePaidVisible()) restorePendingPolicePlan().catch(e=>console.warn('Pending Police Plan restore:',e));
-    if(!policeFreeOnlySession()){
-      loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
-      watchPoliceApproval(user);
-    }else{
-      const panel=document.getElementById('policePaidAccessPanel');if(panel)panel.style.display='none';
-    }
+    loadPolicePaidTests().catch(e=>console.warn('Police Paid Tests load:',e));
+    watchPoliceApproval(user);
   }
 })).catch(e=>console.error('Police Firebase Auth initialization failed:',e));
 // Auth persistence पूर्ण झाल्यानंतरच pending plan retry करा.
