@@ -1,0 +1,51 @@
+{
+  "id": "/app.html",
+  "name": "Prayag Study Hub – Demo App",
+  "short_name": "Prayag Hub",
+  "description": "महाराष्ट्रातील विद्यार्थ्यांसाठी स्पर्धा परीक्षा तयारी, मोफत डेमो टेस्ट आणि Prayag AI शिक्षक.",
+  "lang": "mr-IN",
+  "start_url": "/app.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fc",
+  "theme_color": "#102b50",
+  "icons": [
+    {
+      "src": "/assets/prayag-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Demo Mock Test",
+      "short_name": "Mock Test",
+      "url": "/app.html#tests",
+      "icons": [
+        {
+          "src": "/assets/prayag-app-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Prayag AI शिक्षक",
+      "short_name": "AI शिक्षक",
+      "url": "/ai-teacher.html",
+      "icons": [
+        {
+          "src": "/assets/prayag-app-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}
