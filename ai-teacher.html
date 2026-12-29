@@ -10,16 +10,36 @@
 <body>
 <header><h1>🤖 PRAYAG AI शिक्षक</h1><p>PRAYAG STUDY HUB • शिकूया समजून, टप्प्याटप्प्याने</p></header>
 <main class="wrap"><section class="panel">
-<span class="tag">मोफत प्रात्यक्षिक आवृत्ती</span><h2>आज काय शिकायचे आहे?</h2><p>विषय निवडा आणि गणिताचा प्रश्न लिहा. सध्या हे प्राथमिक प्रात्यक्षिक आहे; सर्व विषयांसाठी खरा AI अजून जोडलेला नाही.</p>
-<div class="row" id="subjects"><button class="active" data-sub="math">गणित</button><button data-sub="reason">बुद्धिमत्ता</button><button data-sub="gk">सामान्य ज्ञान</button><button data-sub="marathi">मराठी व्याकरण</button></div>
+<span class="tag">मोफत प्रात्यक्षिक आवृत्ती</span><h2>आज काय शिकायचे आहे?</h2><p>विषय निवडा आणि गणिताचा प्रश्न लिहा. विषय निवडा, प्रश्न विचारा आणि उपलब्ध नमुन्यांमधून मराठीत स्पष्टीकरण मिळवा. ही आवृत्ती ऑफलाइन नियमांवर चालते; इंटरनेटवरील AI मॉडेलशी जोडलेली नाही.</p>
+<div class="row" id="subjects"><button class="active" data-sub="math">गणित</button><button data-sub="reason">बुद्धिमत्ता</button><button data-sub="history">इतिहास</button><button data-sub="geography">भूगोल</button><button data-sub="science">विज्ञान</button><button data-sub="gk">सामान्य ज्ञान</button><button data-sub="marathi">मराठी व्याकरण</button></div>
 <label for="question">तुमचा प्रश्न</label><textarea id="question" placeholder="उदा. 25% of 200 किती?"></textarea>
-<div class="row"><button class="action" id="solve">समजावून सांगा</button><button id="sample">नमुना प्रश्न भरा</button></div>
+<div class="row"><button class="action" id="solve">समजावून सांगा</button><button id="sample">नमुना प्रश्न भरा</button><button id="clear">पुसून टाका</button></div>
 <div class="answer" id="answer" aria-live="polite"></div>
-<div class="notice">टीप: या आवृत्तीत उत्तर फक्त ठरावीक गणिती उदाहरणांसाठी दाखवले जाते. फोटोवरून प्रश्न सोडवणे, इतर विषयांची उत्तरे आणि विद्यार्थ्याच्या उत्तरानुसार संवाद हे पुढील टप्प्यात जोडायचे आहेत.</div>
+<div class="notice"><b>महत्त्वाची सूचना:</b> ही ₹0 खर्चातील प्राथमिक आवृत्ती आहे. निवडक नमुना प्रश्न आणि मूलभूत गणिती उदाहरणांना उत्तर देते. सर्व प्रश्न समजणारे खरे AI, फोटोवरून प्रश्न वाचणे आणि विस्तृत संवाद यासाठी पुढे AI सेवा जोडावी लागेल. उत्तराची खात्री विश्वसनीय अभ्यासस्रोतांमधून करा.</div>
 </section></main><footer>© Prayag Study Hub</footer>
 <script>
-let subject='math';const buttons=[...document.querySelectorAll('[data-sub]')];buttons.forEach(b=>b.addEventListener('click',()=>{subject=b.dataset.sub;buttons.forEach(x=>x.classList.toggle('active',x===b));document.getElementById('answer').style.display='none'}));
-const q=document.getElementById('question'),out=document.getElementById('answer');
-document.getElementById('sample').onclick=()=>{q.value='25% of 200 किती?';subject='math';buttons.forEach(x=>x.classList.toggle('active',x.dataset.sub==='math'))};
-document.getElementById('solve').onclick=()=>{const v=q.value.trim();out.style.display='block';if(!v){out.innerHTML='<h3>प्रश्न लिहा</h3><p>कृपया आधी तुमचा प्रश्न लिहा.</p>';return}if(subject==='math'&&(/25\s*%.*200|25% of 200|२५%.*२००/i.test(v))){out.innerHTML='<h3>उत्तर: 50</h3><p><b>टप्पा 1:</b> 25% म्हणजे 25/100.</p><p><b>टप्पा 2:</b> 200 × 25 ÷ 100 = 50.</p><p><b>म्हणून उत्तर:</b> 50.</p><p><b>सराव:</b> 10% of 300 किती?</p>'}else{out.innerHTML='<h3>या प्रश्नासाठी मार्गदर्शन उपलब्ध नाही</h3><p>सध्या प्रात्यक्षिकात “25% of 200 किती?” हा नमुना प्रश्न समजावून दिला जातो. पुढील आवृत्तीत अधिक प्रश्न आणि विषय जोडले जातील.</p>'}};
+const examples={math:'25% of 200 किती?',reason:'2, 4, 8, 16, पुढील संख्या कोणती?',history:'भारतीय संविधान कधी लागू झाले?',geography:'महाराष्ट्राची राजधानी कोणती?',science:'वनस्पती अन्न तयार करण्याच्या प्रक्रियेला काय म्हणतात?',gk:'भारताचे राष्ट्रगीत कोणी लिहिले?',marathi:'नाम म्हणजे काय? उदाहरण द्या.'};
+let subject='math';
+const buttons=[...document.querySelectorAll('[data-sub]')],q=document.getElementById('question'),out=document.getElementById('answer');
+function chooseSubject(next){subject=next;buttons.forEach(b=>b.classList.toggle('active',b.dataset.sub===next));q.placeholder='उदा. '+examples[next];out.style.display='none';}
+buttons.forEach(b=>b.addEventListener('click',()=>chooseSubject(b.dataset.sub)));
+document.getElementById('sample').onclick=()=>{q.value=examples[subject];q.focus()};
+document.getElementById('clear').onclick=()=>{q.value='';out.style.display='none';q.focus()};
+function show(title,lines,practice){out.replaceChildren();const h=document.createElement('h3');h.textContent=title;out.appendChild(h);lines.forEach(line=>{const p=document.createElement('p');p.textContent=line;out.appendChild(p)});if(practice){const p=document.createElement('p');p.textContent='सराव प्रश्न: '+practice;out.appendChild(p)}out.style.display='block'}
+function solveMath(v){
+ let m=v.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|ऑफ)?\s*(\d+(?:\.\d+)?)/i)||v.match(/(\d+(?:\.\d+)?)\s*टक्के\s*(?:चे|ची|चा)?\s*(\d+(?:\.\d+)?)/i);
+ if(m){let a=+m[1],b=+m[2],ans=b*a/100;show('उत्तर: '+ans,[`टप्पा 1: ${a}% म्हणजे ${a}/100.`,`टप्पा 2: ${b} × ${a} ÷ 100 = ${ans}.`,`म्हणून अंतिम उत्तर ${ans}.`],'10% of 300 किती?');return true}
+ m=v.match(/(-?\d+(?:\.\d+)?)\s*([+\-×x*/÷])\s*(-?\d+(?:\.\d+)?)/);
+ if(m){let a=+m[1],op=m[2],b=+m[3];if((op==='/'||op==='÷')&&b===0){show('भागाकार शक्य नाही',['शून्याने भागाकार करता येत नाही.']);return true}let ans=({'+' :a+b,'-':a-b,'×':a*b,'x':a*b,'*':a*b,'/':a/b,'÷':a/b})[op];show('उत्तर: '+ans,[`दिलेली उदाहरणे: ${a} ${op} ${b}.`,`गणना केल्यावर उत्तर ${ans} येते.`,'म्हणून अंतिम उत्तर '+ans+'.'],'18 ÷ 3 किती?');return true}
+ return false;
+}
+const lessons=[
+ {s:'reason',keys:['2, 4, 8, 16','2 4 8 16','पुढील संख्या'],title:'उत्तर: 32',lines:['प्रत्येक संख्येला 2 ने गुणले आहे.','2 → 4 → 8 → 16.','म्हणून 16 × 2 = 32.'],practice:'3, 6, 12, 24, पुढील संख्या कोणती?'},
+ {s:'history',keys:['संविधान कधी लागू','26 जानेवारी','प्रजासत्ताक'],title:'उत्तर: 26 जानेवारी 1950',lines:['भारतीय संविधान 26 नोव्हेंबर 1949 रोजी स्वीकारले गेले.','ते 26 जानेवारी 1950 रोजी लागू झाले.','म्हणून 26 जानेवारी हा प्रजासत्ताक दिन आहे.'],practice:'भारतीय संविधान सभेचे अध्यक्ष कोण होते?'},
+ {s:'geography',keys:['महाराष्ट्राची राजधानी','राजधानी महाराष्ट्र'],title:'उत्तर: मुंबई',lines:['मुंबई ही महाराष्ट्र राज्याची राजधानी आहे.','नागपूर येथे महाराष्ट्र विधानमंडळाचे हिवाळी अधिवेशन भरते.'],practice:'महाराष्ट्रातील एखाद्या प्रमुख नदीचे नाव सांगा.'},
+ {s:'science',keys:['वनस्पती अन्न','प्रकाशसंश्लेषण','photosynthesis'],title:'उत्तर: प्रकाशसंश्लेषण',lines:['वनस्पती सूर्यप्रकाश, पाणी आणि कार्बन डायऑक्साइड यांच्या मदतीने अन्न तयार करतात.','या प्रक्रियेला प्रकाशसंश्लेषण म्हणतात.','या प्रक्रियेत ऑक्सिजन बाहेर सोडला जातो.'],practice:'प्रकाशसंश्लेषणासाठी वनस्पतींना कोणत्या वायूची गरज असते?'},
+ {s:'gk',keys:['राष्ट्रगीत','जन गण मन','भारताचे राष्ट्रगीत'],title:'उत्तर: रवींद्रनाथ टागोर',lines:['भारताचे राष्ट्रगीत “जन गण मन” आहे.','हे रवींद्रनाथ टागोर यांनी लिहिले.'],practice:'भारताचे राष्ट्रीय गीत कोणते?'},
+ {s:'marathi',keys:['नाम म्हणजे काय','नाम काय'],title:'नाम',lines:['व्यक्ती, वस्तू, स्थळ किंवा भाव यांच्या नावाला नाम म्हणतात.','उदाहरणे: राम, पुस्तक, पुणे, आनंद.'],practice:'खालीलपैकी नाम ओळखा: सुंदर, नदी, धावणे.'}
+];
+document.getElementById('solve').onclick=()=>{const v=q.value.trim();if(!v){show('प्रश्न लिहा',['कृपया आधी तुमचा प्रश्न लिहा.']);return}if(subject==='math'&&solveMath(v))return;const n=v.toLowerCase();const lesson=lessons.find(x=>x.s===subject&&x.keys.some(k=>n.includes(k.toLowerCase())));if(lesson){show(lesson.title,lesson.lines,lesson.practice);return}show('या प्रश्नासाठी मार्गदर्शन उपलब्ध नाही',['या मोफत आवृत्तीत निवडक नमुना प्रश्न आणि मूलभूत गणिती उदाहरणे आहेत.','“नमुना प्रश्न भरा” वापरून पाहा किंवा प्रश्न वेगळ्या शब्दांत विचारा.','ही आवृत्ती खऱ्या AI मॉडेलशी जोडलेली नाही; त्यामुळे प्रत्येक नवीन प्रश्नाचे उत्तर देऊ शकत नाही.']);};
 </script></body></html>
