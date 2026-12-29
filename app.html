@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b50"><meta name="description" content="Prayag Study Hub Demo App – मोफत सराव टेस्ट आणि अभ्यास सुविधा"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/prayag-app-icon.svg" type="image/svg+xml"><title>Prayag Study Hub – Demo App</title>
+<style>
+:root{--navy:#09264b;--blue:#1769aa;--bg:#f2f6fc;--ink:#183153;--muted:#60738b;--line:#dce7f3;--green:#16834a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif}header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:24px 18px 28px;border-radius:0 0 25px 25px}header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:22px;margin:0}header p{margin:8px 0 0;color:#e3efff;font-size:14px}.pill{border:1px solid #ffffff70;border-radius:30px;padding:7px 10px;font-size:12px;white-space:nowrap}.wrap{max-width:760px;margin:auto;padding:16px 14px 40px}.welcome{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:-7px;box-shadow:0 6px 22px #12345a0b}.welcome h2{margin:0 0 6px;font-size:19px}.muted{color:var(--muted);font-size:13px;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}.tile,.testcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:inherit;display:block}.tile b{display:block;margin:7px 0 3px}.emoji{font-size:25px}.tile small{color:var(--muted);font-size:12px}.section-title{font-size:18px;margin:23px 2px 10px}.testlist{display:grid;gap:10px}.testcard{display:flex;align-items:center;justify-content:space-between;gap:12px}.testcard b{display:block}.tag{font-size:11px;color:#0d6a3a;background:#e6f6ed;border-radius:20px;padding:5px 9px;white-space:nowrap}.primary,.secondary{border:0;border-radius:12px;padding:12px 15px;font-weight:700;cursor:pointer;font-size:14px}.primary{background:var(--blue);color:#fff}.secondary{background:#eaf2fb;color:#174a7d}.install{display:none;margin-top:12px;width:100%}.notice{background:#fff8e7;border:1px solid #f1dfad;color:#75551a;border-radius:13px;padding:11px 13px;font-size:12px;line-height:1.6;margin-top:13px}.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}.panel.active{display:block}.qtop{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.qtext{font-weight:700;line-height:1.7;margin:17px 0 12px}.option{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;padding:12px;border-radius:12px;margin:8px 0;color:var(--ink);cursor:pointer}.option.selected{border-color:var(--blue);background:#eef6ff}.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}.result{background:#eef8f1;border:1px solid #cde9d6;border-radius:14px;padding:14px;margin-top:12px}.result h3{margin:0 0 5px}.explain{border-top:1px solid var(--line);padding:10px 0;font-size:13px;line-height:1.6}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 8px}@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><div class="top"><h1>📚 PRAYAG STUDY HUB</h1><span class="pill">DEMO APP</span></div><p>महाराष्ट्रातील विद्यार्थ्यांसाठी अभ्यास व्यासपीठ</p><button id="installBtn" class="secondary install">📲 मोबाईलमध्ये Install करा</button></header>
+<main class="wrap"><section class="welcome"><h2>नमस्कार विद्यार्थी! 👋</h2><div class="muted">अभ्यास, सराव आणि परीक्षेची तयारी आता एका ठिकाणी. खालील Demo Tests मोफत वापरून पाहा.</div></section>
+<div class="grid">
+<a class="tile" href="/police-bharti.html"><span class="emoji">👮</span><b>पोलीस भरती</b><small>अभ्यास केंद्र व टेस्ट</small></a>
+<a class="tile" href="/railway.html"><span class="emoji">🚆</span><b>Railway</b><small>RRB परीक्षा तयारी</small></a>
+<a class="tile" href="/ssc.html"><span class="emoji">📘</span><b>SSC</b><small>GD, MTS, CHSL, CGL</small></a>
+<a class="tile" href="/talathi.html"><span class="emoji">🏛️</span><b>तलाठी</b><small>भरती अभ्यास</small></a>
+<a class="tile" href="/bharti.html"><span class="emoji">📢</span><b>वर्तमान भरती</b><small>नवीन भरती अपडेट्स</small></a>
+<a class="tile" href="/result.html"><span class="emoji">🏆</span><b>निकाल</b><small>निकाल व माहिती</small></a>
+<a class="tile" href="/ai-teacher.html"><span class="emoji">🤖</span><b>PRAYAG AI शिक्षक</b><small>प्रश्न विचारा आणि शिका</small></a>
+<a class="tile" href="/tools.html"><span class="emoji">🧮</span><b>Study Tools</b><small>उपयुक्त कॅल्क्युलेटर</small></a>
+<a class="tile" href="/current-affairs.html"><span class="emoji">📰</span><b>Current Affairs</b><small>चालू घडामोडी</small></a>
+</div>
+<h2 class="section-title" id="tests">🎯 मोफत Demo Test</h2><div class="muted">या App मध्ये नमुना प्रश्नांवर सराव करता येईल. प्रत्यक्ष वेबसाइटवरील Login, Payment आणि Paid Test सुविधा स्वतंत्रपणे पूर्ववत राहतील.</div>
+<div class="testlist" style="margin-top:11px">
+<button class="testcard" onclick="startTest('full')"><span><b>📝 Full Mock Test</b><small class="muted">25 प्रश्न • मिश्र विषय • नमुना चाचणी</small></span><span class="tag">START</span></button>
+<button class="testcard" onclick="startTest('math')"><span><b>➗ गणित Subject Test</b><small class="muted">5 प्रश्न • लहान सराव चाचणी</small></span><span class="tag">START</span></button>
+<button class="testcard" onclick="startTest('gk')"><span><b>🌍 सामान्य ज्ञान Subject Test</b><small class="muted">5 प्रश्न • लहान सराव चाचणी</small></span><span class="tag">START</span></button>
+</div>
+<div id="testPanel" class="panel"><div class="qtop"><span id="testName">Demo Test</span><span id="progress">प्रश्न 1/25</span></div><div class="qtext" id="question"></div><div id="options"></div><div class="actions"><button class="secondary" id="prevBtn" onclick="move(-1)">मागील</button><button class="primary" id="nextBtn" onclick="move(1)">पुढील</button></div><div id="testResult" class="hidden"></div></div>
+<div class="notice">सूचना: Demo Test मधील प्रश्न सरावासाठी नमुना स्वरूपात आहेत. अधिकृत परीक्षेचा अभ्यासक्रम व अंतिम माहिती संबंधित अधिकृत संकेतस्थळावर तपासा.</div>
+<div style="display:flex;gap:9px;margin-top:15px;flex-wrap:wrap"><a class="secondary" style="text-decoration:none" href="/index.html">🌐 पूर्ण वेबसाइट उघडा</a><button class="secondary" onclick="resetProgress()">Demo प्रगती पुसा</button></div>
+<div class="muted" style="margin-top:12px">या ब्राउझरमधील Demo सरावाची नोंद: <b id="attemptCount">0</b> पूर्ण चाचण्या</div>
+</main><footer>© Prayag Study Hub • शिकूया समजून, टप्प्याटप्प्याने</footer>
+<script>
+const bank={
+full:[
+['25% of 200 किती?', ['25','40','50','75'],2,'200 × 25 ÷ 100 = 50.'],
+['12 + 18 × 2 = ?', ['60','48','42','36'],2,'प्रथम गुणाकार: 18 × 2 = 36; नंतर 12 मिळवून 48.'],
+['एका वस्तूची किंमत ₹400 आहे. 10% सूट किती?', ['₹20','₹30','₹40','₹50'],2,'400 चा 10% = ₹40.'],
+['3, 6, 9, 12, पुढील संख्या कोणती?', ['13','14','15','18'],2,'प्रत्येक वेळी 3 ने वाढ होते.'],
+['एका डझनमध्ये किती वस्तू असतात?', ['10','12','15','20'],1,'एका डझनमध्ये 12 वस्तू असतात.'],
+['भारताची राजधानी कोणती?', ['मुंबई','नवी दिल्ली','कोलकाता','चेन्नई'],1,'भारताची राजधानी नवी दिल्ली आहे.'],
+['भारतीय संविधान दिन कधी साजरा केला जातो?', ['15 ऑगस्ट','26 जानेवारी','26 नोव्हेंबर','2 ऑक्टोबर'],2,'26 नोव्हेंबर हा संविधान दिन आहे.'],
+['महाराष्ट्राची राजधानी कोणती?', ['पुणे','नागपूर','मुंबई','नाशिक'],2,'महाराष्ट्राची राजधानी मुंबई आहे.'],
+['सौरमालेतील सर्वात मोठा ग्रह कोणता?', ['पृथ्वी','मंगळ','गुरू','शुक्र'],2,'गुरू हा सौरमालेतील सर्वात मोठा ग्रह आहे.'],
+['भारताचा राष्ट्रीय प्राणी कोणता?', ['सिंह','वाघ','हत्ती','चित्ता'],1,'भारताचा राष्ट्रीय प्राणी वाघ आहे.'],
+['छत्रपती शिवाजी महाराजांचा जन्म कोणत्या किल्ल्यावर झाला?', ['रायगड','प्रतापगड','शिवनेरी','सिंहगड'],2,'छत्रपती शिवाजी महाराजांचा जन्म शिवनेरी किल्ल्यावर झाला.'],
+['भारतीय राष्ट्रीय काँग्रेसची स्थापना कोणत्या वर्षी झाली?', ['1857','1885','1905','1942'],1,'भारतीय राष्ट्रीय काँग्रेसची स्थापना 1885 मध्ये झाली.'],
+['पाण्याचे रासायनिक सूत्र कोणते?', ['CO2','O2','H2O','NaCl'],2,'पाण्याचे रासायनिक सूत्र H₂O आहे.'],
+['वनस्पती अन्न तयार करण्याच्या प्रक्रियेला काय म्हणतात?', ['श्वसन','प्रकाशसंश्लेषण','बाष्पीभवन','पचन'],1,'वनस्पती सूर्यप्रकाशाच्या मदतीने प्रकाशसंश्लेषण करतात.'],
+['मानवी शरीरातील रक्त शुद्ध करण्याचे मुख्य कार्य कोणता अवयव करतो?', ['हृदय','फुफ्फुसे','मूत्रपिंड','जठर'],2,'मूत्रपिंड रक्तातील अपायकारक पदार्थ गाळण्याचे काम करतात.'],
+['“सुंदर” या शब्दाचा विरुद्धार्थी शब्द कोणता?', ['छान','कुरूप','मनोहर','आकर्षक'],1,'सुंदरचा विरुद्धार्थी शब्द कुरूप.'],
+['“जल” या शब्दाचा समानार्थी शब्द कोणता?', ['अग्नी','वायू','पाणी','भूमी'],2,'जल म्हणजे पाणी.'],
+['“मी शाळेत जातो.” या वाक्यातील क्रियापद कोणते?', ['मी','शाळेत','जातो','वाक्य'],2,'“जातो” हे क्रियापद आहे.'],
+['एका आठवड्यात किती दिवस असतात?', ['5','6','7','8'],2,'एका आठवड्यात 7 दिवस असतात.'],
+['भारताला स्वातंत्र्य कोणत्या वर्षी मिळाले?', ['1942','1947','1950','1952'],1,'भारताला 15 ऑगस्ट 1947 रोजी स्वातंत्र्य मिळाले.'],
+['जर A=1, B=2, तर D=?', ['3','4','5','6'],1,'अक्षरक्रमानुसार D हे चौथे अक्षर आहे.'],
+['एका त्रिकोणाच्या कोनांची बेरीज किती असते?', ['90°','180°','270°','360°'],1,'त्रिकोणाच्या अंतर्गत कोनांची बेरीज 180° असते.'],
+['भारताचे पहिले राष्ट्रपती कोण होते?', ['डॉ. राजेंद्र प्रसाद','डॉ. सर्वपल्ली राधाकृष्णन','जवाहरलाल नेहरू','डॉ. ए. पी. जे. अब्दुल कलाम'],0,'डॉ. राजेंद्र प्रसाद हे भारताचे पहिले राष्ट्रपती होते.'],
+['संगणकाचा मेंदू कोणाला म्हणतात?', ['मॉनिटर','CPU','कीबोर्ड','माऊस'],1,'CPU ला संगणकाचा मेंदू म्हणतात.'],
+['लीप वर्षात किती दिवस असतात?', ['365','366','364','360'],1,'लीप वर्षात 366 दिवस असतात.']
+],
+math:[
+['240 चा 25% किती?',['40','50','60','70'],2,'240 × 25 ÷ 100 = 60.'],
+['15 × 8 = ?',['100','110','120','130'],2,'15 × 8 = 120.'],
+['144 चे वर्गमूळ किती?',['10','11','12','14'],2,'12 × 12 = 144.'],
+['एका संख्येचे 20% = 30 असल्यास संख्या किती?',['100','120','150','180'],2,'संख्या = 30 × 100 ÷ 20 = 150.'],
+['2/5 चे दशांश रूप कोणते?',['0.2','0.4','0.5','0.25'],1,'2 ÷ 5 = 0.4.']
+],
+gk:[
+['भारताची राजधानी कोणती?',['मुंबई','नवी दिल्ली','पुणे','जयपूर'],1,'भारताची राजधानी नवी दिल्ली आहे.'],
+['महाराष्ट्र दिन कधी असतो?',['1 मे','15 ऑगस्ट','26 जानेवारी','1 जानेवारी'],0,'महाराष्ट्र दिन 1 मे रोजी साजरा होतो.'],
+['भारताचा राष्ट्रीय पक्षी कोणता?',['मोर','गरुड','कबूतर','पोपट'],0,'भारताचा राष्ट्रीय पक्षी मोर आहे.'],
+['संविधान दिन कोणत्या दिवशी असतो?',['26 नोव्हेंबर','2 ऑक्टोबर','14 एप्रिल','1 मे'],0,'26 नोव्हेंबर हा संविधान दिन आहे.'],
+['सौरमालेतील सर्वात मोठा ग्रह कोणता?',['शनी','पृथ्वी','गुरू','मंगळ'],2,'गुरू हा सर्वात मोठा ग्रह आहे.']
+]};
+let active=[],answers=[],at=0,name='';
+function startTest(type){active=bank[type];answers=Array(active.length).fill(null);at=0;name=type==='full'?'Full Mock Test':type==='math'?'गणित Subject Test':'सामान्य ज्ञान Subject Test';document.getElementById('testName').textContent=name;document.getElementById('testResult').classList.add('hidden');document.getElementById('nextBtn').disabled=false;document.getElementById('prevBtn').disabled=false;document.getElementById('testPanel').classList.add('active');renderQ();document.getElementById('testPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+function renderQ(){let q=active[at];document.getElementById('progress').textContent=`प्रश्न ${at+1}/${active.length}`;document.getElementById('question').textContent=q[0];document.getElementById('options').innerHTML='';q[1].forEach((o,i)=>{let b=document.createElement('button');b.className='option'+(answers[at]===i?' selected':'');b.textContent=String.fromCharCode(65+i)+') '+o;b.onclick=()=>{answers[at]=i;renderQ()};document.getElementById('options').appendChild(b)});document.getElementById('prevBtn').disabled=at===0;document.getElementById('nextBtn').textContent=at===active.length-1?'निकाल पहा':'पुढील';}
+function move(dir){if(dir<0){at=Math.max(0,at-1);renderQ();return}if(at<active.length-1){at++;renderQ()}else showResult()}
+function showResult(){let score=active.reduce((n,q,i)=>n+(answers[i]===q[2]?1:0),0);let box=document.getElementById('testResult');box.classList.remove('hidden');box.className='result';box.innerHTML=`<h3>तुमचा निकाल: ${score}/${active.length}</h3><p>${Math.round(score/active.length*100)}% गुण</p><div id="explanations"></div><button class="primary" onclick="startTest('${active===bank.math?'math':active===bank.gk?'gk':'full'}')">पुन्हा सराव करा</button>`;active.forEach((q,i)=>{let d=document.createElement('div');d.className='explain';d.textContent=`${i+1}. ${answers[i]===q[2]?'✓ बरोबर':'✗ चुकीचे'} | योग्य उत्तर: ${q[1][q[2]]}. ${q[3]}`;document.getElementById('explanations').appendChild(d)});let n=Number(localStorage.getItem('prayagDemoAttempts')||0)+1;localStorage.setItem('prayagDemoAttempts',n);document.getElementById('attemptCount').textContent=n;document.getElementById('nextBtn').disabled=true;document.getElementById('prevBtn').disabled=true;}
+function resetProgress(){localStorage.removeItem('prayagDemoAttempts');document.getElementById('attemptCount').textContent='0'}document.getElementById('attemptCount').textContent=localStorage.getItem('prayagDemoAttempts')||'0';
+let deferredPrompt=null;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block'});installBtn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display='none'});window.addEventListener('appinstalled',()=>installBtn.style.display='none');if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}))}
+</script></body></html>
