@@ -48,7 +48,7 @@ function renderPoliceFreeCBT(){
   const keys=['A','B','C','D'].filter(k=>opts[k]!==undefined && opts[k]!==null && String(opts[k]).trim()!=='');
   box.innerHTML='';
   const top=document.createElement('div');top.className='cbt-free-top';
-  const progress=document.createElement('strong');progress.textContent='पोलीस भरती • '+s.testNumber+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
+  const progress=document.createElement('strong');progress.textContent='पोलीस भरती • '+(topicMode?wantedSubtopic:('टेस्ट '+s.testNumber))+' • प्रश्न '+(s.index+1)+'/'+s.questions.length;
   const timer=document.createElement('strong');timer.id='freeCbtTimer';timer.textContent=formatFreeTime(s.seconds);top.append(progress,timer);box.appendChild(top);
   const palette=document.createElement('div');palette.className='free-series-grid';
   s.questions.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.style.padding='8px 3px';b.style.border='1px solid #cbd5e1';b.style.borderRadius='7px';b.style.background=s.index===i?'#bfdbfe':(s.review[i]?'#fde68a':(s.answers[i]?'#bbf7d0':'#fff'));b.style.color='#172554';b.addEventListener('click',()=>{s.index=i;renderPoliceFreeCBT();});palette.appendChild(b);});const panel=document.createElement('aside');panel.className='palette-panel';
