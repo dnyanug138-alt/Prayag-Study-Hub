@@ -191,16 +191,23 @@ function cloudStatus(message,isError=false){const el=document.getElementById('cl
 function mergeHistory(remote,local){const all=[...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])];const seen=new Set();return all.filter(x=>{const k=[x.name||'',x.date||'',x.score??'',x.total??''].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,100)}
 async function initializePrayagFirebase(){
   try{
-    // Firebase scripts are loaded from the official CDN in the document head.
-    // Wait briefly in case the app shell executes before the CDN scripts finish.
-    for(let i=0;i<100&&!window.firebase?.auth;i++){
-      await new Promise(resolve=>setTimeout(resolve,100));
-    }
-    if(!window.firebase?.initializeApp||!window.firebase?.auth){
-      throw new Error('Firebase SDK scripts are not available');
+    // Wait for all required compat SDKs. Auth alone is not enough: Cloud Sync also needs Firestore.
+    const sdkDeadline=Date.now()+20000;
+    while(Date.now()<sdkDeadline && !(window.firebase?.initializeApp && window.firebase?.auth && window.firebase?.firestore)){
+      await new Promise(resolve=>setTimeout(resolve,200));
     }
     const fb=window.firebase;
-    let demoFirebaseApp=fb.apps.find(app=>app.name==='prayagDemoApp');
+    if(!fb?.initializeApp || !fb?.auth){
+      throw new Error('Firebase Authentication SDK लोड झाले नाही. Internet/CDN तपासा.');
+    }
+    if(!fb?.firestore){
+      throw new Error('Firebase Firestore SDK लोड झाले नाही.');
+    }
+    if(!prayagFirebaseConfig.apiKey || !prayagFirebaseConfig.authDomain || !prayagFirebaseConfig.projectId){
+      throw new Error('Firebase Config अपूर्ण आहे.');
+    }
+    // Reuse only this App's named Firebase instance; do not interfere with website/default Firebase.
+    let demoFirebaseApp=Array.from(fb.apps||[]).find(app=>app.name==='prayagDemoApp');
     if(!demoFirebaseApp) demoFirebaseApp=fb.initializeApp(prayagFirebaseConfig,'prayagDemoApp');
     window.__prayagAppAuth=demoFirebaseApp.auth();
     prayagDb=demoFirebaseApp.firestore();
@@ -234,7 +241,9 @@ async function initializePrayagFirebase(){
     window.__prayagAppAuth=null;
     prayagAuthReady=Promise.reject(e);
     prayagAuthReady.catch(()=>{});
-    cloudStatus('Firebase सुरू झाले नाही. त्रुटी: '+(e.message||'SDK initialization failed'),true);
+    cloudStatus('Firebase सुरू झाले नाही: '+(e.message||'SDK initialization failed'),true);
+    const authError=document.getElementById('authStatus');
+    if(authError) authError.textContent='Firebase त्रुटी: '+(e.message||'SDK initialization failed');
   }
 }
 initializePrayagFirebase();
