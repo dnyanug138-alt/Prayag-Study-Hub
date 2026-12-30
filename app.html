@@ -189,9 +189,56 @@ function getStudentAttempts(){return Number(localStorage.getItem(attemptsStorage
 function saveStudentAttempts(value){localStorage.setItem(attemptsStorageKey(),String(value));}
 function cloudStatus(message,isError=false){const el=document.getElementById('cloudSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#b45309':'var(--muted)';}}
 function mergeHistory(remote,local){const all=[...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])];const seen=new Set();return all.filter(x=>{const k=[x.name||'',x.date||'',x.score??'',x.total??''].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,100)}
-try{if(window.firebase){let demoFirebaseApp=firebase.apps.find(app=>app.name==='prayagDemoApp');if(!demoFirebaseApp)demoFirebaseApp=firebase.initializeApp(prayagFirebaseConfig,'prayagDemoApp');window.__prayagAppAuth=demoFirebaseApp.auth();prayagDb=demoFirebaseApp.firestore();
-// Wait for this app's own Firebase persistence to initialize before enabling any login action.
-prayagAuthReady=window.__prayagAppAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(()=>{window.__prayagAppAuth.onAuthStateChanged(async user=>{const out=document.getElementById('authSignedOut'),inside=document.getElementById('authSignedIn'),welcome=document.getElementById('authWelcome'),homeWelcome=document.getElementById('homeWelcome');if(!out||!inside)return;prayagCurrentUser=user||null;document.body.classList.toggle('auth-locked',!user);out.classList.toggle('hidden',!!user);inside.classList.toggle('hidden',!user);if(user){const studentName=(user.displayName||((user.email||'').split('@')[0])||'विद्यार्थी').trim();if(homeWelcome)homeWelcome.textContent='नमस्कार, '+studentName+'! 👋';if(welcome)welcome.textContent='नमस्कार, '+studentName+'!';document.getElementById('authStatus').textContent='Login यशस्वी झाले ✓';await loadStudentCloudData(user);}else{if(homeWelcome)homeWelcome.textContent='नमस्कार विद्यार्थी! 👋';document.getElementById('authStatus').textContent='';cloudStatus('Cloud Sync साठी Login करा.');loadProfile();renderHistory();renderDashboard();renderAnalysis();document.getElementById('attemptCount').textContent=getStudentAttempts();}});}).catch(e=>{console.error('Firebase persistence initialization failed',e);authMessage('App Login सुरू करता आले नाही. पेज Refresh करा.',true);throw e;});}}catch(e){console.error('Firebase initialization error',e);cloudStatus('Firebase सुरू करता आले नाही. Internet तपासा.',true);}
+async function initializePrayagFirebase(){
+  try{
+    // Firebase scripts are loaded from the official CDN in the document head.
+    // Wait briefly in case the app shell executes before the CDN scripts finish.
+    for(let i=0;i<100&&!window.firebase?.auth;i++){
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    if(!window.firebase?.initializeApp||!window.firebase?.auth){
+      throw new Error('Firebase SDK scripts are not available');
+    }
+    const fb=window.firebase;
+    let demoFirebaseApp=fb.apps.find(app=>app.name==='prayagDemoApp');
+    if(!demoFirebaseApp) demoFirebaseApp=fb.initializeApp(prayagFirebaseConfig,'prayagDemoApp');
+    window.__prayagAppAuth=demoFirebaseApp.auth();
+    prayagDb=demoFirebaseApp.firestore();
+    // Persistence is useful but must not prevent the Auth listener from starting
+    // on browsers where LOCAL persistence is unavailable.
+    try{await window.__prayagAppAuth.setPersistence(fb.auth.Auth.Persistence.LOCAL);}
+    catch(persistenceError){console.warn('Firebase LOCAL persistence unavailable; using browser default.',persistenceError);}
+    window.__prayagAppAuth.onAuthStateChanged(async user=>{
+      const out=document.getElementById('authSignedOut'),inside=document.getElementById('authSignedIn'),welcome=document.getElementById('authWelcome'),homeWelcome=document.getElementById('homeWelcome');
+      if(!out||!inside)return;
+      prayagCurrentUser=user||null;
+      document.body.classList.toggle('auth-locked',!user);
+      out.classList.toggle('hidden',!!user);
+      inside.classList.toggle('hidden',!user);
+      if(user){
+        const studentName=(user.displayName||((user.email||'').split('@')[0])||'विद्यार्थी').trim();
+        if(homeWelcome)homeWelcome.textContent='नमस्कार, '+studentName+'! 👋';
+        if(welcome)welcome.textContent='नमस्कार, '+studentName+'!';
+        document.getElementById('authStatus').textContent='Login यशस्वी झाले ✓';
+        await loadStudentCloudData(user);
+      }else{
+        if(homeWelcome)homeWelcome.textContent='नमस्कार विद्यार्थी! 👋';
+        document.getElementById('authStatus').textContent='';
+        cloudStatus('Cloud Sync साठी Login करा.');loadProfile();renderHistory();renderDashboard();renderAnalysis();
+        document.getElementById('attemptCount').textContent=getStudentAttempts();
+      }
+    });
+    prayagAuthReady=Promise.resolve();
+  }catch(e){
+    console.error('Firebase initialization error:',e);
+    window.__prayagAppAuth=null;
+    prayagAuthReady=Promise.reject(e);
+    prayagAuthReady.catch(()=>{});
+    cloudStatus('Firebase सुरू झाले नाही. त्रुटी: '+(e.message||'SDK initialization failed'),true);
+  }
+}
+initializePrayagFirebase();
+
 async function loadStudentCloudData(user){if(!prayagDb||!user)return;cloudStatus('तुमचा Cloud Data तपासत आहोत...');try{const ref=prayagDb.collection('demoAppUsers').doc(user.uid);const snap=await ref.get();let remote={};if(snap.exists)remote=snap.data()||{};let localHistory=getStudentHistory(),localAttempts=getStudentAttempts();let oldProfile={};try{oldProfile=JSON.parse(localStorage.getItem('prayagDemoProfile')||'{}')}catch(e){}
 // Migrate old device data only when the saved local profile email matches this signed-in account.
 const safeLegacyMatch=String(oldProfile.email||'').trim().toLowerCase()===String(user.email||'').trim().toLowerCase();
