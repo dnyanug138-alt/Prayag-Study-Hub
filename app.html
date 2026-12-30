@@ -177,7 +177,7 @@ function renderAnalysis(){let history=getStudentHistory();let detailed=history.f
 function resetProgress(){localStorage.removeItem(attemptsStorageKey());localStorage.removeItem(historyStorageKey());document.getElementById('attemptCount').textContent='0';renderHistory();renderDashboard();renderAnalysis();if(prayagCurrentUser)saveStudentCloudData()}document.getElementById('attemptCount').textContent=getStudentAttempts();renderHistory();renderDashboard();renderAnalysis();
 
 // Firebase Authentication + per-student Cloud Sync.
-const prayagFirebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+window.__prayagFirebaseConfig=window.__prayagFirebaseConfig||{apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 window.__prayagAppAuth=null;
 let prayagDb=null,prayagCurrentUser=null,cloudSyncBusy=false;
 // Store the readiness promise on window to avoid lexical TDZ errors across script executions.
@@ -205,12 +205,12 @@ async function initializePrayagFirebase(){
     if(!fb?.firestore){
       throw new Error('Firebase Firestore SDK लोड झाले नाही.');
     }
-    if(!prayagFirebaseConfig.apiKey || !prayagFirebaseConfig.authDomain || !prayagFirebaseConfig.projectId){
+    if(!window.__prayagFirebaseConfig.apiKey || !window.__prayagFirebaseConfig.authDomain || !window.__prayagFirebaseConfig.projectId){
       throw new Error('Firebase Config अपूर्ण आहे.');
     }
     // Reuse only this App's named Firebase instance; do not interfere with website/default Firebase.
     let demoFirebaseApp=Array.from(fb.apps||[]).find(app=>app.name==='prayagDemoApp');
-    if(!demoFirebaseApp) demoFirebaseApp=fb.initializeApp(prayagFirebaseConfig,'prayagDemoApp');
+    if(!demoFirebaseApp) demoFirebaseApp=fb.initializeApp(window.__prayagFirebaseConfig,'prayagDemoApp');
     window.__prayagAppAuth=demoFirebaseApp.auth();
     prayagDb=demoFirebaseApp.firestore();
     // Persistence is useful but must not prevent the Auth listener from starting
