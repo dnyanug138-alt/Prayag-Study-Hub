@@ -124,6 +124,12 @@ body.auth-locked #studentLogin .profile-status,body.auth-locked #studentLogin #c
 <section class="panel active anchor-section feature-section" id="historyPanel" style="margin-top:14px"><h2 class="section-title" style="margin:0 0 8px">📊 मागील टेस्टचे निकाल</h2><div class="history-filters"><button class="history-filter active" data-filter="all" onclick="setHistoryFilter('all')">सर्व टेस्ट</button><button class="history-filter" data-filter="full" onclick="setHistoryFilter('full')">Full Mock</button><button class="history-filter" data-filter="math" onclick="setHistoryFilter('math')">गणित</button><button class="history-filter" data-filter="gk" onclick="setHistoryFilter('gk')">सामान्य ज्ञान</button></div><div id="historyList" class="muted">अजून कोणतीही टेस्ट पूर्ण केलेली नाही.</div></section>
 </main><footer>© Prayag Study Hub • शिकूया समजून, टप्प्याटप्प्याने</footer>
 <script>
+// App साठी स्वतंत्र Firebase config; website च्या इतर Firebase instance ला स्पर्श न करता वापरला जातो.
+window.__prayagAppFirebaseConfig = Object.freeze({
+  apiKey: "AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",
+  authDomain: "danny-competative-academy.firebaseapp.com",
+  projectId: "danny-competative-academy"
+});
 const bank={
 full:[
 ['25% of 200 किती?', ['25','40','50','75'],2,'200 × 25 ÷ 100 = 50.'],
@@ -423,3 +429,4 @@ window.studentLogout = studentLogout;
 })();
 </script>
 </body></html>
+p
