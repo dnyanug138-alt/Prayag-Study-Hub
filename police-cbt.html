@@ -10,12 +10,17 @@ const n=Number(params.get('test'));
 const topicMode=params.get('mode')==='topic';
 const wantedSubject=(params.get('subject')||'').trim().toLowerCase();
 const wantedSubtopic=(params.get('subtopic')||'').trim();
+const wantedType=(params.get('type')||'free').trim().toLowerCase();
+const wantedTest=Number(params.get('test')||1);
+const wantedPlanId=(params.get('planId')||'').trim();
 const msg=document.getElementById('message');
 async function init(){
  if(!topicMode&&(!Number.isInteger(n)||n<1||n>10)){msg.textContent='टेस्ट क्रमांक चुकीचा आहे.';return;}
  const user=await new Promise((resolve,reject)=>auth.onAuthStateChanged(resolve,reject));
  if(!user){const target=topicMode?'police-bharti.html#free-tests':'police-bharti.html?freeTest='+n+'#free-tests';location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');return;}
  try{
+    if(topicMode&&wantedType==='paid'){const st=await db.collection('students').doc(user.uid).get();const m=(st.data()||{}).memberships?.police;let valid=!!m&&m.active===true;if(valid&&m.expiresAt){const e=m.expiresAt,ms=typeof e.toMillis==='function'?e.toMillis():(typeof e.seconds==='number'?e.seconds*1000:new Date(e).getTime());valid=Number.isFinite(ms)&&ms>Date.now();}if(!valid){msg.textContent='ही Paid टेस्ट सुरू करण्यासाठी Active Police Bharti Plan आवश्यक आहे.';return;}if(wantedPlanId&&m.planId&&wantedPlanId!==m.planId){msg.textContent='ही टेस्ट तुमच्या सध्याच्या Plan मध्ये उपलब्ध नाही.';return;}}
+
     const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
     const questions=[];
     snap.forEach(doc=>{
@@ -24,13 +29,13 @@ async function init(){
       const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
       const subject=String(d.subject||'').trim().toLowerCase();
       const subtopic=String(d.subtopic||d.gkSubtopic||'').trim();
-      const matches=topicMode ? (savedType==='free' && subject===wantedSubject && subtopic===wantedSubtopic) : (savedType==='free' && savedTestNumber===n);
+      const matches=topicMode ? (savedType===wantedType && subject===wantedSubject && subtopic===wantedSubtopic && savedTestNumber===wantedTest && (wantedType!=='paid'||!wantedPlanId||String(d.planId||'')===wantedPlanId)) : (savedType==='free' && savedTestNumber===n);
       if(matches&&d.active!==false)questions.push({...d,_id:doc.id});
     });
     questions.sort((a,b)=>(Number(a.questionNumber)||Number(a.order)||Number(a.questionNo)||0)-(Number(b.questionNumber)||Number(b.order)||Number(b.questionNo)||0));
     if(!questions.length){msg.textContent=topicMode?'या Topic साठी Published प्रश्न उपलब्ध नाहीत.':'या टेस्टचे प्रश्न उपलब्ध नाहीत.';return;}
     msg.hidden=true;document.getElementById('freeCbtBox').hidden=false;
-    launchPoliceFreeCBT(topicMode?wantedSubtopic:n,questions);
+    launchPoliceFreeCBT(topicMode?(wantedSubtopic+' • '+(wantedType==='paid'?'Paid':'Free')+' Test '+wantedTest):n,questions);
  }catch(e){msg.textContent='प्रश्न लोड झाले नाहीत: '+e.message;}
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -70,7 +75,7 @@ async function submitPoliceFreeCBT(autoSubmit){
   let score=0; s.questions.forEach((q,i)=>{const answer=String(q.answer??q.correctAnswer??'').trim().toUpperCase();const chosen=String(s.answers[i]||'').trim().toUpperCase();if(answer && (answer===chosen || answer===String((q.options||{})[chosen]||'').trim().toUpperCase()))score++;});
   const total=s.questions.length,box=document.getElementById('freeCbtBox');
   box.style.display='block';box.innerHTML='<h2>🎉 टेस्ट पूर्ण झाली!</h2><p>मोफत टेस्ट '+s.testNumber+'</p><h3>गुण: '+score+' / '+total+'</h3><p>बरोबर उत्तरे: '+score+' • अनुत्तरित: '+(total-Object.keys(s.answers).length)+'</p><p>'+(autoSubmit?'वेळ संपल्यामुळे टेस्ट Submit झाली.':'तुमची टेस्ट यशस्वीपणे Submit झाली.')+'</p><a class="primary" href="police-bharti.html#free-tests">10 टेस्टच्या यादीत परत जा</a>';
-  try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Police Bharti',examKey:'police',testNumber:s.testNumber,testType:'free',score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
+  try{const user=auth.currentUser;if(user)await db.collection('testResults').add({uid:user.uid,email:user.email||'',exam:'Police Bharti',examKey:'police',testNumber:s.testNumber,testType:topicMode?wantedType:'free',topic:topicMode?wantedSubtopic:null,topicTestNumber:topicMode?wantedTest:null,score,total,answers:s.answers,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn('Result save failed',e);}
 }
 
 init().catch(e=>{msg.textContent='Login तपासता आले नाही: '+e.message;});
