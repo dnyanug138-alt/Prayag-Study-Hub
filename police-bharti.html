@@ -496,29 +496,53 @@ function showFreeCategory(category){
   }).catch(e=>{status.textContent='टेस्ट लोड करता आली नाही: '+(e.message||e);});
 }
 
-function renderPoliceTopicSubjects(all, grid){
+async function renderPoliceTopicSubjects(all, grid){
+  // Admin Panel मधील examSubjectTopics मधून Police Bharti चे विषय/Topics दाखवा.
+  // प्रश्न mcqQuestions मधील subjectKey (subject) आणि subtopic यांच्याशी जोडले जातात.
+  const questionGroups=new Map();
+  all.forEach(q=>{const key=String(q.subject||'').trim().toLowerCase();if(!questionGroups.has(key))questionGroups.set(key,[]);questionGroups.get(key).push(q);});
   const subjects=new Map();
-  all.forEach(q=>{const key=q.subject||'other';if(!subjects.has(key))subjects.set(key,[]);subjects.get(key).push(q);});
+  try{
+    const snap=await db.collection('examSubjectTopics').where('exam','==','Police Bharti').get();
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      if(d.active===false)return;
+      const key=String(d.subjectKey||'').trim().toLowerCase();
+      const name=String(d.subjectName||'').trim();
+      if(key&&name)subjects.set(key,{key,name,topics:Array.isArray(d.topics)?d.topics:[]});
+    });
+  }catch(e){console.warn('Police Bharti subjects/topics load failed:',e);}
+  // आधीपासून असलेल्या प्रश्नांतील विषय fallback म्हणून कायम दिसतील.
+  questionGroups.forEach((qs,key)=>{if(key&&!subjects.has(key))subjects.set(key,{key,name:freeSubjectLabel(key),topics:[...new Set(qs.map(q=>q.subtopic).filter(Boolean))]});});
   const strip=document.createElement('div');strip.className='topic-subject-strip';strip.setAttribute('aria-label','विषय निवडा');
   const list=document.createElement('div');list.className='free-series-grid';list.style.marginTop='4px';
   const heading=document.getElementById('freeCategoryHeading');
   function showSubject(subject){
     strip.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.subject===subject));
     list.replaceChildren();
-    const qs=subjects.get(subject)||[];const topics=new Map();
-    qs.forEach(q=>{const name=q.subtopic||freeSubjectLabel(q.subject);if(!topics.has(name))topics.set(name,[]);topics.get(name).push(q);});
-    heading.textContent=freeSubjectLabel(subject)+' — Topic निवडा';
-    for(const [topic,items] of topics){
-      list.appendChild(freeCard(topic,items.length+' प्रश्न • '+freeSubjectLabel(subject),()=>openPoliceTopicCBT(subject,topic)));
-    }
-    if(!list.children.length){const empty=document.createElement('p');empty.textContent='या विषयासाठी Topic प्रश्न उपलब्ध नाहीत.';list.appendChild(empty);}
+    const config=subjects.get(subject);const qs=questionGroups.get(subject)||[];
+    const topics=[...new Set([...(config?.topics||[]),...qs.map(q=>String(q.subtopic||'').trim()).filter(Boolean)])];
+    heading.textContent=(config?.name||freeSubjectLabel(subject))+' — Topic निवडा';
+    topics.forEach(topic=>{
+      const items=qs.filter(q=>String(q.subtopic||'').trim()===topic);
+      if(items.length){
+        list.appendChild(freeCard(topic,items.length+' प्रश्न • '+(config?.name||freeSubjectLabel(subject)),()=>openPoliceTopicCBT(subject,topic)));
+      }else{
+        const card=document.createElement('article');card.className='free-test-card';
+        const h=document.createElement('h3');h.textContent=topic;
+        const p=document.createElement('p');p.textContent='या Topic साठी प्रश्न उपलब्ध नाहीत. Admin Panel मधून प्रश्न Publish करा.';
+        card.append(h,p);list.appendChild(card);
+      }
+    });
+    if(!topics.length){const empty=document.createElement('p');empty.textContent='या विषयाखाली Topic तयार केलेला नाही.';list.appendChild(empty);}
   }
-  for(const [subject,qs] of subjects){
+  subjects.forEach((config,subject)=>{
+    const count=(questionGroups.get(subject)||[]).length;
     const b=document.createElement('button');b.type='button';b.className='topic-subject-chip';b.dataset.subject=subject;
-    b.textContent=freeSubjectLabel(subject)+' ('+qs.length+')';b.addEventListener('click',()=>showSubject(subject));strip.appendChild(b);
-  }
-  grid.append(strip,list);
-  const first=subjects.keys().next().value;if(first)showSubject(first);
+    b.textContent=config.name+' ('+count+')';b.addEventListener('click',()=>showSubject(subject));strip.appendChild(b);
+  });
+  if(subjects.size){grid.append(strip,list);showSubject(subjects.keys().next().value);}
+  else{const empty=document.createElement('p');empty.textContent='Admin Panel मधून Police Bharti साठी विषय व Topics तयार करा.';grid.appendChild(empty);}
 }
 function openPoliceTopicCBT(subject, topic){
   const user=auth.currentUser;
