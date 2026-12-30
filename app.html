@@ -156,6 +156,7 @@ gk:[
 ['संविधान दिन कोणत्या दिवशी असतो?',['26 नोव्हेंबर','2 ऑक्टोबर','14 एप्रिल','1 मे'],0,'26 नोव्हेंबर हा संविधान दिन आहे.'],
 ['सौरमालेतील सर्वात मोठा ग्रह कोणता?',['शनी','पृथ्वी','गुरू','मंगळ'],2,'गुरू हा सर्वात मोठा ग्रह आहे.']
 ]};
+let prayagAuth=null,prayagDb=null,prayagCurrentUser=null,cloudSyncBusy=false,prayagAuthReady=Promise.resolve();
 let active=[],answers=[],at=0,name='';
 function startTest(type){active=bank[type];answers=Array(active.length).fill(null);at=0;name=type==='full'?'Full Mock Test':type==='math'?'गणित Subject Test':'सामान्य ज्ञान Subject Test';document.getElementById('testName').textContent=name;document.getElementById('testResult').classList.add('hidden');document.getElementById('nextBtn').disabled=false;document.getElementById('prevBtn').disabled=false;document.getElementById('testPanel').classList.add('active');renderQ();document.getElementById('testPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 function renderQ(){let q=active[at];document.getElementById('progress').textContent=`प्रश्न ${at+1}/${active.length}`;document.getElementById('question').textContent=q[0];document.getElementById('options').innerHTML='';q[1].forEach((o,i)=>{let b=document.createElement('button');b.className='option'+(answers[at]===i?' selected':'');b.textContent=String.fromCharCode(65+i)+') '+o;b.onclick=()=>{answers[at]=i;renderQ()};document.getElementById('options').appendChild(b)});document.getElementById('prevBtn').disabled=at===0;document.getElementById('nextBtn').textContent=at===active.length-1?'निकाल पहा':'पुढील';}
@@ -168,7 +169,7 @@ function resetProgress(){localStorage.removeItem(attemptsStorageKey());localStor
 
 // Firebase Authentication + per-student Cloud Sync.
 const prayagFirebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
-let prayagAuth=null,prayagDb=null,prayagCurrentUser=null,cloudSyncBusy=false,prayagAuthReady=Promise.resolve();
+
 function historyStorageKey(){return prayagCurrentUser?'prayagDemoHistory_'+prayagCurrentUser.uid:'prayagDemoHistory'}
 function attemptsStorageKey(){return prayagCurrentUser?'prayagDemoAttempts_'+prayagCurrentUser.uid:'prayagDemoAttempts'}
 function profileStorageKey(){return prayagCurrentUser?'prayagDemoProfile_'+prayagCurrentUser.uid:'prayagDemoProfile'}
