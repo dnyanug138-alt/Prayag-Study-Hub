@@ -178,7 +178,7 @@ function resetProgress(){localStorage.removeItem(attemptsStorageKey());localStor
 
 // Firebase Authentication + per-student Cloud Sync.
 // Keep the App Firebase config in this script's own scope; do not depend on a mutable window property.
-const prayagAppFirebaseConfig=Object.freeze({apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"});
+window.__prayagAppFirebaseConfig=Object.freeze({apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"});
 window.__prayagAppAuth=null;
 let prayagDb=null,prayagCurrentUser=null,cloudSyncBusy=false;
 // Store the readiness promise on window to avoid lexical TDZ errors across script executions.
@@ -206,7 +206,7 @@ async function initializePrayagFirebase(){
     if(!fb?.firestore){
       throw new Error('Firebase Firestore SDK लोड झाले नाही.');
     }
-    const firebaseConfig=prayagAppFirebaseConfig;
+    const firebaseConfig=window.__prayagAppFirebaseConfig;
     if(!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.projectId){
       throw new Error('Firebase Config अपूर्ण आहे.');
     }
