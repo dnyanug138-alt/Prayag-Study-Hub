@@ -179,7 +179,9 @@ function resetProgress(){localStorage.removeItem(attemptsStorageKey());localStor
 // Firebase Authentication + per-student Cloud Sync.
 const prayagFirebaseConfig={apiKey:"AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 window.__prayagAppAuth=null;
-let prayagDb=null,prayagCurrentUser=null,cloudSyncBusy=false,prayagAuthReady=null;
+let prayagDb=null,prayagCurrentUser=null,cloudSyncBusy=false;
+// Store the readiness promise on window to avoid lexical TDZ errors across script executions.
+window.__prayagAuthReady=null;
 function historyStorageKey(){return prayagCurrentUser?'prayagDemoHistory_'+prayagCurrentUser.uid:'prayagDemoHistory'}
 function attemptsStorageKey(){return prayagCurrentUser?'prayagDemoAttempts_'+prayagCurrentUser.uid:'prayagDemoAttempts'}
 function profileStorageKey(){return prayagCurrentUser?'prayagDemoProfile_'+prayagCurrentUser.uid:'prayagDemoProfile'}
@@ -191,36 +193,31 @@ function cloudStatus(message,isError=false){const el=document.getElementById('cl
 function mergeHistory(remote,local){const all=[...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])];const seen=new Set();return all.filter(x=>{const k=[x.name||'',x.date||'',x.score??'',x.total??''].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,100)}
 async function initializePrayagFirebase(){
   try{
-    // Firebase scripts are loaded in the document head. Wait for all three compat SDKs,
-    // and report which SDK is missing instead of silently leaving Login unavailable.
-    const sdkDeadline=Date.now()+25000;
-    while(Date.now()<sdkDeadline){
-      const fb=window.firebase;
-      if(fb && typeof fb.initializeApp==='function' && typeof fb.auth==='function' && typeof fb.firestore==='function') break;
-      await new Promise(resolve=>setTimeout(resolve,250));
+    // Wait for all required compat SDKs. Auth alone is not enough: Cloud Sync also needs Firestore.
+    const sdkDeadline=Date.now()+20000;
+    while(Date.now()<sdkDeadline && !(window.firebase?.initializeApp && window.firebase?.auth && window.firebase?.firestore)){
+      await new Promise(resolve=>setTimeout(resolve,200));
     }
     const fb=window.firebase;
-    if(!fb || typeof fb.initializeApp!=='function') throw new Error('Firebase App SDK लोड झाले नाही. Internet/CDN तपासा.');
-    if(typeof fb.auth!=='function') throw new Error('Firebase Authentication SDK लोड झाले नाही.');
-    if(typeof fb.firestore!=='function') throw new Error('Firebase Firestore SDK लोड झाले नाही.');
-    if(!prayagFirebaseConfig.apiKey || !prayagFirebaseConfig.authDomain || !prayagFirebaseConfig.projectId) throw new Error('Firebase Config अपूर्ण आहे.');
-
-    // Use a named instance reserved for the independent App; never reuse or modify the website default app.
-    let demoFirebaseApp=(fb.apps||[]).find(app=>app.name==='prayagDemoApp');
+    if(!fb?.initializeApp || !fb?.auth){
+      throw new Error('Firebase Authentication SDK लोड झाले नाही. Internet/CDN तपासा.');
+    }
+    if(!fb?.firestore){
+      throw new Error('Firebase Firestore SDK लोड झाले नाही.');
+    }
+    if(!prayagFirebaseConfig.apiKey || !prayagFirebaseConfig.authDomain || !prayagFirebaseConfig.projectId){
+      throw new Error('Firebase Config अपूर्ण आहे.');
+    }
+    // Reuse only this App's named Firebase instance; do not interfere with website/default Firebase.
+    let demoFirebaseApp=Array.from(fb.apps||[]).find(app=>app.name==='prayagDemoApp');
     if(!demoFirebaseApp) demoFirebaseApp=fb.initializeApp(prayagFirebaseConfig,'prayagDemoApp');
-    const appAuth=demoFirebaseApp.auth();
-    const appDb=demoFirebaseApp.firestore();
-    if(!appAuth || !appDb) throw new Error('Firebase Auth किंवा Firestore सेवा सुरू झाली नाही.');
-    prayagDb=appDb;
-    window.__prayagAppAuth=appAuth;
-
-    // Persistence is optional; unsupported browser storage must not block Firebase initialization.
-    try{
-      const persistence=fb.auth.Auth?.Persistence?.LOCAL || 'local';
-      await appAuth.setPersistence(persistence);
-    }catch(persistenceError){console.warn('Firebase persistence unavailable; continuing with browser default.',persistenceError);}
-
-    appAuth.onAuthStateChanged(async user=>{
+    window.__prayagAppAuth=demoFirebaseApp.auth();
+    prayagDb=demoFirebaseApp.firestore();
+    // Persistence is useful but must not prevent the Auth listener from starting
+    // on browsers where LOCAL persistence is unavailable.
+    try{await window.__prayagAppAuth.setPersistence(fb.auth.Auth.Persistence.LOCAL);}
+    catch(persistenceError){console.warn('Firebase LOCAL persistence unavailable; using browser default.',persistenceError);}
+    window.__prayagAppAuth.onAuthStateChanged(async user=>{
       const out=document.getElementById('authSignedOut'),inside=document.getElementById('authSignedIn'),welcome=document.getElementById('authWelcome'),homeWelcome=document.getElementById('homeWelcome');
       if(!out||!inside)return;
       prayagCurrentUser=user||null;
@@ -240,19 +237,15 @@ async function initializePrayagFirebase(){
         document.getElementById('attemptCount').textContent=getStudentAttempts();
       }
     });
-    cloudStatus('Firebase सुरू झाले ✓ Login करू शकता.');
-    return true;
   }catch(e){
     console.error('Firebase initialization error:',e);
-    window.__prayagAppAuth=null;prayagDb=null;
-    const detail=e?.message||'SDK initialization failed';
-    cloudStatus('Firebase सुरू झाले नाही: '+detail,true);
+    window.__prayagAppAuth=null;
+    cloudStatus('Firebase सुरू झाले नाही: '+(e.message||'SDK initialization failed'),true);
     const authError=document.getElementById('authStatus');
-    if(authError)authError.textContent='Firebase त्रुटी: '+detail;
-    throw e;
+    if(authError) authError.textContent='Firebase त्रुटी: '+(e.message||'SDK initialization failed');
   }
 }
-prayagAuthReady=initializePrayagFirebase();
+window.__prayagAuthReady=initializePrayagFirebase();
 
 async function loadStudentCloudData(user){if(!prayagDb||!user)return;cloudStatus('तुमचा Cloud Data तपासत आहोत...');try{const ref=prayagDb.collection('demoAppUsers').doc(user.uid);const snap=await ref.get();let remote={};if(snap.exists)remote=snap.data()||{};let localHistory=getStudentHistory(),localAttempts=getStudentAttempts();let oldProfile={};try{oldProfile=JSON.parse(localStorage.getItem('prayagDemoProfile')||'{}')}catch(e){}
 // Migrate old device data only when the saved local profile email matches this signed-in account.
@@ -269,7 +262,7 @@ if(!snap.exists||safeLegacyMatch||uidHistory){await saveStudentCloudData();}clou
 async function saveStudentCloudData(){if(!prayagDb||!prayagCurrentUser||cloudSyncBusy)return;cloudSyncBusy=true;cloudStatus('डेटा Cloud मध्ये सेव्ह होत आहे...');try{const profile=JSON.parse(localStorage.getItem(profileStorageKey())||'{}');await prayagDb.collection('demoAppUsers').doc(prayagCurrentUser.uid).set({profile:{name:profile.name||prayagCurrentUser.displayName||'',email:prayagCurrentUser.email||profile.email||''},history:getStudentHistory(),attempts:getStudentAttempts(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});cloudStatus('डेटा Cloud मध्ये सेव्ह झाला ✓');}catch(e){console.error('Cloud save failed',e);cloudStatus('Cloud Sync अयशस्वी. Internet किंवा Firestore Rules तपासा.',true);}finally{cloudSyncBusy=false;}}
 function authMessage(msg,isError=false){const el=document.getElementById('authStatus');if(el){el.textContent=msg;el.style.color=isError?'#b45309':'var(--green)';}}
 function friendlyAuthError(e){const c=e&&e.code;const map={'auth/email-already-in-use':'हा ईमेल आधीपासून नोंदणीकृत आहे. Login करा.','auth/invalid-email':'योग्य ईमेल पत्ता लिहा.','auth/weak-password':'Password किमान 6 अक्षरांचा असावा.','auth/user-not-found':'या ईमेलचे खाते सापडले नाही.','auth/wrong-password':'ईमेल किंवा Password चुकीचा आहे.','auth/invalid-credential':'ईमेल किंवा Password तपासा.','auth/too-many-requests':'अनेक प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.','auth/network-request-failed':'Internet कनेक्शन तपासा.','auth/operation-not-allowed':'Firebase मध्ये हा Login पर्याय सुरू केलेला नाही. Firebase Console मध्ये सुरू करा.','auth/popup-closed-by-user':'Google Login विंडो बंद झाली. पुन्हा प्रयत्न करा.','auth/unauthorized-domain':'Firebase Authentication मध्ये या वेबसाइटचा domain Authorized करा.','auth/account-exists-with-different-credential':'या ईमेलसाठी दुसरी Login पद्धत वापरली आहे. Email Login वापरून पहा.'};return map[c]||'Login करता आले नाही. कृपया पुन्हा प्रयत्न करा.';}
-async function waitForPrayagAuth(){try{if(!prayagAuthReady)prayagAuthReady=initializePrayagFirebase();await prayagAuthReady;}catch(e){console.error('Firebase readiness failed:',e);authMessage('Firebase सुरू झाले नाही: '+(e?.message||'SDK initialization failed'),true);}if(!window.__prayagAppAuth){if(!document.getElementById('authStatus')?.textContent)authMessage('Firebase सुरू झाले नाही. Internet/CDN तपासा.',true);return false;}return true;}
+async function waitForPrayagAuth(){try{if(!window.__prayagAuthReady){window.__prayagAuthReady=initializePrayagFirebase();}await window.__prayagAuthReady;}catch(e){console.error('Firebase readiness failed:',e);authMessage('Firebase सुरू झाले नाही: '+(e?.message||'SDK initialization failed'),true);}if(!window.__prayagAppAuth){if(!document.getElementById('authStatus')?.textContent)authMessage('Firebase सुरू झाले नाही. Internet/CDN तपासा.',true);return false;}return true;}
 async function studentRegister(){if(!await waitForPrayagAuth())return;const name=document.getElementById('authName').value.trim(),email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!name||!email||!password){authMessage('नाव, ईमेल आणि Password भरा.',true);return;}if(password.length<6){authMessage('Password किमान 6 अक्षरांचा असावा.',true);return;}try{authMessage('खाते तयार होत आहे...');const cred=await window.__prayagAppAuth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:name});document.getElementById('authName').value='';document.getElementById('authPassword').value='';authMessage('खाते तयार झाले आणि Login यशस्वी झाले ✓');}catch(e){authMessage(friendlyAuthError(e),true);}}
 async function studentLogin(){if(!await waitForPrayagAuth())return;const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){authMessage('ईमेल आणि Password भरा.',true);return;}try{authMessage('Login होत आहे...');await window.__prayagAppAuth.signInWithEmailAndPassword(email,password);document.getElementById('authPassword').value='';authMessage('Login यशस्वी झाले ✓');}catch(e){authMessage(friendlyAuthError(e),true);}}
 async function studentGoogleLogin(){if(!await waitForPrayagAuth())return;try{authMessage('Google Login सुरू होत आहे...');const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await window.__prayagAppAuth.signInWithPopup(provider);authMessage('Google Login यशस्वी झाले ✓');}catch(e){console.error('Google Login failed',e);if(e&&e.code==='auth/popup-blocked'){authMessage('Popup block झाला. Browser मध्ये popup allow करून पुन्हा प्रयत्न करा.',true);}else{authMessage(friendlyAuthError(e),true);}}}
