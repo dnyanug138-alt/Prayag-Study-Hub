@@ -497,58 +497,48 @@ function showFreeCategory(category){
 }
 
 async function renderPoliceTopicSubjects(all, grid){
-  // Admin Panel मधील examSubjectTopics मधून Police Bharti चे विषय/Topics दाखवा.
-  // प्रश्न mcqQuestions मधील subjectKey (subject) आणि subtopic यांच्याशी जोडले जातात.
   const questionGroups=new Map();
   all.forEach(q=>{const key=String(q.subject||'').trim().toLowerCase();if(!questionGroups.has(key))questionGroups.set(key,[]);questionGroups.get(key).push(q);});
   const subjects=new Map();
-  try{
-    const snap=await db.collection('examSubjectTopics').where('exam','==','Police Bharti').get();
-    snap.forEach(doc=>{
-      const d=doc.data()||{};
-      if(d.active===false)return;
-      const key=String(d.subjectKey||'').trim().toLowerCase();
-      const name=String(d.subjectName||'').trim();
-      if(key&&name)subjects.set(key,{key,name,topics:Array.isArray(d.topics)?d.topics:[]});
-    });
-  }catch(e){console.warn('Police Bharti subjects/topics load failed:',e);}
-  // आधीपासून असलेल्या प्रश्नांतील विषय fallback म्हणून कायम दिसतील.
+  try{const snap=await db.collection('examSubjectTopics').where('exam','==','Police Bharti').get();snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;const key=String(d.subjectKey||'').trim().toLowerCase(),name=String(d.subjectName||'').trim();if(key&&name)subjects.set(key,{key,name,topics:Array.isArray(d.topics)?d.topics:[]});});}catch(e){console.warn('Police Bharti subjects/topics load failed:',e);}
   questionGroups.forEach((qs,key)=>{if(key&&!subjects.has(key))subjects.set(key,{key,name:freeSubjectLabel(key),topics:[...new Set(qs.map(q=>q.subtopic).filter(Boolean))]});});
+  let membership=null;
+  try{if(auth.currentUser){const st=await db.collection('students').doc(auth.currentUser.uid).get();membership=(st.data()||{}).memberships?.police||null;}}catch(e){console.warn('Police membership check failed',e);}
+  const membershipCurrent=m=>{if(!m||m.active!==true)return false;if(!m.expiresAt)return true;const v=m.expiresAt,ms=typeof v.toMillis==='function'?v.toMillis():(typeof v.seconds==='number'?v.seconds*1000:new Date(v).getTime());return Number.isFinite(ms)&&ms>Date.now();};
+  const hasPaid=membershipCurrent(membership);
+  if(hasPaid){try{const paidSnap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();paidSnap.forEach(doc=>{const d=doc.data()||{},type=String(d.testType||d.category||d.type||'free').toLowerCase();if(type==='paid'&&d.active!==false){const key=String(d.subject||'').trim().toLowerCase();if(!questionGroups.has(key))questionGroups.set(key,[]);questionGroups.get(key).push({...d,_id:doc.id,subject:key,subtopic:String(d.subtopic||'').trim()});}});}catch(e){console.warn('Paid topic questions load failed',e);}}
   const strip=document.createElement('div');strip.className='topic-subject-strip';strip.setAttribute('aria-label','विषय निवडा');
   const list=document.createElement('div');list.className='free-series-grid';list.style.marginTop='4px';
   const heading=document.getElementById('freeCategoryHeading');
   function showSubject(subject){
-    strip.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.subject===subject));
-    list.replaceChildren();
-    const config=subjects.get(subject);const qs=questionGroups.get(subject)||[];
+    strip.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.subject===subject));list.replaceChildren();
+    const config=subjects.get(subject),qs=questionGroups.get(subject)||[];
     const topics=[...new Set([...(config?.topics||[]),...qs.map(q=>String(q.subtopic||'').trim()).filter(Boolean)])];
     heading.textContent=(config?.name||freeSubjectLabel(subject))+' — Topic निवडा';
     topics.forEach(topic=>{
-      const items=qs.filter(q=>String(q.subtopic||'').trim()===topic);
-      if(items.length){
-        list.appendChild(freeCard(topic,items.length+' प्रश्न • '+(config?.name||freeSubjectLabel(subject)),()=>openPoliceTopicCBT(subject,topic)));
-      }else{
-        const card=document.createElement('article');card.className='free-test-card';
-        const h=document.createElement('h3');h.textContent=topic;
-        const p=document.createElement('p');p.textContent='या Topic साठी प्रश्न उपलब्ध नाहीत. Admin Panel मधून प्रश्न Publish करा.';
-        card.append(h,p);list.appendChild(card);
-      }
+      const matching=qs.filter(q=>String(q.subtopic||'').trim()===topic);
+      const groups=new Map();
+      matching.forEach(q=>{const type=String(q.testType||q.category||'free').toLowerCase();if(type!=='free'&&type!=='paid')return;const plan=type==='paid'?(q.planId||''):'free';const key=type+'|'+plan+'|'+Number(q.testNumber||q.topicTestNumber||1);if(!groups.has(key))groups.set(key,{type,plan,test:Number(q.testNumber||q.topicTestNumber||1),items:[]});groups.get(key).items.push(q);});
+      const wrap=document.createElement('article');wrap.className='free-test-card';const h=document.createElement('h3');h.textContent=topic;wrap.appendChild(h);
+      const tests=[...groups.values()].sort((a,b)=>a.type.localeCompare(b.type)||a.test-b.test);
+      tests.forEach(t=>{
+        if(t.type==='paid'&&!hasPaid)return;
+        if(t.type==='paid'&&membership?.planId&&t.plan&&membership.planId!==t.plan)return;
+        const b=document.createElement('button');b.type='button';b.textContent=(t.type==='paid'?'🔒 Paid':'🟢 Free')+' Test '+t.test+' • '+t.items.length+' प्रश्न';b.addEventListener('click',()=>openPoliceTopicCBT(subject,topic,t.type,t.test,t.plan));wrap.appendChild(b);
+      });
+      const paidExists=[...groups.values()].some(t=>t.type==='paid');
+      if(!tests.some(t=>t.type==='free')&&!paidExists){const p=document.createElement('p');p.textContent='या Topic साठी टेस्ट तयार केलेली नाही.';wrap.appendChild(p);}
+      else if(paidExists&&!hasPaid){const p=document.createElement('p');p.className='small';p.textContent='Paid टेस्ट पाहण्यासाठी Active Police Bharti Plan आवश्यक आहे.';wrap.appendChild(p);}
+      list.appendChild(wrap);
     });
     if(!topics.length){const empty=document.createElement('p');empty.textContent='या विषयाखाली Topic तयार केलेला नाही.';list.appendChild(empty);}
   }
-  subjects.forEach((config,subject)=>{
-    const count=(questionGroups.get(subject)||[]).length;
-    const b=document.createElement('button');b.type='button';b.className='topic-subject-chip';b.dataset.subject=subject;
-    b.textContent=config.name+' ('+count+')';b.addEventListener('click',()=>showSubject(subject));strip.appendChild(b);
-  });
-  if(subjects.size){grid.append(strip,list);showSubject(subjects.keys().next().value);}
-  else{const empty=document.createElement('p');empty.textContent='Admin Panel मधून Police Bharti साठी विषय व Topics तयार करा.';grid.appendChild(empty);}
+  subjects.forEach((config,subject)=>{const b=document.createElement('button');b.type='button';b.className='topic-subject-chip';b.dataset.subject=subject;b.textContent=config.name;b.addEventListener('click',()=>showSubject(subject));strip.appendChild(b);});
+  if(subjects.size){grid.append(strip,list);showSubject(subjects.keys().next().value);}else{const empty=document.createElement('p');empty.textContent='Admin Panel मधून Police Bharti साठी विषय व Topics तयार करा.';grid.appendChild(empty);}
 }
-function openPoliceTopicCBT(subject, topic){
-  const user=auth.currentUser;
-  if(!user){openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',()=>openPoliceTopicCBT(subject,topic));return;}
-  const url='police-cbt.html?mode=topic&subject='+encodeURIComponent(subject)+'&subtopic='+encodeURIComponent(topic);
-  location.href=url;
+function openPoliceTopicCBT(subject,topic,type='free',test=1,planId=''){
+  const go=()=>{const url='police-cbt.html?mode=topic&subject='+encodeURIComponent(subject)+'&subtopic='+encodeURIComponent(topic)+'&type='+encodeURIComponent(type)+'&test='+encodeURIComponent(test)+'&planId='+encodeURIComponent(planId||'');location.href=url;};
+  if(!auth.currentUser){openPoliceLogin('टेस्ट सुरू करण्यासाठी Login करा.',go);return;}go();
 }
 
 function buildFreeTestCards(){
